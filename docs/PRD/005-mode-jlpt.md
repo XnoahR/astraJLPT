@@ -41,6 +41,10 @@ Total 5.531 soal, 22.001 pilihan, 381 bacaan, 896 audio, gambar, dan transkrip P
 - **Kartu judul** dari video sumber (GIF 593×441 / 593×285 dengan tiga baris teks rata tengah, mis. `JLPT N4 / LISTENING EXERCISE 14 / QUESTION 3`) dibuang: 694 gambar. Kartu pilihan asli (rata kiri) tetap.
 - **`context`** yang hanya mengulang instruksi dibuang; untuk soal kosakata, kata target digaris bawahi di dalam kalimat context.
 - Judul bacaan `Reading Passage N` dibuang.
+- **Context bacaan** yang hanya mengulang teks bacaannya (830 soal) dibuang, sehingga teks bacaan tampil sekali per kelompok soal.
+- **Kotak kosong bernomor** (`___５___`, `…５…`, 「５」) ditampilkan sebagai kotak nomor reader (`.cloze-slot`).
+- **文章の文法** dikenali sebagai jenis `cloze`. Sumber hanya menyimpan paragraf di sekitar tiap kotak; soal yang context-nya tidak memuat kotaknya atau terlalu pendek (< 80 karakter) ditandai `missing_passage` dan dikecualikan (60 soal; 18 tetap dipakai).
+- 言い換え berbentuk kalimat (catatan `kalimat => kalimat`, pilihan berupa kalimat) tidak lagi masuk もんだい kosakata.
 - **Jenis soal** dikenali dari bentuknya, karena sumbernya mencampur semua soal 言語知識 di bagian "grammar": `vocab` (漢字読み/表記), `blank` (文法形式), `star` (文の組み立て), `paraphrase` (言い換え), `usage` (用法), plus `reading` dan `listening`.
 - Setiap soal menyimpan daftar masalah yang ditemukan (`issues`), dan import menghasilkan laporan untuk ditinjau (`data/bank/import-report.json`).
 - **Soal yang tidak dipakai di ujian**: yang punya masalah `no_marker`, `target_not_found`, `missing_audio`, `empty_prompt`, `answer_not_in_options`, atau `too_few_options`, serta soal bacaan yang bacaannya kosong. Soal-soal itu tetap disimpan untuk diperbaiki nanti.
@@ -93,4 +97,5 @@ Masalah: 470 soal berkarakter rusak (sudah dibersihkan), 60 soal tanpa penanda k
 | 2026-11-28 | Dibuat dari keputusan: import sekali dari LyraPhi, UI astraJLPT, MVC untuk fitur baru, listening hanya di mode JLPT, LyraPhi pensiun, lisensi ditunda |
 | 2026-11-28 | Tahap 1 selesai: `astra-import lyraphi`, tabel `bank_*`, aset di `data/bank/`, pengenalan jenis soal, laporan kualitas |
 | 2026-11-28 | Keputusan: waktu custom, template LyraPhi, soal bermasalah dikecualikan |
+| 2026-11-28 | Perapian tampilan: teks bacaan tidak berulang, kotak bernomor, kolom pilihan menurut lebar teks (4 kolom ≤ 4 karakter, 2 kolom ≤ 12) dan maksimal 2 kolom di HP, pilihan jenis ujian berupa kartu, header satu baris di HP |
 | 2026-11-28 | Tahap 2 dan 3 selesai: halaman MVC `/jlpt` (pilih ujian, ujian, hasil + review), markup dan CSS reader, もんだい per jenis soal, timer, simpan otomatis, kunci tidak dikirim sebelum dikumpulkan, listening (audio dengan Range, gambar, transkrip di review). Pembersihan tambahan: kartu judul, context instruksi, label angka |

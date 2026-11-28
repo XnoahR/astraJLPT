@@ -139,7 +139,7 @@
 .astra-form label { display: grid; gap: 7px; font-size: 13px; color: var(--text); }
 .astra-form label > small,
 .astra-form .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
-.astra-form input:not([type="checkbox"]),
+.astra-form input:not([type="checkbox"]):not([type="radio"]),
 .astra-form select {
   box-sizing: border-box;
   width: 100%;
@@ -155,6 +155,10 @@
 .astra-form input:focus,
 .astra-form select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .astra-form label.check { display: flex; align-items: center; gap: 9px; }
+.astra-form fieldset label.check { align-items: flex-start; padding: 10px 12px; border: 1px solid var(--edge, #2c2f3a); border-radius: 10px; cursor: pointer; line-height: 1.5; }
+.astra-form fieldset label.check:has(input:checked) { border-color: var(--accent); }
+.astra-form fieldset label.check input { margin-top: 4px; accent-color: var(--accent); }
+.astra-form fieldset { display: grid; gap: 8px; }
 .astra-form fieldset {
   display: grid;
   gap: 16px;
@@ -292,6 +296,12 @@
 .astra-inline-actions form { margin: 0; }
 .astra-jlpt-link { color: var(--text); text-decoration: none; }
 .astra-jlpt-link:hover { color: var(--accent); }
+@media (max-width: 650px) {
+  /* one-row header on exam pages: the widget already links to Mode JLPT */
+  .astra-paper-page .topbar { flex-wrap: nowrap; min-height: 0; height: 60px; padding-top: 0; padding-bottom: 0; }
+  .astra-paper-page .topbar .paper-nav { display: none; }
+  .astra-bank-paper .options-grid { grid-template-columns: repeat(var(--option-columns-narrow, 2), minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .astra-exam-bar .section-nav { display: none; }
   .astra-review { margin-left: 0; }

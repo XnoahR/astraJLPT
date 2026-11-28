@@ -170,8 +170,9 @@ mod tests {
 // ---------------------------------------------------------------- reading the bank
 
 /// Problems that make a question unusable in an exam (see the import report).
-pub const BLOCKING_ISSUES: [&str; 6] = [
+pub const BLOCKING_ISSUES: [&str; 7] = [
     "no_marker",
+    "missing_passage",
     "target_not_found",
     "missing_audio",
     "empty_prompt",

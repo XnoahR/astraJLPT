@@ -82,6 +82,31 @@ static NOTE_PARAPHRASE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"==>").un
 static NOTE_WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*([^:：]+?)\s*[:：]\s*(.+?)\s*$").unwrap());
 static QUOTED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"「([^「」]+)」").unwrap());
 
+/// Numbered blank of a 文章の文法 / reading text: `___５___`, `（___５___）`, `…５…`.
+static NUM_BLANK: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"[（(]?[\u{3000} ]*(?:[_＿]{2,}[\u{3000} ]*([0-9０-９]{1,2})[\u{3000} ]*[_＿]{2,}|…([0-9０-９]{1,2})…)[\u{3000} ]*[）)]?").unwrap()
+});
+/// `「…１…」に入る` style question of a 文章の文法 text.
+/// Captures the blank's number.
+static CLOZE_PROMPT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?:…([0-9０-９]{1,2})…|「([0-9０-９]{1,2})」).*(?:に入る|に入れ|になにをいれ|に何を入れ)").unwrap()
+});
+/// `「５」` used as a numbered blank inside a 文章の文法 text.
+static QUOTED_NUM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"「([0-9０-９]{1,2})」").unwrap());
+
+/// The blank number a cloze prompt asks about.
+fn cloze_number(prompt: &str) -> Option<String> {
+    let c = CLOZE_PROMPT.captures(prompt)?;
+    c.get(1).or_else(|| c.get(2)).map(|m| m.as_str().to_owned())
+}
+
+/// Does the context hold the blank the question asks about (the whole text, not just its first sentence)?
+fn has_blank(context: &str, n: &str) -> bool {
+    NUM_BLANK.captures_iter(context).chain(QUOTED_NUM.captures_iter(context)).any(|c| {
+        c.iter().skip(1).flatten().any(|m| m.as_str() == n)
+    })
+}
+
 const BLANK_HTML: &str = "<span class=\"bank-blank\"></span>";
 const SLOT_HTML: &str = "<span class=\"bank-slot\"></span>";
 const STAR_HTML: &str = "<span class=\"bank-slot bank-star\">★</span>";
@@ -91,8 +116,12 @@ fn text_html(s: &str, star: bool) -> String {
     let escaped = escape(s.trim());
     let with_star = if star { STAR.replace_all(&escaped, "\u{0}STAR\u{0}").into_owned() } else { escaped };
     let blank = if star { SLOT_HTML } else { BLANK_HTML };
+    let numbered = NUM_BLANK.replace_all(&with_star, |c: &regex::Captures| {
+        let n = c.get(1).or_else(|| c.get(2)).map_or("", |m| m.as_str());
+        format!("<span class=\"cloze-slot\">{n}</span>")
+    });
     BLANK
-        .replace_all(&with_star, blank)
+        .replace_all(&numbered, blank)
         .replace("\u{0}STAR\u{0}", STAR_HTML)
         .replace("\r\n", "\n")
         .replace('\n', "<br>")
@@ -111,9 +140,12 @@ fn kind_of(section: &str, prompt: &str, note: Option<&str>, options: &[(i64, Str
     match section {
         "listening" => "listening",
         "reading" => "reading",
+        _ if CLOZE_PROMPT.is_match(prompt) => "cloze",
         _ if prompt.contains('★') => "star",
         _ if BLANK.is_match(prompt) => "blank",
         _ if note.is_some_and(|n| NOTE_PARAPHRASE.is_match(n)) => "paraphrase",
+        // `sentence => sentence` with sentence choices is a 言い換え, not a reading/writing question
+        _ if note.is_some_and(|n| NOTE_TARGET.is_match(n)) && long_options && !word_only => "paraphrase",
         _ if note.is_some_and(|n| NOTE_TARGET.is_match(n)) => "vocab",
         _ if word_only && long_options => "usage",
         _ if word_only => "vocab",
@@ -159,6 +191,18 @@ fn paragraphs(s: &str) -> String {
         .map(str::trim)
         .filter(|l| !l.is_empty())
         .map(|l| format!("<p>{}</p>", text_html(l, false)))
+        .collect()
+}
+
+/// Text of an HTML fragment without tags and spaces, for comparing texts.
+fn plain(html: &str) -> String {
+    let mut in_tag = false;
+    html.chars()
+        .filter(|c| match c {
+            '<' => { in_tag = true; false }
+            '>' => { in_tag = false; false }
+            _ => !in_tag && !c.is_whitespace(),
+        })
         .collect()
 }
 
@@ -253,6 +297,10 @@ pub fn load(export_dir: &Path, assets_dir: &Path) -> anyhow::Result<Imported> {
         })
         .collect();
 
+    // Plain text of each passage, to recognise contexts that only repeat it.
+    let passage_text: HashMap<&str, String> =
+        bank_passages.iter().map(|p| (p.id.as_str(), plain(&p.content_html))).collect();
+
     // questions: id, level, section, prompt, context, answer_value, answer_note, passage_id, source_group_key, version
     let mut bank_questions = Vec::new();
     for q in &questions {
@@ -269,9 +317,24 @@ pub fn load(export_dir: &Path, assets_dir: &Path) -> anyhow::Result<Imported> {
         opts.sort_by_key(|(v, _)| *v);
         let kind = kind_of(section, &prompt, note.as_deref(), &opts);
 
-        let context = col(q, 4).map(|c| strip_controls(c).0).filter(|c| !c.trim().is_empty() && !is_instruction(c));
+        let passage = col(q, 7).and_then(|p| passage_text.get(p));
+        let context = col(q, 4)
+            .map(|c| strip_controls(c).0)
+            .filter(|c| !c.trim().is_empty() && !is_instruction(c))
+            // reading questions often carry (part of) their passage again
+            .filter(|c| !passage.is_some_and(|p| p.contains(&plain(&text_html(c, false)))));
         let mut context_html = context.as_deref().map(|c| text_html(c, false));
         let mut prompt_html = text_html(&prompt, kind == "star");
+        if kind == "cloze" {
+            let n = cloze_number(&prompt).unwrap_or_default();
+            // The source keeps only the paragraph around each blank; one sentence is too little to answer from.
+            if !context.as_deref().is_some_and(|c| has_blank(c, &n) && c.chars().count() >= 80) {
+                issues.push("missing_passage".to_owned());
+            }
+            let slot = |h: &str| QUOTED_NUM.replace_all(h, "<span class=\"cloze-slot\">$1</span>").into_owned();
+            context_html = context_html.map(|c| slot(&c));
+            prompt_html = slot(&prompt_html);
+        }
         // Word-only prompt with its sentence in the context: underline the word in the sentence.
         if matches!(kind, "vocab" | "paraphrase") && is_word_only(&prompt) {
             if let Some(html) = context_html.as_deref().and_then(|c| underline_at(c, &prompt)) {
@@ -432,6 +495,20 @@ mod tests {
         assert_eq!(kind_of("grammar", "先週、車を「レンタルした」。", None, &short2), "paraphrase");
         assert_eq!(underline_target("先週、車を「レンタルした」。", None).unwrap(), "先週、車を<u>レンタルした</u>。");
         assert_eq!(kind_of("grammar", "おととしりょこうしました。", Some("おととしりょこうしました。==> りょこうはにねんまえです。"), &short2), "paraphrase");
+    }
+
+    #[test]
+    fn numbered_blanks_and_cloze() {
+        assert_eq!(text_html("「___２___」である", false), "「<span class=\"cloze-slot\">２</span>」である");
+        assert_eq!(text_html("（___５___）、時間", false), "<span class=\"cloze-slot\">５</span>、時間");
+        assert_eq!(text_html("「…１…」に入る", false), "「<span class=\"cloze-slot\">１</span>」に入る");
+        assert_eq!(kind_of("grammar", "「…１…」に入る最も適当なものはどれか。", None, &[]), "cloze");
+        assert_eq!(kind_of("grammar", "「３」に何を入れますか。", None, &[]), "cloze");
+        let sentences = [(1, "ここのりょうりはおいしいです。".to_owned()), (2, "ここのりょうりはやすいです。".to_owned())];
+        assert_eq!(kind_of("grammar", "このしょくどうはまずいです。", Some("まずい => おいしくない"), &sentences), "paraphrase");
+        assert_eq!(cloze_number("「３」に何を入れますか。").as_deref(), Some("３"));
+        assert!(has_blank("ときぐらいだ。___１___　、つらい", "１") && !has_blank("「５」、とても", "３"));
+        assert_eq!(plain("<p>a b</p><p>c</p>"), "abc");
     }
 
     #[test]

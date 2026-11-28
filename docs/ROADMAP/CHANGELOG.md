@@ -13,6 +13,7 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 005] Diperbaiki:** tampilan mode JLPT yang berantakan. Teks bacaan tidak lagi diulang di setiap soal; kotak kosong bernomor tampil benar; pilihan jawaban tidak terpotong di tengah kata (kolom menurut lebar teks, maksimal 2 di HP); 文章の文法 tanpa teks lengkap dikecualikan; 言い換え kalimat masuk もんだい yang benar; pilihan jenis ujian dan header HP dirapikan.
 - **[PRD 005] Ditambah:** mode JLPT di `/jlpt` (MVC): pilih level, jenis ujian (JLPT 45/15/15, Quick 18/6/6), dan waktu sendiri; ujian dengan markup dan CSS reader astraJLPT, もんだい per jenis soal, timer, simpan otomatis per jawaban, kunci jawaban tidak dikirim sebelum dikumpulkan; hasil per bagian dan review per soal dengan penanda jawaban reader; listening dengan audio, gambar pilihan, dan transkrip. Riwayat ujian di halaman Progres. Link "Mode JLPT" di widget.
 - **[PRD 005] Diperbaiki:** import membuang 694 kartu judul video, context yang hanya instruksi, label pilihan yang cuma angka, dan judul `Reading Passage N`; kata target kosakata digaris bawahi di dalam kalimat.
 - **[PRD 005] Keputusan:** waktu ujian custom; template LyraPhi dipertahankan; soal bermasalah dikecualikan.

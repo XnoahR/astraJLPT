@@ -10,7 +10,7 @@ use rand::seq::SliceRandom;
 use rand::Rng;
 
 /// Display order of the 言語知識 question kinds, as in a JLPT paper.
-pub const KIND_ORDER: [&str; 5] = ["vocab", "paraphrase", "usage", "blank", "star"];
+pub const KIND_ORDER: [&str; 6] = ["vocab", "paraphrase", "usage", "blank", "star", "cloze"];
 /// Display order of the sections.
 pub const SECTION_ORDER: [&str; 3] = ["grammar", "reading", "listening"];
 

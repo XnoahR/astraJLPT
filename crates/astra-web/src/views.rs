@@ -157,6 +157,8 @@ pub struct QuestionView {
     pub audio: Option<String>,
     pub images: Vec<String>,
     pub columns: u8,
+    /// Columns on a phone (at most 2).
+    pub columns_narrow: u8,
     pub answered: bool,
     pub reveal: bool,
     pub correct: bool,

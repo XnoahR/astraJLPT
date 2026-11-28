@@ -69,9 +69,15 @@ fn instruction(kind: &str) -> &'static str {
         "usage" => "つぎのことばの使い方として最もよいものを、１・２・３・４から一つえらびなさい。",
         "blank" => "つぎの文の（　　）に入れるのに最もよいものを、１・２・３・４から一つえらびなさい。",
         "star" => "つぎの文の　★　に入る最もよいものを、１・２・３・４から一つえらびなさい。",
+        "cloze" => "つぎの文章を読んで、文章全体の内容を考えて、番号のついた□に入る最もよいものを、１・２・３・４から一つえらびなさい。",
         "reading" => "つぎの文章を読んで、質問に答えなさい。答えは、１・２・３・４から最もよいものを一つえらびなさい。",
         _ => "音声を聞いて、選択肢の中から最もよいものを一つえらびなさい。",
     }
+}
+
+/// Options per row on a phone: two only for short options.
+fn option_columns_narrow(options: &[BankOption]) -> u8 {
+    if option_columns(options) == 4 { 2 } else { 1 }
 }
 
 /// Options per row, from the longest option text (like the reader's 4/2/1 layouts).
@@ -79,18 +85,26 @@ fn option_columns(options: &[BankOption]) -> u8 {
     let longest = options
         .iter()
         .map(|o| {
+            // width in full-width characters: ASCII counts as half
             let mut in_tag = false;
-            o.label_html.chars().filter(|c| match c {
-                '<' => { in_tag = true; false }
-                '>' => { in_tag = false; false }
-                _ => !in_tag,
-            }).count()
+            let halves: usize = o
+                .label_html
+                .chars()
+                .filter(|c| match c {
+                    '<' => { in_tag = true; false }
+                    '>' => { in_tag = false; false }
+                    _ => !in_tag,
+                })
+                .map(|c| if c.is_ascii() { 1 } else { 2 })
+                .sum();
+            halves.div_ceil(2)
         })
         .max()
         .unwrap_or(0);
+    // A 4-column cell holds about 4 characters at the paper's width, a 2-column cell about 12.
     match longest {
-        0..=6 => 4,
-        7..=16 => 2,
+        0..=4 => 4,
+        5..=12 => 2,
         _ => 1,
     }
 }
@@ -173,6 +187,7 @@ fn build_paper(
                 audio,
                 images: q.images().iter().map(|i| media(i)).collect(),
                 columns: option_columns(opts),
+                columns_narrow: option_columns_narrow(opts),
                 answered: chosen.is_some(),
                 reveal,
                 correct: reveal && chosen == Some(q.answer),

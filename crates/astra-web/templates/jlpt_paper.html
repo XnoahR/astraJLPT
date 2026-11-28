@@ -30,7 +30,7 @@
             {{ q.prompt_html|safe }}
           </div>
         </div>
-        <div class="options-grid" role="radiogroup" aria-labelledby="stem-{{ q.id }}" style="--option-columns: {{ q.columns }}">
+        <div class="options-grid" role="radiogroup" aria-labelledby="stem-{{ q.id }}" style="--option-columns: {{ q.columns }}; --option-columns-narrow: {{ q.columns_narrow }}">
           {% for o in q.options %}
           <div class="option-item">
             <input class="answer-radio" type="radio" id="{{ q.id }}-{{ o.value }}" name="{{ q.id }}" value="{{ o.value }}"{% if o.checked %} checked{% endif %}{% if q.reveal %} disabled data-correct="{% if o.is_key %}true{% else %}false{% endif %}"{% if o.show_key %} data-spoiled{% endif %}{% endif %}>
