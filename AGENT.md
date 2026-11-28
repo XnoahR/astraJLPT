@@ -86,6 +86,13 @@ Catatan lingkungan: folder ini ada di drive NTFS (`fuseblk`). Mode file Unix (mi
 
 `e2e/` berisi tes Playwright yang membuka reader sungguhan (lihat `e2e/README.md`). Jalankan setelah mengubah penyisipan, terjemahan, widget, atau sinkronisasi.
 
+## Git dan rilis
+
+- Repo: `XnoahR/astraJLPT` (publik). Nama produk astraJLPT; nama crate `astra-*` tetap.
+- `dev` = branch kerja (default di GitHub). `main` = rilis; VPS mengambil dari `main`. Gabungkan `dev` → `main` hanya saat siap deploy.
+- Commit ke `dev`. Push dan merge ke `main` hanya atas permintaan pemilik repo.
+- Jangan pernah meng-commit `.env`, `data/`, database, atau key. Karena repo publik, nilai rahasia tidak boleh muncul di kode, tes, maupun dokumen.
+
 ## Saat mengubah fitur
 
 1. Perbarui PRD fitur itu di `docs/PRD/`, termasuk bagian *Riwayat* di bawahnya.
