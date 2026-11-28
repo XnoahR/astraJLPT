@@ -172,12 +172,21 @@ pub struct ExamResultRow {
     pub date: String,
 }
 
+/// An exam layout to choose on the start form.
+pub struct ViewOpt {
+    pub value: &'static str,
+    pub label: String,
+    pub detail: String,
+    pub checked: bool,
+}
+
 #[derive(Template)]
 #[template(path = "jlpt_home.html")]
 pub struct JlptHomePage {
     pub chrome: Chrome,
     pub levels: Vec<SelectOpt>,
     pub templates: Vec<TemplateOpt>,
+    pub views: Vec<ViewOpt>,
     pub active: Option<ActiveExamView>,
     pub results: Vec<ExamResultRow>,
 }
@@ -198,6 +207,11 @@ pub struct QuestionView {
     pub prompt_html: String,
     pub context_html: Option<String>,
     pub audio: Option<String>,
+    /// The audio is the previous question's: hidden on the paper (played
+    /// once for both), shown again in the one-question-per-screen layout.
+    pub audio_repeat: bool,
+    /// `id` of the passage this question is about.
+    pub passage: Option<String>,
     pub images: Vec<String>,
     /// Options per row the text wants; the reader's app.js lowers it to what fits.
     pub columns: u8,
@@ -211,6 +225,7 @@ pub struct QuestionView {
 }
 
 pub struct PassageView {
+    pub anchor: String,
     pub title: Option<String>,
     pub content_html: String,
     pub images: Vec<String>,
@@ -247,6 +262,8 @@ pub struct ExamPage {
     pub now: i64,
     pub asset_version: &'static str,
     pub sections: Vec<ExamSectionView>,
+    /// `paper` or `focus`.
+    pub view: String,
 }
 
 pub struct ScoreView {

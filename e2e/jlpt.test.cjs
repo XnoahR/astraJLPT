@@ -56,3 +56,68 @@ test('JLPT mode: start, answer, resume, submit, review', async (t) => {
   }
   assert.deepEqual(errors, []);
 });
+
+test('JLPT mode: one question per screen (LyraPhi layout), switchable; Philia themes', async (t) => {
+  const errors = [];
+  const browser = await launch();
+  try {
+    const page = await device(browser, 'jlpt-focus', errors);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await login(page, 'e2e-focus-' + Date.now(), '/jlpt');
+    const levels = await page.locator('select[name=level] option').allInnerTexts();
+    if (levels.every((l) => /\(0 /.test(l))) {
+      t.skip('question bank not imported');
+      return;
+    }
+    assert.ok(await page.locator('input[name=view][value=paper]').isChecked(), 'paper is the first default');
+    await page.selectOption('select[name=level]', 'N4');
+    await page.check('input[name=template][value=quick]');
+    await page.check('input[name=view][value=focus]');
+    await page.click('#jlpt-start button.astra-btn.primary');
+    await page.waitForURL(/\/jlpt\/s\/\d+/);
+    await page.waitForTimeout(800);
+
+    const shown = () => page.locator('.paper .question:not(.astra-off)');
+    const total = await page.locator('article.question').count();
+    assert.equal(await shown().count(), 1, 'one question on screen');
+    assert.match(await page.locator('#exam-position').innerText(), new RegExp(`1 .* ${total}`));
+    await shown().locator('.option').nth(1).click();
+    await page.waitForTimeout(600);
+    assert.equal(await page.locator('#exam-nav a.answered').count(), 1, 'the navigator marks the answer');
+    await page.click('#exam-next');
+    assert.match(await page.locator('#exam-position').innerText(), /^Soal 2 /);
+    assert.ok(await page.locator('#exam-prev').isEnabled());
+
+    // A reading question brings its passage along.
+    const firstReading = await page.locator('#section-reading article.question').first().getAttribute('id');
+    await page.click(`#exam-nav a[data-q="${firstReading}"]`);
+    assert.equal(await shown().first().getAttribute('id'), firstReading);
+    assert.equal(await page.locator('.astra-passage:not(.astra-off)').count(), 1, 'the passage is shown with its question');
+
+    // Switching layouts keeps the answers and is remembered.
+    await page.click('.astra-view-switch [data-view=paper]');
+    assert.equal(await page.locator('.astra-off').count(), 0, 'the whole paper is back');
+    await page.waitForTimeout(500);
+    await page.reload();
+    assert.ok(!(await page.evaluate(() => document.body.classList.contains('astra-focus'))), 'the layout choice is saved');
+    assert.equal(await page.locator('.answer-radio:checked').count(), 1);
+    await page.goto(BASE + '/jlpt');
+    // (an exam is active, so there is no start form; the layout default is checked on a later start)
+
+    // Philia themes are in the reader's theme list and apply everywhere.
+    await page.evaluate(() => {
+      localStorage.setItem('astraJLPT:web:v1:preferences', JSON.stringify({ remember: true, values: { theme: 'philia_dark' }, epoch: 1 }));
+    });
+    await page.goBack();
+    await page.waitForTimeout(800);
+    const themes = await page.locator('.theme-grid.originals input[name=theme]').evaluateAll((a) => a.map((i) => i.value));
+    assert.ok(themes.includes('philia_light') && themes.includes('philia_dark'), 'both Philia themes are listed');
+    assert.equal(await page.evaluate(() => document.body.dataset.theme), 'philia_dark');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 20, 48)');
+    await page.goto(BASE + '/');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(11, 20, 48)', 'the menu uses it too');
+  } finally {
+    await browser.close();
+  }
+  assert.deepEqual(errors, []);
+});

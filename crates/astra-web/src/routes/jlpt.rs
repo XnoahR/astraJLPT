@@ -8,6 +8,7 @@
 //! | `POST /jlpt/start`            | build a new exam |
 //! | `GET  /jlpt/s/{id}`           | take the exam (no answer keys in the page) |
 //! | `POST /api/jlpt/{id}/answer`  | save one answer (from `assets/exam.js`) |
+//! | `POST /api/jlpt/{id}/view`    | switch layout: whole paper / one question per screen |
 //! | `POST /jlpt/s/{id}/submit`    | finish and score (also accepts the form's answers without JS) |
 //! | `POST /jlpt/s/{id}/abandon`   | drop an unfinished exam |
 //! | `GET  /jlpt/r/{id}`           | score and review |
@@ -160,6 +161,7 @@ fn build_paper(
             if let Some(p) = q.passage_id.as_ref().and_then(|id| passages.get(id)) {
                 group.items.push(ItemView {
                     passage: Some(PassageView {
+                        anchor: passage_anchor(&p.id),
                         title: p.title.clone(),
                         content_html: p.content_html.clone(),
                         images: p.images().iter().map(|i| media(i)).collect(),
@@ -168,10 +170,12 @@ fn build_paper(
                 });
             }
         }
+        let passage = q.passage_id.as_ref().filter(|id| passages.contains_key(*id)).map(|id| passage_anchor(id));
 
         let opts = options.get(&q.id).map(Vec::as_slice).unwrap_or_default();
         let chosen = answers.get(&q.id).copied();
-        let audio = q.audio.as_ref().filter(|a| last_audio.as_ref() != Some(*a)).map(|a| media(a));
+        let audio_repeat = q.audio.is_some() && q.audio == last_audio;
+        let audio = q.audio.as_ref().map(|a| media(a));
         last_audio = q.audio.clone();
         group.items.push(ItemView {
             passage: None,
@@ -181,6 +185,8 @@ fn build_paper(
                 prompt_html: q.prompt_html.clone(),
                 context_html: q.context_html.clone(),
                 audio,
+                audio_repeat,
+                passage,
                 images: q.images().iter().map(|i| media(i)).collect(),
                 columns: option_columns(opts),
                 answered: chosen.is_some(),
@@ -203,6 +209,16 @@ fn build_paper(
         });
     }
     sections
+}
+
+/// HTML id of a passage block (bank ids are safe ASCII, but keep it tidy).
+fn passage_anchor(id: &str) -> String {
+    let safe: String = id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect();
+    format!("passage-{safe}")
+}
+
+fn view_or_default(view: Option<&str>) -> &'static str {
+    exam::VIEWS.iter().copied().find(|v| Some(*v) == view).unwrap_or(exam::VIEWS[0])
 }
 
 fn require_owner(user: &CurrentUser, s: &ExamSession) -> AppResult<()> {
@@ -241,6 +257,7 @@ pub async fn home(State(state): State<AppState>, user: MaybeUser) -> AppResult<R
         }
     }
     let recent = exam::recent_finished(&state.db, account.user.id, 10).await?;
+    let last_view = view_or_default(exam::last_view(&state.db, account.user.id).await?.as_deref());
     let mut levels = Vec::new();
     for level in LEVEL_ORDER.iter().filter(|l| l.starts_with('N')) {
         let usable = bank::candidates(&state.db, level).await?.len();
@@ -260,6 +277,15 @@ pub async fn home(State(state): State<AppState>, user: MaybeUser) -> AppResult<R
                 },
                 minutes: t.default_minutes(),
                 checked: *t == Template::Jlpt,
+            })
+            .collect(),
+        views: exam::VIEWS
+            .iter()
+            .map(|v| ViewOpt {
+                value: v,
+                label: tr(&format!("jlpt.view.{v}")),
+                detail: tr(&format!("jlpt.view.{v}_detail")),
+                checked: *v == last_view,
             })
             .collect(),
         active: active.map(|s| ActiveExamView {
@@ -290,6 +316,7 @@ pub struct StartForm {
     template: String,
     minutes: Option<String>,
     no_limit: Option<String>,
+    view: Option<String>,
 }
 
 pub async fn start(State(state): State<AppState>, RequireUser(user): RequireUser, Form(f): Form<StartForm>) -> AppResult<Response> {
@@ -318,7 +345,8 @@ pub async fn start(State(state): State<AppState>, RequireUser(user): RequireUser
     if ids.is_empty() {
         return Err(AppError::BadRequest(tr("jlpt.err.empty_bank")));
     }
-    let s = exam::create(&state.db, user.user.id, &f.level, template.as_str(), &ids, duration_s).await?;
+    let view = view_or_default(f.view.as_deref());
+    let s = exam::create(&state.db, user.user.id, &f.level, template.as_str(), &ids, duration_s, view).await?;
     Ok(Redirect::to(&format!("/jlpt/s/{}", s.id)).into_response())
 }
 
@@ -348,8 +376,32 @@ pub async fn take(State(state): State<AppState>, user: MaybeUser, Path(id): Path
         now: now_ms(),
         asset_version: crate::site::ASSET_VERSION.as_str(),
         sections,
+        view: view_or_default(Some(&s.view)).to_owned(),
     };
     Ok(render(&page)?.into_response())
+}
+
+#[derive(Deserialize)]
+pub struct ViewRequest {
+    view: String,
+}
+
+/// Remember the layout chosen while taking the exam (`assets/exam.js`).
+pub async fn set_view(
+    State(state): State<AppState>,
+    RequireUser(user): RequireUser,
+    Path(id): Path<i64>,
+    Json(req): Json<ViewRequest>,
+) -> AppResult<Response> {
+    let s = exam::get(&state.db, id).await?.ok_or(AppError::NotFound)?;
+    require_owner(&user, &s)?;
+    if !exam::VIEWS.contains(&req.view.as_str()) {
+        return Err(AppError::BadRequest(tr("jlpt.err.view")));
+    }
+    if !exam::set_view(&state.db, id, &req.view).await? {
+        return Ok((StatusCode::CONFLICT, Json(json!({ "closed": true }))).into_response());
+    }
+    Ok(Json(json!({ "saved": true })).into_response())
 }
 
 #[derive(Deserialize)]

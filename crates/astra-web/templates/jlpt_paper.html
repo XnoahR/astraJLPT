@@ -8,18 +8,18 @@
     </header>
     {% for it in g.items %}
       {% if let Some(p) = it.passage %}
-      <div class="source-block passage astra-passage" lang="ja">
+      <div class="source-block passage astra-passage" id="{{ p.anchor }}" lang="ja">
         {% if let Some(t) = p.title %}<p class="astra-passage-title">{{ t }}</p>{% endif %}
         {% for img in p.images %}<img class="astra-figure" src="{{ img }}" alt="" loading="lazy">{% endfor %}
         <div class="reading-passage">{{ p.content_html|safe }}</div>
       </div>
       {% endif %}
       {% if let Some(q) = it.question %}
-      <article data-native-cols="{{ q.columns }}" class="question{% if q.reveal %} astra-reviewed{% if q.correct %} is-correct{% else %} is-wrong{% endif %}{% endif %}" id="q-{{ q.id }}" data-question-id="{{ q.id }}" lang="ja">
+      <article data-native-cols="{{ q.columns }}" class="question{% if q.reveal %} astra-reviewed{% if q.correct %} is-correct{% else %} is-wrong{% endif %}{% endif %}" id="q-{{ q.id }}" data-question-id="{{ q.id }}"{% if let Some(p) = q.passage %} data-passage="{{ p }}"{% endif %} data-number="{{ q.number }}" lang="ja">
         <span aria-hidden="true" class="margin-answer"></span>
         {% if q.audio.is_some() || !q.images.is_empty() %}
         <div class="astra-media">
-          {% if let Some(src) = q.audio %}<audio class="astra-audio" controls preload="none" src="{{ src }}"></audio>{% endif %}
+          {% if let Some(src) = q.audio %}<audio class="astra-audio{% if q.audio_repeat %} astra-audio-repeat{% endif %}" controls preload="none" src="{{ src }}"></audio>{% endif %}
           {% for img in q.images %}<img class="astra-figure" src="{{ img }}" alt="" loading="lazy">{% endfor %}
         </div>
         {% endif %}

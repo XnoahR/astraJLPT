@@ -25,6 +25,12 @@
     <label class="check"><input type="radio" name="template" value="{{ t.value }}" data-minutes="{{ t.minutes }}"{% if t.checked %} checked{% endif %}> <span><strong>{{ t.label }}</strong> · {{ t.detail }}</span></label>
     {% endfor %}
   </fieldset>
+  <fieldset>
+    <legend>{{ chrome.tr.t("jlpt.view") }}</legend>
+    {% for v in views %}
+    <label class="check"><input type="radio" name="view" value="{{ v.value }}"{% if v.checked %} checked{% endif %}> <span><strong>{{ v.label }}</strong> · {{ v.detail }}</span></label>
+    {% endfor %}
+  </fieldset>
   <div class="astra-row">
     <label>{{ chrome.tr.t("jlpt.minutes") }}
       <input name="minutes" id="jlpt-minutes" type="number" min="1" max="600" value="90">

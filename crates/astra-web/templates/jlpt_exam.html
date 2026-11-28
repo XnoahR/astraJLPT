@@ -1,6 +1,7 @@
 {% extends "reader_base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block crumb %}{{ title }}{% endblock %}
+{% block body_class %}{% if view == "focus" %} astra-focus{% endif %}{% endblock %}
 {% block content %}
 <div class="reader-subbar astra-exam-bar">
   <div class="reader-start">
@@ -11,6 +12,10 @@
     {% for s in sections %}<a href="#{{ s.anchor }}">{{ s.short }}</a>{% endfor %}
   </nav>
   <div class="reader-actions">
+    <div class="astra-view-switch" role="group" aria-label="{{ chrome.tr.t("jlpt.view") }}">
+      <button type="button" data-view="paper" aria-pressed="{% if view == "paper" %}true{% else %}false{% endif %}" title="{{ chrome.tr.t("jlpt.view.paper") }}">{{ chrome.tr.t("jlpt.view.paper_short") }}</button>
+      <button type="button" data-view="focus" aria-pressed="{% if view == "focus" %}true{% else %}false{% endif %}" title="{{ chrome.tr.t("jlpt.view.focus") }}">{{ chrome.tr.t("jlpt.view.focus_short") }}</button>
+    </div>
     <output id="exam-progress" class="astra-exam-progress" aria-live="polite">0/{{ total }}</output>
     <span id="exam-save" class="astra-exam-save" aria-live="polite"></span>
     <button id="exam-submit" type="button" class="grade-button">{{ chrome.tr.t("jlpt.submit") }}</button>
@@ -19,15 +24,37 @@
 </div>
 <main class="paper-stage" id="content">
   <form id="exam-form" method="post" action="/jlpt/s/{{ id }}/submit"
-        data-session="{{ id }}" data-total="{{ total }}" data-deadline="{{ deadline }}" data-now="{{ now }}"
+        data-session="{{ id }}" data-view="{{ view }}" data-text-position="{{ chrome.tr.t("jlpt.position") }}" data-total="{{ total }}" data-deadline="{{ deadline }}" data-now="{{ now }}"
         data-text-saving="{{ chrome.tr.t("jlpt.saving") }}" data-text-saved="{{ chrome.tr.t("jlpt.saved") }}"
         data-text-failed="{{ chrome.tr.t("jlpt.save_failed") }}" data-text-closed="{{ chrome.tr.t("jlpt.closed") }}"
         data-text-no-limit="{{ chrome.tr.t("jlpt.no_limit") }}" data-text-timeup="{{ chrome.tr.t("jlpt.time_up") }}">
     {% include "jlpt_paper.html" %}
+    <div class="astra-focus-controls">
+      <button type="button" class="astra-focus-step" id="exam-prev">←<span class="astra-step-text"> {{ chrome.tr.t("jlpt.prev") }}</span></button>
+      <button type="button" class="astra-focus-position" id="exam-nav-open" aria-controls="exam-nav" aria-expanded="false"><span id="exam-position"></span><span class="astra-focus-list">{{ chrome.tr.t("jlpt.nav") }}</span></button>
+      <button type="button" class="astra-focus-step" id="exam-next"><span class="astra-step-text">{{ chrome.tr.t("jlpt.next") }} </span>→</button>
+    </div>
     <div class="astra-exam-end">
       <button type="submit" class="grade-button" id="exam-submit-end">{{ chrome.tr.t("jlpt.submit") }}</button>
     </div>
   </form>
+  <aside class="astra-exam-nav" id="exam-nav" aria-label="{{ chrome.tr.t("jlpt.nav") }}">
+    <div class="astra-exam-nav-head">
+      <strong>{{ chrome.tr.t("jlpt.nav") }}</strong>
+      <a class="astra-exam-exit" href="/jlpt" title="{{ chrome.tr.t("jlpt.exit_hint") }}">✕ {{ chrome.tr.t("jlpt.exit") }}</a>
+      <button type="button" class="astra-exam-nav-close" id="exam-nav-close" aria-label="{{ chrome.tr.t("jlpt.close") }}">✕</button>
+    </div>
+    <div class="astra-exam-nav-body">
+      {% for s in sections %}
+      <p class="astra-exam-nav-label">{{ s.short }}</p>
+      <div class="astra-exam-nav-grid">
+        {% for g in s.groups %}{% for it in g.items %}{% if let Some(q) = it.question %}<a href="#q-{{ q.id }}" data-q="q-{{ q.id }}"{% if q.answered %} class="answered"{% endif %}>{{ q.number }}</a>{% endif %}{% endfor %}{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    <p class="astra-exam-nav-legend"><span class="answered"></span>{{ chrome.tr.t("jlpt.nav_answered") }}<span></span>{{ chrome.tr.t("jlpt.nav_open") }}</p>
+    <button type="button" class="grade-button" data-exam-submit>{{ chrome.tr.t("jlpt.submit") }}</button>
+  </aside>
 </main>
 <dialog id="exam-confirm" class="practice-dialog astra-dialog">
   <h2>{{ chrome.tr.t("jlpt.confirm_title") }}</h2>

@@ -65,6 +65,10 @@ Masalah: 470 soal berkarakter rusak (sudah dibersihkan), 60 soal tanpa penanda k
 
 - Pilih level dan jenis ujian, lalu sistem menyusun ujian acak dari bank per bagian. Soal yang berbagi bacaan atau audio selalu ikut bersama.
 - Tampilan seperti paper astraJLPT: judul bagian, nomor soal, pilihan jawaban, bacaan, gambar, dan pemutar audio untuk listening.
+- Dua tata letak, dipilih di form mulai dan bisa diganti kapan saja lewat tombol **Paper / Per soal** di bar ujian. Pilihan tersimpan di sesi (`exam_sessions.view`) dan menjadi pilihan awal ujian berikutnya:
+  - **Paper Astra** (`paper`): semua soal dalam satu halaman, seperti paper astraJLPT.
+  - **Exam LyraPhi** (`focus`): satu soal per layar bersama もんだい dan bacaannya, tombol Sebelumnya/Berikutnya, dan panel nomor soal per bagian (panel kanan di desktop, panel dari bawah di HP) yang menandai soal yang sudah dijawab. Ada tombol Keluar (jawaban sudah tersimpan, ujian bisa dilanjutkan). Warna tetap mengikuti tema, dan halaman hasil tetap review Astra.
+  - Ganti tata letak tidak mengubah jawaban. Soal yang sedang dilihat dipertahankan, dan audio yang dipakai beberapa soal terus diputar saat pindah soal.
 - Timer hitung mundur. Jawaban tidak dinilai sampai ujian dikumpulkan atau waktu habis.
 - Kunci jawaban tidak dikirim ke browser sebelum ujian selesai.
 - Hasil: nilai per bagian, lalu review per soal dengan kunci dan catatan jawaban.
@@ -99,4 +103,5 @@ Masalah: 470 soal berkarakter rusak (sudah dibersihkan), 60 soal tanpa penanda k
 | 2026-11-28 | Keputusan: waktu custom, template LyraPhi, soal bermasalah dikecualikan |
 | 2026-11-28 | Halaman ujian dan hasil memakai perabot reader yang sama dengan mode latihan: stylesheet, topbar, subbar, panel **pengaturan** (paper: ukuran teks, zoom, garis tepi, spasi; perilaku jawaban: penanda jawaban; tema; browser) dan `app.js`, diambil dari halaman paper reader saat server mulai. Pengaturan timer, mode jawaban, STAR, dan rubi disembunyikan karena tidak berlaku di ujian. Jawaban ujian dicegat `exam.js` supaya `app.js` tidak menilainya; kolom pilihan dihitung `app.js` dari `data-native-cols` seperti di reader |
 | 2026-11-28 | Perapian tampilan: teks bacaan tidak berulang, kotak bernomor, kolom pilihan menurut lebar teks (4 kolom ≤ 4 karakter, 2 kolom ≤ 12) dan maksimal 2 kolom di HP, pilihan jenis ujian berupa kartu, header satu baris di HP |
+| 2026-11-28 | Ditambah tata letak **Exam LyraPhi** (satu soal per layar, panel nomor soal), bisa dipilih di form mulai dan diganti saat ujian; kolom `exam_sessions.view` (migrasi `0007_exam_view.sql`), `POST /api/jlpt/{id}/view` |
 | 2026-11-28 | Tahap 2 dan 3 selesai: halaman MVC `/jlpt` (pilih ujian, ujian, hasil + review), markup dan CSS reader, もんだい per jenis soal, timer, simpan otomatis, kunci tidak dikirim sebelum dikumpulkan, listening (audio dengan Range, gambar, transkrip di review). Pembersihan tambahan: kartu judul, context instruksi, label angka |

@@ -105,7 +105,7 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Deteksi kartu judul (GIF) | `crates/astra-import/src/cards.rs` | aktif |
 | Tabel bank soal, pemilihan kandidat (tanpa soal bermasalah) | `crates/astra-db/src/bank.rs`, migrasi `0004_bank.sql` | aktif |
 | Template ujian, pemilihan soal per unit, penilaian | `crates/astra-core/src/exam.rs` | aktif |
-| Sesi ujian | `crates/astra-db/src/exam.rs`, migrasi `0005_exam.sql` | aktif |
+| Sesi ujian (termasuk tata letak `paper`/`focus`) | `crates/astra-db/src/exam.rs`, migrasi `0005_exam.sql`, `0007_exam_view.sql` | aktif |
 | Menu awal (Latihan, Ujian; Flashcard dan Review segera) | `crates/astra-web/src/routes/home.rs`, `templates/menu.html` | aktif |
 | Import deck Anki Philia Space (Kotoba, Bunpou) | `crates/astra-import/src/philia.rs` | aktif (`cargo run -p astra-import -- philia`) |
 | Kartu belajar dan pembuat soal kuis | `crates/astra-core/src/deck.rs` | aktif |
@@ -122,7 +122,8 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Controller mode JLPT (MVC) | `crates/astra-web/src/routes/jlpt.rs` | aktif |
 | View mode JLPT | `crates/astra-web/templates/jlpt_*.html`, `reader_base.html` | aktif |
 | Perabot reader (CSS, panel pengaturan, `app.js`) untuk halaman berbentuk paper | `crates/astra-web/src/reader_chrome.rs` | aktif |
-| Script halaman ujian (simpan jawaban, timer, kumpulkan) | `crates/astra-web/assets/exam.js` | aktif |
+| Script halaman ujian (simpan jawaban, timer, kumpulkan, tata letak per soal) | `crates/astra-web/assets/exam.js` | aktif |
+| Tema Philia (ditambahkan ke daftar tema reader) | `crates/astra-web/assets/philia-theme.js`, aturan `[data-theme="philia_*"]` di `astra.css` | aktif |
 | Aset (audio, gambar, transkrip) | `data/bank/`, disajikan di `/jlpt/media/` untuk user login | aktif |
 
 ### Flashcard dan Anki

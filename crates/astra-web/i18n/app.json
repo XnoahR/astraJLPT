@@ -480,8 +480,8 @@
     "en": "JLPT mode"
   },
   "jlpt.intro": {
-    "id": "Ujian acak dari bank soal, dengan tampilan paper astraJLPT. Jawaban dinilai setelah dikumpulkan.",
-    "en": "Random exams from the question bank, shown like an astraJLPT paper. Answers are graded after you submit."
+    "id": "Ujian acak dari bank soal, dalam tampilan paper astraJLPT atau satu soal per layar ala LyraPhi (bisa diganti saat mengerjakan). Jawaban dinilai setelah dikumpulkan.",
+    "en": "A random exam from the question bank, as an astraJLPT paper or one question per screen like LyraPhi (switchable while you work). Answers are scored when you submit."
   },
   "jlpt.login_needed": {
     "id": "Masuk dulu untuk memakai mode JLPT; ujian dan hasilnya disimpan di akunmu.",
@@ -1254,5 +1254,73 @@
   "admin.err.not_found": {
     "id": "Provider tidak ditemukan.",
     "en": "Provider not found."
+  },
+  "jlpt.view": {
+    "id": "Tampilan",
+    "en": "Layout"
+  },
+  "jlpt.view.paper": {
+    "id": "Paper Astra",
+    "en": "Astra paper"
+  },
+  "jlpt.view.paper_detail": {
+    "id": "semua soal dalam satu halaman, seperti paper astraJLPT",
+    "en": "every question on one page, like an astraJLPT paper"
+  },
+  "jlpt.view.paper_short": {
+    "id": "Paper",
+    "en": "Paper"
+  },
+  "jlpt.view.focus": {
+    "id": "Exam LyraPhi",
+    "en": "LyraPhi exam"
+  },
+  "jlpt.view.focus_detail": {
+    "id": "satu soal per layar, dengan panel nomor soal per bagian",
+    "en": "one question per screen, with a numbered navigator per section"
+  },
+  "jlpt.view.focus_short": {
+    "id": "Per soal",
+    "en": "One by one"
+  },
+  "jlpt.nav": {
+    "id": "Daftar soal",
+    "en": "Questions"
+  },
+  "jlpt.nav_answered": {
+    "id": "dijawab",
+    "en": "answered"
+  },
+  "jlpt.nav_open": {
+    "id": "belum",
+    "en": "open"
+  },
+  "jlpt.prev": {
+    "id": "Sebelumnya",
+    "en": "Previous"
+  },
+  "jlpt.next": {
+    "id": "Berikutnya",
+    "en": "Next"
+  },
+  "jlpt.position": {
+    "id": "Soal {n} dari {total}",
+    "en": "Question {n} of {total}"
+  },
+  "jlpt.exit": {
+    "id": "Keluar",
+    "en": "Exit"
+  },
+  "jlpt.exit_hint": {
+    "id": "Jawaban sudah tersimpan; ujian bisa dilanjutkan nanti dari halaman Ujian JLPT.",
+    "en": "Your answers are saved; resume the exam later from the JLPT page."
+  },
+  "jlpt.close": {
+    "id": "Tutup",
+    "en": "Close"
+  },
+  "jlpt.err.view": {
+    "id": "Tampilan tidak dikenal.",
+    "en": "Unknown layout."
   }
 }

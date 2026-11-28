@@ -10,7 +10,7 @@
   {{ chrome.reader.styles|safe }}
   {{ chrome.head|safe }}
 </head>
-<body data-theme="astraJLPT_dark" data-marking="cell" class="reader-page astra-paper-page">
+<body data-theme="astraJLPT_dark" data-marking="cell" class="reader-page astra-paper-page{% block body_class %}{% endblock %}">
   <script>
     /* Saved theme and answer marking before the first paint; app.js keeps them in sync afterwards. */
     try {

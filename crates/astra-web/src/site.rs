@@ -24,6 +24,7 @@ pub const ASTRA_JS: &str = include_str!("../assets/astra.js");
 pub const ASTRA_CSS: &str = include_str!("../assets/astra.css");
 pub const I18N_JS: &str = include_str!("../assets/i18n.js");
 pub const PROGRESS_JS: &str = include_str!("../assets/progress.js");
+pub const PHILIA_THEME_JS: &str = include_str!("../assets/philia-theme.js");
 pub const EXAM_JS: &str = include_str!("../assets/exam.js");
 pub const PRACTICE_JS: &str = include_str!("../assets/practice.js");
 
@@ -31,7 +32,7 @@ pub const PRACTICE_JS: &str = include_str!("../assets/practice.js");
 /// Version token for `?v=` on embedded assets.
 pub static ASSET_VERSION: LazyLock<String> = LazyLock::new(|| {
     let mut h = DefaultHasher::new();
-    (ASTRA_JS, ASTRA_CSS, I18N_JS, PROGRESS_JS, EXAM_JS, PRACTICE_JS, i18n::READER_ID).hash(&mut h);
+    (ASTRA_JS, ASTRA_CSS, I18N_JS, PROGRESS_JS, EXAM_JS, PRACTICE_JS, PHILIA_THEME_JS, i18n::READER_ID).hash(&mut h);
     format!("{:012x}", h.finish() & 0xffff_ffff_ffff)
 });
 
@@ -196,7 +197,8 @@ pub fn snippet(
 
     let mut out = format!(
         "<link rel=\"stylesheet\" href=\"/_astra/astra.css?v={v}\">\
-         <script>window.AstraRust={config};</script>"
+         <script>window.AstraRust={config};</script>\
+         <script src=\"/_astra/philia-theme.js?v={v}\"></script>"
     );
     if has_progress {
         // Synchronous on purpose: it must run before the reader's app.js.

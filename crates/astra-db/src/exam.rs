@@ -24,6 +24,8 @@ pub struct ExamSession {
     pub correct: Option<i64>,
     pub total: Option<i64>,
     pub sections: Option<String>,
+    /// `paper` or `focus` (see [`VIEWS`]).
+    pub view: String,
 }
 
 impl ExamSession {
@@ -50,7 +52,10 @@ impl ExamSession {
 }
 
 const COLUMNS: &str =
-    "id, user_id, level, template, question_ids, answers, started_at, duration_s, status, finished_at, correct, total, sections";
+    "id, user_id, level, template, question_ids, answers, started_at, duration_s, status, finished_at, correct, total, sections, view";
+
+/// Exam layouts: the whole paper, or one question per screen.
+pub const VIEWS: [&str; 2] = ["paper", "focus"];
 
 pub async fn create(
     db: &Db,
@@ -59,10 +64,11 @@ pub async fn create(
     template: &str,
     question_ids: &[String],
     duration_s: Option<i64>,
+    view: &str,
 ) -> sqlx::Result<ExamSession> {
     sqlx::query_as::<_, ExamSession>(&format!(
-        "INSERT INTO exam_sessions (user_id, level, template, question_ids, started_at, duration_s)
-         VALUES (?, ?, ?, ?, ?, ?) RETURNING {COLUMNS}"
+        "INSERT INTO exam_sessions (user_id, level, template, question_ids, started_at, duration_s, view)
+         VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING {COLUMNS}"
     ))
     .bind(user_id)
     .bind(level)
@@ -70,6 +76,7 @@ pub async fn create(
     .bind(serde_json::to_string(question_ids).expect("strings serialize"))
     .bind(now_ms())
     .bind(duration_s)
+    .bind(view)
     .fetch_one(db)
     .await
 }
@@ -145,6 +152,24 @@ pub async fn finish(db: &Db, id: i64, sections: &[SectionScore]) -> sqlx::Result
     Ok(done.rows_affected() == 1)
 }
 
+/// Switch the layout of an unfinished exam.
+pub async fn set_view(db: &Db, id: i64, view: &str) -> sqlx::Result<bool> {
+    let done = sqlx::query("UPDATE exam_sessions SET view = ? WHERE id = ? AND status = 'active'")
+        .bind(view)
+        .bind(id)
+        .execute(db)
+        .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+/// The layout of the user's latest exam, as the default for the next one.
+pub async fn last_view(db: &Db, user_id: i64) -> sqlx::Result<Option<String>> {
+    sqlx::query_scalar("SELECT view FROM exam_sessions WHERE user_id = ? ORDER BY started_at DESC, id DESC LIMIT 1")
+        .bind(user_id)
+        .fetch_optional(db)
+        .await
+}
+
 pub async fn abandon(db: &Db, id: i64) -> sqlx::Result<()> {
     sqlx::query("UPDATE exam_sessions SET status = 'abandoned', finished_at = ? WHERE id = ? AND status = 'active'")
         .bind(now_ms())
@@ -163,7 +188,10 @@ mod tests {
     async fn answers_and_finish() {
         let db = crate::connect_memory().await.unwrap();
         let u = users::upsert(&db, "dev:a", "a", None).await.unwrap();
-        let s = create(&db, u.id, "N5", "quick", &["q1".into(), "q2".into()], Some(600)).await.unwrap();
+        let s = create(&db, u.id, "N5", "quick", &["q1".into(), "q2".into()], Some(600), "focus").await.unwrap();
+        assert_eq!(s.view, "focus");
+        assert_eq!(last_view(&db, u.id).await.unwrap().as_deref(), Some("focus"));
+        assert!(set_view(&db, s.id, "paper").await.unwrap());
         assert!(save_answer(&db, &s, "q1", Some(3)).await.unwrap());
         assert!(save_answer(&db, &s, "q2", Some(1)).await.unwrap());
         assert!(save_answer(&db, &s, "q2", None).await.unwrap());
@@ -197,6 +225,7 @@ mod tests {
             correct: None,
             total: None,
             sections: None,
+            view: "paper".into(),
         };
         assert!(!s.time_is_up(61_000 + GRACE_MS));
         assert!(s.time_is_up(61_001 + GRACE_MS));
