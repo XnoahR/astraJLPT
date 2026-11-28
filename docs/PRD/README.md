@@ -14,6 +14,7 @@ Satu file per fitur atau area produk. PRD menjelaskan **apa** yang dibangun dan 
 | 005 | [Mode JLPT (bank soal dari LyraPhi)](005-mode-jlpt.md) | 4 | selesai |
 | 006 | [Menu awal](006-menu-awal.md) | 4 | selesai |
 | 007 | [Latihan Kotoba dan Bunpou](007-latihan-kotoba-bunpou.md) | 5 | selesai (Kanji menyusul) |
+| 008 | [Media di S3](008-media-cloud.md) | 5 | siap, menunggu bucket |
 
 Status: **draf** (masih ada pertanyaan terbuka) · **disepakati** (siap dikerjakan) · **dikerjakan** · **selesai** · **ditunda**.
 

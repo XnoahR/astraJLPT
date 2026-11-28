@@ -14,6 +14,7 @@ Fase yang sedang dikerjakan dan statusnya. Detail tiap fitur ada di `docs/PRD/`;
 | 4 | Mode JLPT dari bank soal LyraPhi, UI astraJLPT, MVC, listening | [005](../PRD/005-mode-jlpt.md) | selesai |
 | 4 | Menu awal | [006](../PRD/006-menu-awal.md) | selesai |
 | 5 | Latihan Kotoba dan Bunpou dari deck Philia Space; Kanji menyusul | [007](../PRD/007-latihan-kotoba-bunpou.md) | selesai (Kanji menyusul) |
+| 5 | Media di S3 | [008](../PRD/008-media-cloud.md) | siap, menunggu bucket |
 | — | Deploy ke VPS (Caddy + systemd) | — | bisa dimulai |
 
 ## Disiapkan, belum dikerjakan

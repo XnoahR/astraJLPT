@@ -13,6 +13,7 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 008] Ditambah:** media di S3 (AWS atau kompatibel S3, bucket publik): `ASTRA_S3_*` (dan `ASTRA_MEDIA_URL` opsional) di `.env`, `astra-import media-sync`, sync otomatis setelah import, halaman memakai URL bucket.
 - **[PRD 007] Diperbaiki:** media Kotoba N3 (audio kata, contoh, klip) dan audio klip 日本語の森 tidak ter-import karena disimpan sebagai `<audio src>`.
 - **[PRD 007] Diubah:** tampilan latihan dirancang ulang sebagai desain web sendiri (Minimalism & Swiss), tidak lagi meniru note type Anki: daftar bab dengan statistik, Pelajari dua kolom dengan notasi pitch garis atas, kuis fokus dengan petunjuk keyboard. Warna tetap dari tema reader.
 - **[PRD 007] Ditambah:** Latihan Kotoba dan Bunpou dari deck Anki Philia Space (`astra-import philia`): hub `/latihan` (Paper, Kotoba, Bunpou, Kanji segera), daftar bab per level dengan progres, halaman Pelajari (kartu satu per satu: arti, audio, pitch, contoh, klip anime, rumus, nuansa; furigana dan terjemahan bisa disembunyikan), kuis 20 soal (pilihan ganda dan ketik cara baca dengan romaji), soal salah diulang, progres per kartu di akun.

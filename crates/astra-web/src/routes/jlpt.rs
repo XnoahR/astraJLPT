@@ -36,7 +36,6 @@ use crate::session::{CurrentUser, MaybeUser, RequireUser};
 use crate::state::AppState;
 use crate::views::*;
 
-const MEDIA: &str = "/jlpt/media/";
 
 pub fn section_label(section: &str) -> String {
     tr(match section {
@@ -118,8 +117,9 @@ async fn load_exam(state: &AppState, ids: &[String]) -> AppResult<(Vec<BankQuest
     Ok((questions, options, passages))
 }
 
+/// Bank media: the bucket, or `/jlpt/media/` without one.
 fn media(path: &str) -> String {
-    format!("{MEDIA}{path}")
+    crate::site::media_url("bank", path)
 }
 
 /// Build the paper: sections, もんだい groups, passages and questions.
@@ -441,6 +441,9 @@ pub async fn result(State(state): State<AppState>, user: MaybeUser, Path(id): Pa
 pub async fn media_file(State(state): State<AppState>, RequireUser(_): RequireUser, Path(path): Path<String>, req: Request) -> Response {
     if path.split('/').any(|p| p == ".." || p.is_empty()) {
         return StatusCode::NOT_FOUND.into_response();
+    }
+    if crate::site::media_base().is_some() {
+        return axum::response::Redirect::temporary(&media(&path)).into_response();
     }
     let mut inner = Request::new(axum::body::Body::empty());
     *inner.uri_mut() = Uri::try_from(format!("/{path}")).unwrap_or_default();

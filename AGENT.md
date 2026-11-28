@@ -77,6 +77,11 @@ Catatan lingkungan: folder ini ada di drive NTFS (`fuseblk`). Mode file Unix (mi
 - Kartu disimpan sebagai JSON `astra_core::deck::Card`; soal kuis dibuat di `astra_core::deck::quiz`. Jenis soal baru ditambahkan di sana.
 - Kuis latihan boleh mengirim kunci jawaban ke browser (bukan ujian); yang dicatat hanya jawaban pertama per kartu.
 
+## Media
+
+- URL audio/gambar selalu lewat `site::media_url("deck" | "bank", path)`; jangan menulis `/latihan/media/` atau `/jlpt/media/` langsung. Dengan bucket S3 terkonfigurasi hasilnya URL bucket (PRD 008).
+- Kredensial S3 hanya di `.env`, tidak pernah di-commit.
+
 ## Tes browser
 
 `e2e/` berisi tes Playwright yang membuka reader sungguhan (lihat `e2e/README.md`). Jalankan setelah mengubah penyisipan, terjemahan, widget, atau sinkronisasi.

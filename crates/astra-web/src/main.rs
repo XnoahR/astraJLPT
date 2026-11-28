@@ -63,6 +63,11 @@ async fn main() -> anyhow::Result<()> {
     let reader = ReaderIndex::load(&site_dir)?;
     tracing::info!("reader index: {} papers", reader.units().len());
     let reader_chrome = reader_chrome::ReaderChrome::load(&site_dir, &reader)?;
+    site::set_media_base(config.media_url.clone());
+    match &config.media_url {
+        Some(url) => tracing::info!("media from {url}"),
+        None => tracing::warn!("ASTRA_MEDIA_URL is not set: media is served from {}", config.data_dir.display()),
+    }
     let state = AppState {
         reader_chrome: Arc::new(reader_chrome),
         site: ServeDir::new(site_dir),

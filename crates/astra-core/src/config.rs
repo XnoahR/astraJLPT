@@ -8,6 +8,31 @@ pub struct DiscordOAuth {
     pub client_secret: String,
 }
 
+/// S3 bucket for media (`astra-import media-sync`). AWS S3 by default; any
+/// S3-compatible storage with `ASTRA_S3_ENDPOINT`.
+#[derive(Debug, Clone)]
+pub struct S3 {
+    pub bucket: String,
+    pub region: String,
+    /// Custom endpoint (S3-compatible services); `None` for AWS.
+    pub endpoint: Option<String>,
+    /// `https://endpoint/bucket/key` instead of `https://bucket.endpoint/key`.
+    pub path_style: bool,
+    pub access_key_id: String,
+    pub secret_access_key: String,
+}
+
+impl S3 {
+    pub fn endpoint(&self) -> String {
+        self.endpoint.clone().unwrap_or_else(|| format!("https://s3.{}.amazonaws.com", self.region))
+    }
+
+    /// Public URL of the bucket on AWS (with public read allowed).
+    pub fn public_url(&self) -> Option<String> {
+        self.endpoint.is_none().then(|| format!("https://{}.s3.{}.amazonaws.com", self.bucket, self.region))
+    }
+}
+
 /// Configuration read from the environment (and `.env`, loaded by the binaries).
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -23,6 +48,11 @@ pub struct Config {
     pub discord_guild_id: Option<u64>,
     pub admin_discord_ids: Vec<String>,
     pub dev_login: bool,
+    /// Public URL of the media bucket (`ASTRA_MEDIA_URL`, or the AWS bucket URL
+    /// when only `ASTRA_S3_*` is set). When set, pages load deck and bank media
+    /// from it (`deck/…`, `bank/…`) instead of `data/`.
+    pub media_url: Option<String>,
+    pub s3: Option<S3>,
 }
 
 fn var(name: &str) -> Option<String> {
@@ -58,6 +88,25 @@ impl Config {
             None => None,
         };
 
+        let s3 = match (var("ASTRA_S3_BUCKET"), var("ASTRA_S3_ACCESS_KEY_ID"), var("ASTRA_S3_SECRET_ACCESS_KEY")) {
+            (Some(bucket), Some(access_key_id), Some(secret_access_key)) => {
+                let endpoint = var("ASTRA_S3_ENDPOINT").map(|e| e.trim_end_matches('/').to_owned());
+                let path_style = match var("ASTRA_S3_PATH_STYLE").as_deref() {
+                    Some(v) => matches!(v, "1" | "true" | "yes"),
+                    None => endpoint.is_some(),
+                };
+                Some(S3 {
+                    bucket,
+                    region: var("ASTRA_S3_REGION").unwrap_or_else(|| "us-east-1".into()),
+                    endpoint,
+                    path_style,
+                    access_key_id,
+                    secret_access_key,
+                })
+            }
+            _ => None,
+        };
+
         Ok(Self {
             bind: var("ASTRA_BIND").unwrap_or_else(|| "127.0.0.1:8787".into()),
             public_url: var("ASTRA_PUBLIC_URL")
@@ -76,6 +125,10 @@ impl Config {
                 .map(|v| v.split(',').map(|s| s.trim().to_owned()).filter(|s| !s.is_empty()).collect())
                 .unwrap_or_default(),
             dev_login: matches!(var("ASTRA_DEV_LOGIN").as_deref(), Some("1" | "true" | "yes")),
+            media_url: var("ASTRA_MEDIA_URL")
+                .or_else(|| s3.as_ref().and_then(S3::public_url))
+                .map(|u| u.trim_end_matches('/').to_owned()),
+            s3,
         })
     }
 
@@ -85,5 +138,28 @@ impl Config {
 
     pub fn secure_cookies(&self) -> bool {
         self.public_url.starts_with("https://")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn s3(endpoint: Option<&str>) -> S3 {
+        S3 {
+            bucket: "astra-media".into(),
+            region: "ap-southeast-1".into(),
+            endpoint: endpoint.map(str::to_owned),
+            path_style: endpoint.is_some(),
+            access_key_id: "k".into(),
+            secret_access_key: "s".into(),
+        }
+    }
+
+    #[test]
+    fn s3_urls() {
+        assert_eq!(s3(None).endpoint(), "https://s3.ap-southeast-1.amazonaws.com");
+        assert_eq!(s3(None).public_url().as_deref(), Some("https://astra-media.s3.ap-southeast-1.amazonaws.com"));
+        assert_eq!(s3(Some("https://x.r2.cloudflarestorage.com")).public_url(), None);
     }
 }

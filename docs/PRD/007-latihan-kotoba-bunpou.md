@@ -16,7 +16,7 @@ Latihan untuk mempelajari kosakata dan tata bahasa, terpisah dari paper. Bahanny
 | Sumber deck | Ekspor `.apkg` di `~/Immersion/Anki` (`astra-import philia`), bisa diulang setiap deck diekspor lagi |
 | Kanji | Nanti, menunggu deck Kanji lebih lengkap (sekarang baru N5) |
 | Tampilan | Desain web sendiri, **bukan salinan note type Anki**. Gaya Minimalism & Swiss (dipilih dengan skill UI/UX): grid, skala tipografi jelas, garis tipis, aksen hanya untuk status/progres/kata yang dipelajari. Semua warna dari variabel tema reader. Ikon SVG, fokus keyboard terlihat, target sentuh ≥ 44px di HP, `prefers-reduced-motion` dihormati |
-| Klip anime | Disimpan lokal di `data/deck/` (±1,2 GB), hanya untuk user login. Akses lewat `/latihan/media/`, jadi bisa dipindah ke object storage (mis. Cloudflare R2) nanti tanpa mengubah halaman |
+| Klip anime | Di bucket S3 publik (PRD 008). Tanpa bucket, disajikan dari `data/deck/` untuk user login |
 
 ## Data
 | Deck (.apkg) | Note type | Bab |

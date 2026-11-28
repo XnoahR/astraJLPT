@@ -22,6 +22,8 @@ gif = "0.13"
 poise = "0.6"
 rand = "0.8"
 regex = "1"
+rusty-s3 = "0.12"
+url = "2"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }

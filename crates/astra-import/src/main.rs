@@ -11,6 +11,12 @@
 //! copies the media they use to `<data dir>/deck/`. Without files, reads the
 //! usual exports in DIR (default `$ASTRA_PHILIA_DIR` or `~/Immersion/Anki`).
 //! Safe to re-run after exporting the decks again.
+//!
+//! `astra-import media-sync [deck|bank]`
+//!
+//! Uploads `<data dir>/deck` and `<data dir>/bank` to the S3 bucket
+//! (`ASTRA_S3_*`), skipping files already there. The imports above also sync
+//! the folder they wrote to when S3 is configured.
 
 use std::path::PathBuf;
 
@@ -19,6 +25,7 @@ use astra_core::config::Config;
 
 mod cards;
 mod lyraphi;
+mod media;
 mod philia;
 mod sqldump;
 
@@ -28,6 +35,7 @@ const DEFAULT_ASSETS: &str = "../LyraPhi/public/assets";
 fn usage() -> ! {
     eprintln!("usage: astra-import lyraphi [--export DIR] [--assets DIR]");
     eprintln!("       astra-import philia [--dir DIR] [--no-media] [FILE.apkg …]");
+    eprintln!("       astra-import media-sync [deck|bank]");
     eprintln!("  --export  folder with mondaiPhi_*.sql (default {DEFAULT_EXPORT})");
     eprintln!("  --assets  LyraPhi public/assets folder (default {DEFAULT_ASSETS})");
     std::process::exit(2);
@@ -40,6 +48,15 @@ async fn main() -> anyhow::Result<()> {
     match args.next().as_deref() {
         Some("lyraphi") => {}
         Some("philia") => return import_philia(args.collect()).await,
+        Some("media-sync") => {
+            let config = Config::from_env()?;
+            let s3 = config.s3.as_ref().context("set ASTRA_S3_BUCKET, ASTRA_S3_REGION, ASTRA_S3_ACCESS_KEY_ID and ASTRA_S3_SECRET_ACCESS_KEY in .env")?;
+            let only = args.next();
+            if only.as_deref().is_some_and(|o| o != "deck" && o != "bank") {
+                usage();
+            }
+            return media::sync_all(s3, &config.data_dir, only.as_deref()).await;
+        }
         _ => usage(),
     }
     let (mut export, mut assets) = (PathBuf::from(DEFAULT_EXPORT), PathBuf::from(DEFAULT_ASSETS));
@@ -74,6 +91,10 @@ async fn main() -> anyhow::Result<()> {
 
     let db = astra_db::connect(&config.database_url).await?;
     astra_db::bank::replace_source(&db, lyraphi::SOURCE, &imported.passages, &imported.questions).await?;
+
+    if let Some(s3) = &config.s3 {
+        media::sync_all(s3, &config.data_dir, Some("bank")).await?;
+    }
 
     let report = lyraphi::report(&imported);
     let report_path = bank_dir.join("import-report.json");
@@ -136,5 +157,10 @@ async fn import_philia(args: Vec<String>) -> anyhow::Result<()> {
         }
     }
     let _ = std::fs::remove_dir_all(&scratch);
+    if with_media {
+        if let Some(s3) = &config.s3 {
+            media::sync_all(s3, &config.data_dir, Some("deck")).await?;
+        }
+    }
     Ok(())
 }

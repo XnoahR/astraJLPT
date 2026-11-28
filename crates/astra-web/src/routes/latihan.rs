@@ -142,17 +142,9 @@ pub async fn deck_page(
 
 // ---------------------------------------------------------------- study and quiz
 
-/// Media of the deck cards, served from `/latihan/media/`.
+/// Media of the deck cards: the bucket, or `/latihan/media/` without one.
 fn media_url(name: &str) -> String {
-    let mut out = String::from("/latihan/media/");
-    for b in name.bytes() {
-        if b.is_ascii_alphanumeric() || b"._-".contains(&b) {
-            out.push(b as char);
-        } else {
-            out.push_str(&format!("%{b:02X}"));
-        }
-    }
-    out
+    crate::site::media_url("deck", name)
 }
 
 fn related_label(kind: &str) -> String {
@@ -318,8 +310,11 @@ pub async fn media_file(State(state): State<AppState>, RequireUser(_): RequireUs
     if path.contains('/') || path.starts_with('.') || path.is_empty() {
         return StatusCode::NOT_FOUND.into_response();
     }
+    if crate::site::media_base().is_some() {
+        return Redirect::temporary(&media_url(&path)).into_response();
+    }
     let mut inner = Request::new(axum::body::Body::empty());
-    *inner.uri_mut() = Uri::try_from(format!("/{}", media_url(&path).trim_start_matches("/latihan/media/"))).unwrap_or_default();
+    *inner.uri_mut() = Uri::try_from(format!("/{}", crate::site::media_url_with(None, "deck", &path).trim_start_matches("/latihan/media/"))).unwrap_or_default();
     for name in [header::RANGE, header::IF_NONE_MATCH, header::IF_MODIFIED_SINCE] {
         if let Some(v) = req.headers().get(&name) {
             inner.headers_mut().insert(name, v.clone());
@@ -337,7 +332,6 @@ mod tests {
 
     #[test]
     fn media_urls_are_escaped() {
-        assert_eq!(media_url("nade_1.webp"), "/latihan/media/nade_1.webp");
-        assert_eq!(media_url("a b/c.mp3"), "/latihan/media/a%20b%2Fc.mp3");
+        assert_eq!(crate::site::media_url_with(None, "deck", "a b.mp3"), "/latihan/media/a%20b.mp3");
     }
 }

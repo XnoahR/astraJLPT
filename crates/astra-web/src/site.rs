@@ -35,6 +35,39 @@ pub static ASSET_VERSION: LazyLock<String> = LazyLock::new(|| {
     format!("{:012x}", h.finish() & 0xffff_ffff_ffff)
 });
 
+/// Public URL of the media bucket (`ASTRA_MEDIA_URL`), set once at startup.
+static MEDIA_BASE: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+
+pub fn set_media_base(url: Option<String>) {
+    let _ = MEDIA_BASE.set(url);
+}
+
+pub fn media_base() -> Option<&'static str> {
+    MEDIA_BASE.get().and_then(|b| b.as_deref())
+}
+
+/// URL of a media file: `prefix` is `deck` (practice cards) or `bank` (JLPT mode).
+/// With a bucket configured it is the bucket URL, otherwise the local route.
+pub fn media_url(prefix: &str, path: &str) -> String {
+    media_url_with(media_base(), prefix, path)
+}
+
+pub fn media_url_with(base: Option<&str>, prefix: &str, path: &str) -> String {
+    let mut encoded = String::new();
+    for b in path.bytes() {
+        if b.is_ascii_alphanumeric() || b"._-~/".contains(&b) {
+            encoded.push(b as char);
+        } else {
+            encoded.push_str(&format!("%{b:02X}"));
+        }
+    }
+    match base {
+        Some(base) => format!("{base}/{prefix}/{encoded}"),
+        None if prefix == "deck" => format!("/latihan/media/{encoded}"),
+        None => format!("/jlpt/media/{encoded}"),
+    }
+}
+
 /// Fallback handler: every path that is not an AstraRust route.
 pub async fn handler(State(state): State<AppState>, user: MaybeUser, mut req: Request) -> Response {
     let html_like = looks_like_html(req.uri().path());
@@ -187,6 +220,14 @@ pub fn reader_dictionary_js() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn media_urls() {
+        assert_eq!(media_url_with(None, "deck", "nade_1.webp"), "/latihan/media/nade_1.webp");
+        assert_eq!(media_url_with(None, "bank", "audio/a b.mp3"), "/jlpt/media/audio/a%20b.mp3");
+        assert_eq!(media_url_with(Some("https://m.example"), "deck", "x.mp3"), "https://m.example/deck/x.mp3");
+        assert_eq!(media_url_with(Some("https://m.example"), "bank", "images/q 1.gif"), "https://m.example/bank/images/q%201.gif");
+    }
 
     #[test]
     fn injects_before_head_end() {
