@@ -8,6 +8,7 @@
 pub mod config;
 pub mod content;
 pub mod grading;
+pub mod reader;
 pub mod text;
 
 /// Current Unix time in seconds.

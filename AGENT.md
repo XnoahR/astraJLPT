@@ -33,7 +33,7 @@ Kerjakan hanya fase yang sedang aktif di roadmap. Fitur yang berstatus ditunda j
 - Error di `astra-web` memakai `AppError` (`src/error.rs`); pesan untuk user ditulis dalam bahasa user lewat i18n.
 - Kode, nama, dan komentar ditulis dalam bahasa Inggris. Dokumen di `docs/`, `BRIEF.md`, dan `AGENT.md` ditulis dalam bahasa Indonesia.
 - Setiap perubahan perilaku disertai tes. Tes DB memakai `astra_db::connect_memory()`.
-- Path HTTP baru harus berada di bawah `/_astra/`, `/auth/`, `/api/`, atau `/admin`. Path lain jatuh ke reader (`src/site.rs`).
+- Path HTTP baru harus berada di bawah `/_astra/`, `/auth/`, `/api/`, `/me/`, atau `/admin`. Path lain jatuh ke reader (`src/site.rs`).
 
 ## Terjemahan
 
@@ -57,6 +57,15 @@ cargo run -p astra-bot          # butuh DISCORD_BOT_TOKEN
 Server dimatikan dengan `kill $(pgrep -x astra-web)`. Jangan pakai `pkill -f astra-web`, karena pola itu juga cocok dengan shell yang menjalankan perintahnya sendiri.
 
 Catatan lingkungan: folder ini ada di drive NTFS (`fuseblk`). Mode file Unix (misalnya `chmod 600`) diabaikan, dan build lebih lambat daripada di ext4.
+
+## Progres
+
+- Penilaian progres memakai indeks reader (`astra-core/src/reader.rs`), bukan editorial-json, supaya angkanya sama dengan yang tampil di reader.
+- Aturan sinkronisasi dan konflik ada di `docs/PRD/002-progres.md`, `assets/progress.js`, dan `astra-db/src/progress.rs`. Kalau mengubah salah satunya, jalankan tes browser (`e2e/run.sh`): beberapa bug konflik hanya muncul di browser sungguhan.
+
+## Tes browser
+
+`e2e/` berisi tes Playwright yang membuka reader sungguhan (lihat `e2e/README.md`). Jalankan setelah mengubah penyisipan, terjemahan, widget, atau sinkronisasi.
 
 ## Saat mengubah fitur
 

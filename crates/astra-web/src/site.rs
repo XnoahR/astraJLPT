@@ -11,7 +11,7 @@ use axum::body::{to_bytes, Body};
 use axum::extract::{Request, State};
 use axum::http::{header, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use serde_json::json;
+use serde_json::{json, Value};
 use tower::ServiceExt;
 
 use crate::i18n::{self, Lang};
@@ -23,11 +23,12 @@ const MAX_HTML_BYTES: usize = 32 * 1024 * 1024;
 pub const ASTRA_JS: &str = include_str!("../assets/astra.js");
 pub const ASTRA_CSS: &str = include_str!("../assets/astra.css");
 pub const I18N_JS: &str = include_str!("../assets/i18n.js");
+pub const PROGRESS_JS: &str = include_str!("../assets/progress.js");
 
 /// Cache-busting token for the embedded assets.
 pub static ASSET_VERSION: LazyLock<String> = LazyLock::new(|| {
     let mut h = DefaultHasher::new();
-    (ASTRA_JS, ASTRA_CSS, I18N_JS, i18n::READER_ID).hash(&mut h);
+    (ASTRA_JS, ASTRA_CSS, I18N_JS, PROGRESS_JS, i18n::READER_ID).hash(&mut h);
     format!("{:012x}", h.finish() & 0xffff_ffff_ffff)
 });
 
@@ -65,13 +66,46 @@ pub async fn handler(State(state): State<AppState>, user: MaybeUser, mut req: Re
         }
     };
     let html = String::from_utf8_lossy(&bytes);
-    let page = inject(&html, &snippet(&state, &user, i18n::current(), &path_and_query, true));
+    let progress = match paper_unit(&path_and_query) {
+        Some(unit) => progress_config(&state, &user, unit).await,
+        None => None,
+    };
+    let page = inject(&html, &snippet(&state, &user, i18n::current(), &path_and_query, true, progress));
 
     parts.headers.remove(header::ETAG);
     parts.headers.remove(header::LAST_MODIFIED);
     parts.headers.remove(header::CONTENT_LENGTH);
     parts.headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache, private"));
     Response::from_parts(parts, Body::from(page))
+}
+
+/// `/papers/<unit>.html` -> `<unit>`.
+fn paper_unit(path_and_query: &str) -> Option<&str> {
+    let path = path_and_query.split(['?', '#']).next()?;
+    path.strip_prefix("/papers/")?.strip_suffix(".html").filter(|u| !u.contains('/'))
+}
+
+/// What progress.js needs: the storage key and the server's copy, for logged-in users.
+async fn progress_config(state: &AppState, user: &MaybeUser, unit: &str) -> Option<Value> {
+    let account = user.0.as_ref()?;
+    let reader_unit = state.reader.get(unit)?;
+    let saved = match astra_db::progress::get(&state.db, account.user.id, &reader_unit.unit).await {
+        Ok(row) => row,
+        Err(e) => {
+            tracing::error!("loading progress for {unit}: {e}");
+            return None; // without the server copy, syncing could overwrite newer data
+        }
+    };
+    let parse = |s: &Option<String>| s.as_deref().and_then(|s| serde_json::from_str::<Value>(s).ok()).unwrap_or(Value::Null);
+    Some(json!({
+        "unit": reader_unit.unit,
+        "storage": reader_unit.storage_unit,
+        "server": saved.map(|p| json!({
+            "paper": parse(&p.paper_json),
+            "timer": parse(&p.timer_json),
+            "updatedAt": p.updated_at,
+        })),
+    }))
 }
 
 fn looks_like_html(path: &str) -> bool {
@@ -95,12 +129,22 @@ fn find_ci(haystack: &str, needle: &str) -> Option<usize> {
 
 /// The `<head>` additions shared by reader pages and AstraRust's own pages.
 /// `translate_reader` loads the reader translation (only needed on reader pages).
-pub fn snippet(state: &AppState, user: &MaybeUser, lang: Lang, next: &str, translate_reader: bool) -> String {
+pub fn snippet(
+    state: &AppState,
+    user: &MaybeUser,
+    lang: Lang,
+    next: &str,
+    translate_reader: bool,
+    progress: Option<Value>,
+) -> String {
     let v = ASSET_VERSION.as_str();
+    let has_progress = progress.is_some();
     let config = json!({
+        "progress": progress,
         "lang": lang.code(),
         "next": next,
         "user": user.0.as_ref().map(|u| json!({
+            "id": u.user.id,
             "name": u.user.username,
             "avatar": u.user.avatar_url,
             "admin": u.is_admin,
@@ -118,6 +162,10 @@ pub fn snippet(state: &AppState, user: &MaybeUser, lang: Lang, next: &str, trans
         "<link rel=\"stylesheet\" href=\"/_astra/astra.css?v={v}\">\
          <script>window.AstraRust={config};</script>"
     );
+    if has_progress {
+        // Synchronous on purpose: it must run before the reader's app.js.
+        out.push_str(&format!("<script src=\"/_astra/progress.js?v={v}\"></script>"));
+    }
     if translate_reader && lang == Lang::Id {
         out.push_str(&format!(
             "<script src=\"/_astra/i18n.js?v={v}\"></script>\
@@ -142,6 +190,14 @@ mod tests {
         let out = inject("<html><HEAD><title>x</title></HEAD><body></body></html>", "<!--s-->");
         assert_eq!(out, "<html><HEAD><title>x</title><!--s--></HEAD><body></body></html>");
         assert_eq!(inject("<p>no head</p>", "<!--s-->"), "<!--s--><p>no head</p>");
+    }
+
+    #[test]
+    fn paper_units_from_paths() {
+        assert_eq!(paper_unit("/papers/N4_workbook_2018.html"), Some("N4_workbook_2018"));
+        assert_eq!(paper_unit("/papers/N4_workbook_2018.html?x=1"), Some("N4_workbook_2018"));
+        assert_eq!(paper_unit("/levels/N4.html"), None);
+        assert_eq!(paper_unit("/papers/a/b.html"), None);
     }
 
     #[test]

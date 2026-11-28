@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ chrome.tr.t("progress.title") }}{% endblock %}
+{% block content %}
+<h1>{{ chrome.tr.t("progress.title") }}</h1>
+<p class="astra-muted">{{ username }} · {{ chrome.tr.t("progress.intro") }}</p>
+
+{% if empty %}
+<p class="astra-notice">{{ chrome.tr.t("progress.empty") }}</p>
+<p><a href="/">{{ chrome.tr.t("progress.start") }}</a></p>
+{% else %}
+
+<div class="astra-stats">
+  {% for s in stats %}
+  <div><span class="value">{{ s.value }}</span><span class="label">{{ s.label }}</span></div>
+  {% endfor %}
+</div>
+
+{% if !domains.is_empty() %}
+<h2>{{ chrome.tr.t("progress.by_domain") }}</h2>
+<div class="astra-domains">
+  {% for d in domains %}
+  <div class="astra-domain">
+    <span class="label">{{ d.label }}</span>
+    <span class="astra-meter"><span style="width: {{ d.width }}%"></span></span>
+    <span class="value">{{ d.pct }}</span>
+    <span class="detail">{{ d.detail }}</span>
+  </div>
+  {% endfor %}
+</div>
+<p class="astra-muted">{{ chrome.tr.t("progress.domain_note") }}</p>
+{% endif %}
+
+{% for level in levels %}
+<h2>{{ level.label }} <span class="astra-count">{{ level.summary }}</span></h2>
+<table class="astra-table astra-progress">
+  <thead><tr>
+    <th>{{ chrome.tr.t("progress.col_paper") }}</th>
+    <th>{{ chrome.tr.t("progress.col_answered") }}</th>
+    <th class="num">{{ chrome.tr.t("progress.col_accuracy") }}</th>
+    <th class="num">{{ chrome.tr.t("progress.col_first_try") }}</th>
+    <th class="num">{{ chrome.tr.t("progress.col_time") }}</th>
+    <th class="num">{{ chrome.tr.t("progress.col_updated") }}</th>
+  </tr></thead>
+  <tbody>
+    {% for r in level.rows %}
+    <tr>
+      <td><a href="{{ r.href }}">{{ r.title }}</a>{% if r.finished %} <span class="astra-done" title="{{ chrome.tr.t("progress.finished") }}">✓</span>{% endif %}</td>
+      <td><span class="astra-meter small"><span style="width: {{ r.done_width }}%"></span></span> {{ r.answered }}</td>
+      <td class="num">{{ r.accuracy }}</td>
+      <td class="num">{{ r.first_try }}</td>
+      <td class="num">{{ r.time }}</td>
+      <td class="num">{{ r.updated }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -17,9 +17,10 @@ AstraRust/
 ├── docs/
 │   ├── PRD/                  kebutuhan produk per fitur
 │   └── ROADMAP/              fase, status, dan catatan perubahan
+├── e2e/                      tes browser (Playwright): reader, sinkronisasi progres
 ├── data/                     (dibuat saat jalan, diabaikan git) astra.db, secret.key
 └── crates/
-    ├── astra-core/           config, loader editorial-json, penilaian, html→teks; tanpa I/O jaringan
+    ├── astra-core/           config, indeks reader, loader editorial-json, html→teks; tanpa I/O jaringan
     ├── astra-db/             SQLite: semua query dan migrasi (migrations/)
     ├── astra-llm/            provider AI, enkripsi API key, prompt
     ├── astra-web/            server HTTP (binary)
@@ -44,6 +45,7 @@ Sumber data di luar folder ini: `../astraJLPT-Editorial/` (`editorial-json/` unt
 | `/_astra/*` | aset AstraRust: `astra.js`, `astra.css`, `i18n.js`, `i18n/reader.id.js` |
 | `/auth/*` | login Discord, dev login, logout |
 | `/api/*` | endpoint JSON untuk script AstraRust |
+| `/me/*` | halaman milik user yang login (`/me/progress`) |
 | `/admin` | pengaturan AI |
 
 Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok dengan file reader.
@@ -78,13 +80,18 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 |---|---|---|
 | Memuat `editorial-json/` (unit, section, soal, blok bacaan) | `crates/astra-core/src/content.rs` | belum dipakai (Fase 1/3) |
 | HTML → teks (untuk prompt AI) | `crates/astra-core/src/text.rs` | belum dipakai (Fase 3) |
-| Penilaian di server | `crates/astra-core/src/grading.rs` | belum dipakai |
+| Penilaian berbasis editorial-json (eksperimen) | `crates/astra-core/src/grading.rs` | tidak dipakai (progres memakai indeks reader) |
 
 ### Progres dan nilai
 | Fitur | Letak | Status |
 |---|---|---|
-| Attempt, jawaban, nilai, statistik | `crates/astra-db/src/attempts.rs`, `stats.rs` | belum dipakai; disesuaikan di Fase 1 |
-| Sinkronisasi `localStorage` reader ↔ server, halaman Progres | — | rencana (Fase 1) |
+| Indeks reader: unit, kunci penyimpanan, kunci jawaban, domain, binding; ringkasan record | `crates/astra-core/src/reader.rs` | aktif |
+| Sinkronisasi `localStorage` reader ↔ server (browser) | `crates/astra-web/assets/progress.js` | aktif |
+| Penyisipan progres server ke halaman paper | `crates/astra-web/src/site.rs` (`progress_config`) | aktif |
+| Simpan progres, aturan konflik, riwayat (`POST /api/progress/{unit}`) | `crates/astra-web/src/routes/api.rs`, `crates/astra-db/src/progress.rs`, migrasi `0003_progress.sql` | aktif |
+| Halaman Progres (`/me/progress`) | `crates/astra-web/src/routes/me.rs`, `templates/progress.html` | aktif |
+| Nama level/paper/bagian yang dilokalkan | `crates/astra-web/src/labels.rs` | aktif |
+| Attempt dan statistik eksperimen | `crates/astra-db/src/attempts.rs`, `stats.rs` | tidak dipakai web; `stats` dipakai bot |
 
 ### Flashcard dan Anki
 | Fitur | Letak | Status |

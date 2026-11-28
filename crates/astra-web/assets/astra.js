@@ -53,9 +53,27 @@
     const avatar = user.avatar
       ? el('img', { class: 'astra-avatar', src: user.avatar, alt: '' })
       : el('span', { class: 'astra-avatar blank', 'aria-hidden': 'true' }, (user.name || '?').slice(0, 1).toUpperCase());
-    const summary = el('summary', { 'aria-label': T('widget.account') }, avatar, el('span', { class: 'astra-name' }, user.name));
+    const sync = el('span', { class: 'astra-sync', hidden: '' });
+    const summary = el('summary', { 'aria-label': T('widget.account') }, avatar, el('span', { class: 'astra-name' }, user.name), sync);
     const panel = el('div', { class: 'astra-menu-panel' });
+    const progressLink = el('a', { href: '/me/progress' }, T('widget.progress'));
+    progressLink.addEventListener('click', (e) => {
+      // Save this paper's latest answers first, so the progress page is current.
+      if (!window.AstraRustSync) return;
+      e.preventDefault();
+      const go = () => { location.href = progressLink.href; };
+      Promise.race([window.AstraRustSync.flush(), new Promise((r) => setTimeout(r, 2500))]).then(go, go);
+    });
+    panel.append(progressLink);
     if (user.admin) panel.append(el('a', { href: '/admin' }, T('widget.admin')));
+    // Status from progress.js (only on paper pages).
+    const syncText = { pending: T('widget.sync_pending'), saved: T('widget.sync_saved'), error: T('widget.sync_error') };
+    document.addEventListener('astra:sync', (e) => {
+      sync.hidden = false;
+      sync.dataset.status = e.detail;
+      sync.title = syncText[e.detail] || '';
+      sync.setAttribute('aria-label', sync.title);
+    });
     const logout = el('form', { method: 'post', action: '/auth/logout' },
       el('input', { type: 'hidden', name: 'next', value: cfg.next || '/' }),
       el('button', { type: 'submit' }, T('widget.logout')));

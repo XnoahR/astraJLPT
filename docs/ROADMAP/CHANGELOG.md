@@ -13,6 +13,10 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 002] Ditambah:** Fase 1 selesai. Progres reader (jawaban, posisi, timer) tersimpan di akun dan mengikuti user antarperangkat. Server memuat indeks reader untuk menilai dengan kunci dan binding yang sama dengan reader. Halaman `/me/progress` menampilkan progres per level, akurasi per bagian (kosakata, tata bahasa, membaca), dan waktu. Menu akun punya link Progres dan indikator sinkronisasi.
+- **[PRD 002] Keputusan:** konflik dinilai dari jawaban saja; versi yang tercakup versi pemenang tidak diarsip; server menolak kiriman dari versi usang (409) dan browser langsung memakai salinan server.
+- **[PRD 002] Diperbaiki (saat pengembangan):** posisi scroll yang ditulis reader saat menutup halaman sempat dianggap perubahan terbaru dan membuat versi lama menang; kiriman posisi saja dari perangkat usang sempat menimpa jawaban perangkat lain; menu akun tertutup subbar reader di halaman paper.
+- **[PRD 001] Ditambah:** tes browser di `e2e/` (reader + sinkronisasi dua perangkat).
 - **[PRD 001] Ditambah:** Fase 0 selesai. Reader astraJLPT disajikan di `/` oleh server Rust dengan snippet yang disisipkan (config, widget akun, terjemahan). UI reader diterjemahkan ke bahasa Indonesia di browser, dengan tombol ID/EN di topbar; pilihan bahasa disimpan di cookie dan di akun. Login Discord/dev mengembalikan user ke halaman asal. Halaman admin dan dev login memakai gaya reader.
 - **[PRD 001] Dihapus:** halaman soal, leaderboard, dan profil buatan eksperimen, beserta endpoint API-nya (attempt, penilaian, leaderboard, explain). Logika di `astra-db`/`astra-llm` tetap ada untuk Fase 1 dan 3.
 - **[PRD 004] Diubah:** pesan error AI dan validasi admin dipindah dari teks Indonesia di `astra-llm` ke error bertipe yang diterjemahkan oleh `astra-web`.

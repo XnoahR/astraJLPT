@@ -13,7 +13,7 @@ astraJLPT-Editorial (default `../astraJLPT-Editorial`).
 | [docs/PRD/](docs/PRD/) | kebutuhan produk per fitur |
 | [docs/ROADMAP/](docs/ROADMAP/) | fase, status, dan catatan perubahan |
 
-> Status: Fase 0 selesai (reader lama + login + bahasa ID/EN). Fase berikutnya: progres tersimpan. Lihat roadmap.
+> Status: Fase 0 (reader lama + login + bahasa ID/EN) dan Fase 1 (progres tersimpan di akun) selesai. Lihat roadmap.
 
 ## Menjalankan di lokal
 

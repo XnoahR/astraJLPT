@@ -45,6 +45,9 @@
 .astra-login.astra-dev { color: var(--muted); border-style: dashed; }
 
 .astra-menu { position: relative; }
+/* The reader's sticky subbar (z-index 30) sits right under the topbar (20);
+   lift the topbar while the account menu is open so the menu stays on top. */
+.topbar:has(.astra-menu[open]) { z-index: 40; }
 .astra-menu > summary {
   list-style: none;
   cursor: pointer;
@@ -58,6 +61,10 @@
 .astra-menu > summary::-webkit-details-marker { display: none; }
 .astra-menu > summary:hover { background: var(--edge-soft); }
 .astra-avatar { width: 26px; height: 26px; border-radius: 50%; display: block; }
+.astra-sync { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.astra-sync[data-status="saved"] { background: var(--correct); }
+.astra-sync[data-status="error"] { background: var(--wrong); }
+.astra-sync[data-status="pending"] { background: var(--accent); }
 .astra-avatar.blank {
   display: grid;
   place-items: center;
@@ -194,3 +201,28 @@
 .astra-table td { padding: 8px 10px; border-bottom: 1px solid var(--edge-soft); text-align: left; }
 .astra-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
 .astra-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- progress page ---- */
+.astra-main:has(.astra-progress) { max-width: 980px; }
+.astra-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 26px 0 8px; }
+.astra-stats > div { background: var(--raised); border: 1px solid var(--edge-strong); border-radius: 12px; padding: 14px 16px; }
+.astra-stats .value { display: block; font: 400 28px/1.1 Georgia, "Times New Roman", serif; color: var(--text); }
+.astra-stats .label { color: var(--muted); font-size: 12px; }
+.astra-domains { display: grid; gap: 10px; }
+.astra-domain { display: grid; grid-template-columns: 150px 1fr 56px 150px; gap: 14px; align-items: center; font-size: 13px; }
+.astra-domain .value { text-align: right; font-variant-numeric: tabular-nums; }
+.astra-domain .detail { color: var(--muted); font-size: 12px; }
+.astra-meter { display: inline-block; height: 8px; border-radius: 999px; background: var(--edge-soft); overflow: hidden; vertical-align: middle; }
+.astra-domain .astra-meter { width: 100%; }
+.astra-meter > span { display: block; height: 100%; background: var(--accent); }
+.astra-meter.small { width: 70px; height: 6px; margin-right: 6px; }
+.astra-count { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 8px; }
+.astra-progress a { text-decoration: none; }
+.astra-progress a:hover { text-decoration: underline; }
+.astra-done { color: var(--correct); }
+@media (max-width: 760px) {
+  .astra-domain { grid-template-columns: 1fr 56px; }
+  .astra-domain .astra-meter, .astra-domain .detail { grid-column: 1 / -1; }
+  .astra-progress th:nth-child(4), .astra-progress td:nth-child(4),
+  .astra-progress th:nth-child(6), .astra-progress td:nth-child(6) { display: none; }
+}

@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use astra_core::config::Config;
 use astra_core::content::Catalog;
+use astra_core::reader::ReaderIndex;
 use astra_db::Db;
 use astra_llm::crypto::SecretBox;
 use tower_http::services::ServeDir;
@@ -17,4 +18,6 @@ pub struct AppState {
     pub secret: Arc<SecretBox>,
     /// The astraJLPT reader files (`<editorial root>/astraJLPT/`).
     pub site: ServeDir,
+    /// Units, storage keys and answer keys as the reader uses them (progress).
+    pub reader: Arc<ReaderIndex>,
 }

@@ -7,6 +7,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
 
 pub mod attempts;
 pub mod llm_log;
+pub mod progress;
 pub mod sessions;
 pub mod settings;
 pub mod stats;

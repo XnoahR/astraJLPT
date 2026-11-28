@@ -4,12 +4,14 @@ use std::time::{Duration, Instant};
 use anyhow::Context;
 use astra_core::config::Config;
 use astra_core::content::Catalog;
+use astra_core::reader::ReaderIndex;
 use astra_llm::crypto::SecretBox;
 use tower_http::services::ServeDir;
 use tracing_subscriber::EnvFilter;
 
 mod error;
 mod i18n;
+mod labels;
 mod routes;
 mod session;
 mod site;
@@ -57,8 +59,11 @@ async fn main() -> anyhow::Result<()> {
 
     let site_dir = config.editorial_root.join("astraJLPT");
     anyhow::ensure!(site_dir.join("index.html").is_file(), "no astraJLPT reader at {}", site_dir.display());
+    let reader = ReaderIndex::load(&site_dir)?;
+    tracing::info!("reader index: {} papers", reader.units().len());
     let state = AppState {
         site: ServeDir::new(site_dir),
+        reader: Arc::new(reader),
         config: Arc::new(config),
         catalog: Arc::new(catalog),
         db,

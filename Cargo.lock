@@ -133,6 +133,7 @@ dependencies = [
  "astra-core",
  "base64 0.22.1",
  "rand 0.8.8",
+ "serde_json",
  "sha2",
  "sqlx",
  "tokio",

@@ -24,7 +24,7 @@ pub struct Chrome {
 impl Chrome {
     pub fn new(state: &AppState, user: &MaybeUser, next: &str) -> Self {
         let lang = i18n::current();
-        Self { tr: Tr(lang), head: site::snippet(state, user, lang, next, false) }
+        Self { tr: Tr(lang), head: site::snippet(state, user, lang, next, false, None) }
     }
 }
 
@@ -60,6 +60,47 @@ pub struct AdminPage {
     pub notice: Option<String>,
     pub notice_is_error: bool,
     pub usage: Vec<UsageView>,
+}
+
+pub struct StatView {
+    pub value: String,
+    pub label: String,
+}
+
+pub struct DomainView {
+    pub label: String,
+    pub pct: String,
+    pub width: u32,
+    pub detail: String,
+}
+
+pub struct ProgressRow {
+    pub title: String,
+    pub href: String,
+    pub answered: String,
+    pub done_width: u32,
+    pub finished: bool,
+    pub accuracy: String,
+    pub first_try: String,
+    pub time: String,
+    pub updated: String,
+}
+
+pub struct LevelProgress {
+    pub label: String,
+    pub summary: String,
+    pub rows: Vec<ProgressRow>,
+}
+
+#[derive(Template)]
+#[template(path = "progress.html")]
+pub struct ProgressPage {
+    pub chrome: Chrome,
+    pub username: String,
+    pub empty: bool,
+    pub stats: Vec<StatView>,
+    pub domains: Vec<DomainView>,
+    pub levels: Vec<LevelProgress>,
 }
 
 #[derive(Template)]
