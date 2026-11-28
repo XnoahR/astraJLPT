@@ -1,0 +1,33 @@
+//! `/`: the home menu. The reader's level catalog stays at `/index.html`.
+
+use axum::extract::State;
+use axum::response::Html;
+
+use crate::error::AppResult;
+use crate::i18n::tr;
+use crate::session::MaybeUser;
+use crate::state::AppState;
+use crate::views::{render, Chrome, HomePage, MenuCard};
+
+/// (link, word on the card, i18n key); no link: coming later.
+const MENU: [(Option<&str>, &str, &str); 4] = [
+    (Some("/index.html"), "練習", "practice"),
+    (Some("/jlpt"), "試験", "exam"),
+    (None, "単語", "flashcard"),
+    (None, "復習", "review"),
+];
+
+pub async fn page(State(state): State<AppState>, user: MaybeUser) -> AppResult<Html<String>> {
+    // translated like the reader: the page carries its settings panel
+    let chrome = Chrome::paper(&state, &user, "/");
+    let cards = MENU
+        .iter()
+        .map(|&(href, kanji, key)| MenuCard {
+            href,
+            kanji,
+            label: tr(&format!("home.{key}")),
+            description: tr(&format!("home.{key}_desc")),
+        })
+        .collect();
+    render(&HomePage { chrome, cards })
+}

@@ -13,12 +13,14 @@ use crate::state::AppState;
 mod admin;
 mod api;
 mod auth;
+mod home;
 pub mod jlpt;
 mod me;
 
 /// AstraRust routes. Everything else falls through to the astraJLPT reader
 /// (`site::handler`), so AstraRust paths must not collide with reader files:
-/// they live under `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt` and `/admin`.
+/// they live under `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt` and `/admin`,
+/// plus `/` itself (the home menu; the reader's catalog stays at `/index.html`).
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/_astra/astra.js", get(|| asset("text/javascript", site::ASTRA_JS.to_owned())))
@@ -33,6 +35,7 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/logout", post(auth::logout))
         .route("/api/lang", post(api::set_lang))
         .route("/api/progress/{unit}", post(api::save_progress))
+        .route("/", get(home::page))
         .route("/me/progress", get(me::progress_page))
         .route("/jlpt", get(jlpt::home))
         .route("/jlpt/start", post(jlpt::start))

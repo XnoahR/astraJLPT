@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="{{ chrome.tr.code() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>astraJLPT</title>
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  {{ chrome.reader.styles|safe }}
+  {{ chrome.head|safe }}
+</head>
+<body data-theme="astraJLPT_dark" class="catalog-page astra-home">
+  <script>
+    /* Saved theme before the first paint; app.js keeps it in sync afterwards. */
+    try {
+      const p = JSON.parse(localStorage.getItem('astraJLPT:web:v1:preferences'));
+      const v = p && p.remember === true && p.values ? p.values : {};
+      if (typeof v.theme === 'string') document.body.dataset.theme = v.theme;
+    } catch (e) {}
+  </script>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="topbar" id="page-top" tabindex="-1">
+    <a class="wordmark" id="brand" href="/">astra<span>JLPT</span></a>
+    {{ chrome.reader.catalog_settings|safe }}
+  </header>
+  <main id="content" class="entrance" translate="no">
+    <div class="entrance-title">
+      <span class="ornament" aria-hidden="true">✧</span>
+      <h1>{{ chrome.tr.t("home.title") }}</h1>
+      <p>{{ chrome.tr.t("home.subtitle") }}</p>
+    </div>
+    <nav class="level-grid astra-menu-grid" aria-label="{{ chrome.tr.t("home.menu") }}">
+      {% for c in cards %}
+      {% if let Some(href) = c.href %}
+      <a class="level-card astra-menu-card" href="{{ href }}">
+      {% else %}
+      <div class="level-card astra-menu-card is-soon" aria-disabled="true">
+      {% endif %}
+        <span class="astra-menu-art" aria-hidden="true">
+          <span class="astra-menu-ornament">✧</span>
+          <span class="astra-menu-kanji" lang="ja">{{ c.kanji }}</span>
+          <span class="astra-menu-ornament">✧</span>
+        </span>
+        <span class="level-card-caption">{{ c.label }} {% if c.href.is_some() %}<span aria-hidden="true">↗</span>{% else %}<span>{{ chrome.tr.t("home.soon") }}</span>{% endif %}</span>
+        <span class="astra-menu-desc">{{ c.description }}</span>
+      {% if c.href.is_some() %}</a>{% else %}</div>{% endif %}
+      {% endfor %}
+    </nav>
+    <div class="entrance-foot"><span>ASTRAJLPT</span><p>{{ chrome.tr.t("home.foot") }}</p></div>
+  </main>
+  <div class="toast" hidden id="toast" role="status"></div>
+  <script id="page-data" type="application/json">{}</script>
+  {{ chrome.reader.scripts|safe }}
+</body>
+</html>

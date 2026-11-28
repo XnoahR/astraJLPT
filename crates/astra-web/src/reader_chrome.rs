@@ -20,6 +20,8 @@ pub struct ReaderChrome {
     pub scripts: String,
     /// Typography variables of a modern paper (`style` of its `.paper`).
     pub paper_style: String,
+    /// Settings panel of the catalog pages (theme, timer, browser; no paper settings).
+    pub catalog_settings: String,
 }
 
 /// Reader-relative asset links (`../assets/x`) become absolute (`/assets/x`).
@@ -54,7 +56,13 @@ impl ReaderChrome {
             .captures(html)
             .map(|c| c[1].to_owned())
             .unwrap_or_default();
-        Ok(Self { styles, settings, scripts, paper_style })
+        Ok(Self { styles, settings, scripts, paper_style, ..Self::default() })
+    }
+
+    /// Adds the catalog's settings panel (`index.html`).
+    pub fn with_catalog(mut self, index_html: &str) -> anyhow::Result<Self> {
+        self.catalog_settings = absolute(settings_element(index_html).context("no settings panel in index.html")?);
+        Ok(self)
     }
 
     /// From the most recent paper that has a full settings panel.
@@ -64,7 +72,11 @@ impl ReaderChrome {
             let path = site_dir.join("papers").join(format!("{}.html", unit.unit));
             let Ok(html) = std::fs::read_to_string(&path) else { continue };
             match Self::parse(&html) {
-                Ok(chrome) if chrome.settings.contains("data-settings=\"reading\"") => return Ok(chrome),
+                Ok(chrome) if chrome.settings.contains("data-settings=\"reading\"") => {
+                    let index = site_dir.join("index.html");
+                    let index = std::fs::read_to_string(&index).with_context(|| format!("reading {}", index.display()))?;
+                    return chrome.with_catalog(&index);
+                }
                 Ok(_) => {}
                 Err(e) => last_error = Some(e.context(path.display().to_string())),
             }
@@ -90,5 +102,9 @@ mod tests {
         assert_eq!(c.scripts.matches("<script").count(), 2);
         assert!(c.scripts.contains(r#"src="/assets/app.js?v=3""#));
         assert_eq!(c.paper_style, "--body-pt:12.8");
+
+        let index = r#"<header class="topbar"><details class="settings" id="settings"><summary>s</summary></details></header>"#;
+        let c = c.with_catalog(index).unwrap();
+        assert!(c.catalog_settings.starts_with(r#"<details class="settings" id="settings">"#));
     }
 }

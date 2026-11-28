@@ -702,5 +702,57 @@
   "progress.jlpt": {
     "id": "Mode JLPT",
     "en": "JLPT mode"
+  },
+  "home.title": {
+    "id": "Mau belajar apa hari ini?",
+    "en": "What would you like to study today?"
+  },
+  "home.subtitle": {
+    "id": "Pilih menu untuk mulai.",
+    "en": "Pick a menu to begin."
+  },
+  "home.menu": {
+    "id": "Menu",
+    "en": "Menu"
+  },
+  "home.soon": {
+    "id": "segera",
+    "en": "soon"
+  },
+  "home.practice": {
+    "id": "Latihan",
+    "en": "Practice"
+  },
+  "home.practice_desc": {
+    "id": "Kerjakan paper JLPT per level dan tahun, dengan pembahasan langsung.",
+    "en": "Work through JLPT papers by level and year, with instant feedback."
+  },
+  "home.exam": {
+    "id": "Ujian",
+    "en": "Exam"
+  },
+  "home.exam_desc": {
+    "id": "Ujian acak dari bank soal, lengkap dengan listening, timer, dan nilai.",
+    "en": "A random exam from the question bank, with listening, a timer and a score."
+  },
+  "home.flashcard": {
+    "id": "Flashcard",
+    "en": "Flashcards"
+  },
+  "home.flashcard_desc": {
+    "id": "Hafalan kosakata dari dek Anki.",
+    "en": "Vocabulary review from Anki decks."
+  },
+  "home.review": {
+    "id": "Review",
+    "en": "Review"
+  },
+  "home.review_desc": {
+    "id": "Ulangi soal yang pernah salah.",
+    "en": "Go back over questions you got wrong."
+  },
+  "home.foot": {
+    "id": "Latihan memakai paper astraJLPT; ujian memakai bank soal. Progres tersimpan di akunmu.",
+    "en": "Practice uses the astraJLPT papers; exams use the question bank. Progress is saved to your account."
   }
 }

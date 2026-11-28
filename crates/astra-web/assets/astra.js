@@ -98,6 +98,9 @@
   function build() {
     const bar = document.querySelector('.topbar');
     if (!bar || bar.querySelector('.astra-account')) return;
+    // The wordmark leads to the home menu (the reader's catalog is one of its choices).
+    const brand = bar.querySelector('a.wordmark');
+    if (brand) brand.setAttribute('href', '/');
     const box = el('div', { class: 'astra-account', translate: 'no' },
       el('a', { class: 'astra-jlpt-link', href: '/jlpt' }, T('widget.jlpt')),
       languageSwitch());

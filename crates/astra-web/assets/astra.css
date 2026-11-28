@@ -231,6 +231,34 @@
   .astra-progress th:nth-child(6), .astra-progress td:nth-child(6) { display: none; }
 }
 
+/* ---- Home menu: cards shaped like the reader's level cards ---- */
+.astra-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1080px; margin: 0 auto; gap: 22px; }
+.astra-menu-card { display: block; color: inherit; }
+.astra-menu-art {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  aspect-ratio: 3 / 4; padding: 22px 0; border-radius: 6px;
+  background: var(--raised); border: 1px solid var(--edge-strong);
+  box-shadow: 0 14px 32px var(--shadow-soft), inset 0 0 0 7px var(--raised), inset 0 0 0 8px var(--edge-soft);
+  transition: box-shadow .25s, border-color .25s;
+}
+.astra-menu-kanji { writing-mode: vertical-rl; font: 400 clamp(44px, 5.4vw, 70px)/1 Body, "Noto Serif JP", Georgia, serif; letter-spacing: .12em; color: var(--text); }
+.astra-menu-ornament { color: var(--accent); font-size: 16px; }
+.astra-menu-card:hover .astra-menu-art { border-color: var(--accent); box-shadow: 0 16px 42px var(--shadow-strong), inset 0 0 0 7px var(--raised), inset 0 0 0 8px var(--accent); }
+.astra-menu-card:hover .astra-menu-kanji { color: var(--accent); }
+.astra-menu-desc { display: block; margin: -6px 3px 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.astra-menu-card.is-soon { cursor: default; }
+.astra-menu-card.is-soon:hover { transform: none; }
+.astra-menu-card.is-soon .astra-menu-art { opacity: .45; box-shadow: none; }
+.astra-menu-card.is-soon .level-card-caption { color: var(--muted); }
+@media (max-width: 650px) {
+  .astra-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+  .astra-menu-grid .level-card:last-child { grid-column: auto; width: auto; justify-self: stretch; }
+  .astra-menu-desc { font-size: 11px; }
+  /* Keep the topbar within the screen: the menu already links to every mode. */
+  .astra-account .astra-jlpt-link,
+  .topbar > .settings .settings-label-text { display: none; }
+}
+
 /* ---- JLPT mode (paper built from the question bank) ---- */
 .astra-paper-page .paper-stage { padding-bottom: 80px; }
 .astra-section-title {

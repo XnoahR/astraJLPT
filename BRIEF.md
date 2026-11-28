@@ -46,6 +46,7 @@ Sumber data di luar folder ini: `../astraJLPT-Editorial/` (`editorial-json/` unt
 | `/_astra/*` | aset AstraRust: `astra.js`, `astra.css`, `i18n.js`, `i18n/reader.id.js` |
 | `/auth/*` | login Discord, dev login, logout |
 | `/api/*` | endpoint JSON untuk script AstraRust |
+| `/` | menu awal (MVC); katalog reader ada di `/index.html` |
 | `/me/*` | halaman milik user yang login (`/me/progress`) |
 | `/jlpt`, `/jlpt/*` | mode JLPT (MVC); `/api/jlpt/*` untuk simpan jawaban |
 | `/admin` | pengaturan AI |
@@ -103,6 +104,7 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Tabel bank soal, pemilihan kandidat (tanpa soal bermasalah) | `crates/astra-db/src/bank.rs`, migrasi `0004_bank.sql` | aktif |
 | Template ujian, pemilihan soal per unit, penilaian | `crates/astra-core/src/exam.rs` | aktif |
 | Sesi ujian | `crates/astra-db/src/exam.rs`, migrasi `0005_exam.sql` | aktif |
+| Menu awal (Latihan, Ujian; Flashcard dan Review segera) | `crates/astra-web/src/routes/home.rs`, `templates/home.html` | aktif |
 | Controller mode JLPT (MVC) | `crates/astra-web/src/routes/jlpt.rs` | aktif |
 | View mode JLPT | `crates/astra-web/templates/jlpt_*.html`, `reader_base.html` | aktif |
 | Perabot reader (CSS, panel pengaturan, `app.js`) untuk halaman berbentuk paper | `crates/astra-web/src/reader_chrome.rs` | aktif |

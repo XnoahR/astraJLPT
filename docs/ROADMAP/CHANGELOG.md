@@ -13,6 +13,7 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 006] Ditambah:** menu awal di `/` untuk memilih Latihan atau Ujian; Flashcard dan Review tampil sebagai "segera". Katalog level reader pindah ke `/index.html`, logo astraJLPT kembali ke menu.
 - **[PRD 005] Diubah:** mode JLPT sekarang memakai tampilan dan panel pengaturan yang sama dengan mode latihan (tema, ukuran teks, zoom paper, spasi, garis tepi, penanda jawaban), tersimpan bersama pengaturan reader. Kolom pilihan jawaban menyesuaikan lebar layar seperti di reader.
 - **[PRD 005] Diperbaiki:** tampilan mode JLPT yang berantakan. Teks bacaan tidak lagi diulang di setiap soal; kotak kosong bernomor tampil benar; pilihan jawaban tidak terpotong di tengah kata (kolom menurut lebar teks, maksimal 2 di HP); 文章の文法 tanpa teks lengkap dikecualikan; 言い換え kalimat masuk もんだい yang benar; pilihan jenis ujian dan header HP dirapikan.
 - **[PRD 005] Ditambah:** mode JLPT di `/jlpt` (MVC): pilih level, jenis ujian (JLPT 45/15/15, Quick 18/6/6), dan waktu sendiri; ujian dengan markup dan CSS reader astraJLPT, もんだい per jenis soal, timer, simpan otomatis per jawaban, kunci jawaban tidak dikirim sebelum dikumpulkan; hasil per bagian dan review per soal dengan penanda jawaban reader; listening dengan audio, gambar pilihan, dan transkrip. Riwayat ujian di halaman Progres. Link "Mode JLPT" di widget.

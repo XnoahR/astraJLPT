@@ -33,7 +33,8 @@ Kerjakan hanya fase yang sedang aktif di roadmap. Fitur yang berstatus ditunda j
 - Error di `astra-web` memakai `AppError` (`src/error.rs`); pesan untuk user ditulis dalam bahasa user lewat i18n.
 - Kode, nama, dan komentar ditulis dalam bahasa Inggris. Dokumen di `docs/`, `BRIEF.md`, dan `AGENT.md` ditulis dalam bahasa Indonesia.
 - Setiap perubahan perilaku disertai tes. Tes DB memakai `astra_db::connect_memory()`.
-- Path HTTP baru harus berada di bawah `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt`, atau `/admin`. Path lain jatuh ke reader (`src/site.rs`).
+- Path HTTP baru harus berada di bawah `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt`, atau `/admin`. Path lain jatuh ke reader (`src/site.rs`). Pengecualian: `/` adalah menu awal AstraRust; katalog reader tetap di `/index.html`.
+- Mode belajar baru masuk ke menu awal lewat `MENU` di `src/routes/home.rs` (lihat PRD 006).
 - Fitur baru dibuat MVC: model di `astra-db`/`astra-core`, controller di `src/routes/`, view Askama di `templates/`. Halaman berbentuk paper memakai `reader_base.html` dan kelas CSS reader (`.paper`, `.question`, `.options-grid`, ...).
 
 ## Terjemahan

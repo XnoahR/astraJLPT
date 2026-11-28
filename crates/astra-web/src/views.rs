@@ -248,3 +248,20 @@ pub struct MessagePage {
     pub title: String,
     pub message: String,
 }
+
+/// One choice on the home menu (a hanafuda card like the reader's level cards).
+pub struct MenuCard {
+    /// `None`: not available yet.
+    pub href: Option<&'static str>,
+    /// Large label drawn on the card.
+    pub kanji: &'static str,
+    pub label: String,
+    pub description: String,
+}
+
+#[derive(Template)]
+#[template(path = "home.html")]
+pub struct HomePage {
+    pub chrome: Chrome,
+    pub cards: Vec<MenuCard>,
+}
