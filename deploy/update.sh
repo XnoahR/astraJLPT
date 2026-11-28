@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Update the VPS to the latest main: pull, build, restart. Run as philia in ~/astrajlpt.
 set -euo pipefail
+# Non-interactive SSH shells do not load rustup's PATH.
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 cd "$(dirname "$0")/.."
 git fetch --quiet origin
 git checkout --quiet main
