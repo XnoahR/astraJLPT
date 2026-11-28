@@ -159,6 +159,7 @@ dependencies = [
  "astra-core",
  "astra-db",
  "dotenvy",
+ "flate2",
  "gif",
  "regex",
  "reqwest",

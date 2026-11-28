@@ -114,6 +114,8 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | View latihan | `crates/astra-web/templates/latihan_*.html`, `study_base.html`, `menu.html` | aktif |
 | Script pelajari dan kuis (romaji → kana) | `crates/astra-web/assets/practice.js` | aktif |
 | Media deck (audio, klip anime) | Bucket S3 `deck/` (cadangan: `data/deck/` lewat `/latihan/media/`) | aktif |
+| Backup database ke S3 (`backups/`, privat) | `crates/astra-import/src/backup.rs` (`astra-import db-backup`) | aktif |
+| Deploy VPS (systemd, timer backup, Caddy, update) | `deploy/` | aktif |
 | Upload media ke S3 | `crates/astra-import/src/media.rs` (`astra-import media-sync`) | aktif |
 | URL media (bucket atau lokal) | `crates/astra-web/src/site.rs` (`media_url`) | aktif |
 | Latihan Kanji | — | rencana (menunggu deck) |

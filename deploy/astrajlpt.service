@@ -1,0 +1,19 @@
+# /etc/systemd/system/astrajlpt.service
+[Unit]
+Description=astraJLPT web server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=philia
+Group=philia
+WorkingDirectory=/home/philia/astrajlpt
+# Reads .env from the working directory.
+ExecStart=/home/philia/astrajlpt/target/release/astra-web
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

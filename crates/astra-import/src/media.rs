@@ -79,7 +79,7 @@ impl Store {
     }
 
     /// Sizes of the objects under `prefix`.
-    async fn existing(&self, prefix: &str) -> anyhow::Result<HashMap<String, u64>> {
+    pub async fn existing(&self, prefix: &str) -> anyhow::Result<HashMap<String, u64>> {
         let mut out = HashMap::new();
         let mut token: Option<String> = None;
         loop {
@@ -138,13 +138,18 @@ impl Store {
 
     async fn put(&self, key: &str, path: &Path) -> anyhow::Result<()> {
         let body = tokio::fs::read(path).await?;
+        self.put_bytes(key, body, content_type(key), "public, max-age=604800").await
+    }
+
+    /// Uploads bytes (3 tries).
+    pub async fn put_bytes(&self, key: &str, body: Vec<u8>, content_type: &str, cache_control: &str) -> anyhow::Result<()> {
         let url = self.bucket.put_object(Some(&self.creds), key).sign(SIGN_FOR);
         for attempt in 1..=3 {
             let res = self
                 .http
                 .put(url.clone())
-                .header(reqwest::header::CONTENT_TYPE, content_type(key))
-                .header(reqwest::header::CACHE_CONTROL, "public, max-age=604800")
+                .header(reqwest::header::CONTENT_TYPE, content_type)
+                .header(reqwest::header::CACHE_CONTROL, cache_control)
                 .body(body.clone())
                 .send()
                 .await;
@@ -158,6 +163,24 @@ impl Store {
                 _ => tokio::time::sleep(Duration::from_secs(attempt)).await,
             }
         }
+        Ok(())
+    }
+}
+
+impl Store {
+    pub async fn get_bytes(&self, key: &str) -> anyhow::Result<Vec<u8>> {
+        let url = self.bucket.get_object(Some(&self.creds), key).sign(SIGN_FOR);
+        let res = self.http.get(url).send().await?;
+        let status = res.status();
+        anyhow::ensure!(status.is_success(), "downloading {key}: {status}");
+        Ok(res.bytes().await?.to_vec())
+    }
+
+    pub async fn delete(&self, key: &str) -> anyhow::Result<()> {
+        let url = self.bucket.delete_object(Some(&self.creds), key).sign(SIGN_FOR);
+        let res = self.http.delete(url).send().await?;
+        let status = res.status();
+        anyhow::ensure!(status.is_success(), "deleting {key}: {status}");
         Ok(())
     }
 }

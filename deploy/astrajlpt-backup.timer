@@ -1,0 +1,11 @@
+# /etc/systemd/system/astrajlpt-backup.timer: every 6 hours, and soon after boot if one was missed.
+[Unit]
+Description=astraJLPT database backup every 6 hours
+
+[Timer]
+OnCalendar=*-*-* 00/6:15:00
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

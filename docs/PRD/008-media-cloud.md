@@ -27,7 +27,13 @@ Audio, gambar, dan klip (deck latihan ±1,2 GB, bank soal JLPT ±260 MB) tidak l
 - Objek diunggah dengan `Content-Type` sesuai ekstensi dan `Cache-Control: public, max-age=604800`.
 
 ## Akses publik di NOS
-Baca publik diatur pemilik akun dari panel Biznet Gio (bucket policy `s3:GetObject` untuk `astrajlpt-media/*`). Sebelum diatur, browser mendapat 403 untuk semua media.
+Bucket policy hanya mengizinkan baca publik (`s3:GetObject`) untuk `astrajlpt-media/deck/*` dan `astrajlpt-media/bank/*`. ACL bucket privat: daftar isi, upload, dan hapus tanpa key ditolak. Jangan pakai ACL "public read/write" di panel (pernah membuat bucket bisa ditulis siapa pun).
+
+## Backup database
+- `astra-import db-backup [--keep-days N]`: snapshot konsisten (`VACUUM INTO`, aman saat server jalan), gzip, ke `backups/astra-YYYYMMDD-HHMMSS.db.gz`. Snapshot lebih tua dari N hari (default 14) dihapus; 3 terbaru selalu disimpan.
+- `backups/` **privat** (di luar policy publik).
+- Di VPS dijalankan timer systemd `astrajlpt-backup.timer` tiap 6 jam (`deploy/`).
+- `db-backups` menampilkan daftar, `db-restore KEY --out PATH` mengunduh satu snapshot.
 
 ## Biaya (AWS)
 Penyimpanan ±1,5 GB sekitar $0,04/bulan. Yang perlu diawasi adalah **transfer keluar**: 100 GB/bulan gratis, setelah itu sekitar $0,09–0,12/GB tergantung region. CloudFront di depan bucket (`ASTRA_MEDIA_URL`) bisa menekan biaya dan mempercepat akses.
@@ -44,3 +50,4 @@ Penyimpanan ±1,5 GB sekitar $0,04/bulan. Yang perlu diawasi adalah **transfer k
 |---|---|
 | 2026-11-28 | Dibuat: konfigurasi S3 (AWS atau kompatibel), `media-sync`, sync otomatis setelah import, URL media dari bucket |
 | 2026-11-28 | Memakai Neo Object Storage; URL publik otomatis untuk endpoint path style |
+| 2026-11-28 | Backup database ke `backups/` (privat) tiap 6 jam; policy publik dipersempit ke `deck/*` dan `bank/*` |

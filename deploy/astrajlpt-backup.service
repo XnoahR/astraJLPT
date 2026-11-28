@@ -1,0 +1,12 @@
+# /etc/systemd/system/astrajlpt-backup.service: one database snapshot to the bucket (backups/).
+[Unit]
+Description=astraJLPT database backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=philia
+Group=philia
+WorkingDirectory=/home/philia/astrajlpt
+ExecStart=/home/philia/astrajlpt/target/release/astra-import db-backup --keep-days 14

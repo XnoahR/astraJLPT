@@ -17,12 +17,16 @@
 //! Uploads `<data dir>/deck` and `<data dir>/bank` to the S3 bucket
 //! (`ASTRA_S3_*`), skipping files already there. The imports above also sync
 //! the folder they wrote to when S3 is configured.
+//!
+//! `astra-import db-backup | db-backups | db-restore`: database snapshots in
+//! the bucket under `backups/` (see `backup.rs`).
 
 use std::path::PathBuf;
 
 use anyhow::{bail, Context};
 use astra_core::config::Config;
 
+mod backup;
 mod cards;
 mod lyraphi;
 mod media;
@@ -36,6 +40,7 @@ fn usage() -> ! {
     eprintln!("usage: astra-import lyraphi [--export DIR] [--assets DIR]");
     eprintln!("       astra-import philia [--dir DIR] [--no-media] [FILE.apkg …]");
     eprintln!("       astra-import media-sync [deck|bank]");
+    eprintln!("       astra-import db-backup [--keep-days N] | db-backups | db-restore KEY [--out PATH]");
     eprintln!("  --export  folder with mondaiPhi_*.sql (default {DEFAULT_EXPORT})");
     eprintln!("  --assets  LyraPhi public/assets folder (default {DEFAULT_ASSETS})");
     std::process::exit(2);
@@ -48,6 +53,26 @@ async fn main() -> anyhow::Result<()> {
     match args.next().as_deref() {
         Some("lyraphi") => {}
         Some("philia") => return import_philia(args.collect()).await,
+        Some("db-backup") => {
+            let config = Config::from_env()?;
+            let keep_days = match (args.next().as_deref(), args.next()) {
+                (None, _) => 14,
+                (Some("--keep-days"), Some(n)) => n.parse().unwrap_or_else(|_| usage()),
+                _ => usage(),
+            };
+            return backup::backup(&config, keep_days).await;
+        }
+        Some("db-backups") => return backup::list(&Config::from_env()?).await,
+        Some("db-restore") => {
+            let config = Config::from_env()?;
+            let key = args.next().unwrap_or_else(|| usage());
+            let out = match (args.next().as_deref(), args.next()) {
+                (None, _) => None,
+                (Some("--out"), Some(p)) => Some(PathBuf::from(p)),
+                _ => usage(),
+            };
+            return backup::restore(&config, &key, out.as_deref()).await;
+        }
         Some("media-sync") => {
             let config = Config::from_env()?;
             let s3 = config.s3.as_ref().context("set ASTRA_S3_BUCKET, ASTRA_S3_REGION, ASTRA_S3_ACCESS_KEY_ID and ASTRA_S3_SECRET_ACCESS_KEY in .env")?;
