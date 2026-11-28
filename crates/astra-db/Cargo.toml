@@ -1,0 +1,17 @@
+[package]
+name = "astra-db"
+description = "SQLite storage: users, sessions, attempts, leaderboard, settings, LLM log"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+astra-core.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+rand.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

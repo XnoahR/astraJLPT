@@ -1,0 +1,59 @@
+# AGENT.md
+
+Panduan untuk AI (dan manusia) yang mengembangkan AstraRust.
+
+## Proyek ini apa
+
+AstraRust adalah server Rust yang **menambahkan** fitur di atas situs latihan JLPT astraJLPT: akun Discord, progres tersimpan, flashcard/mining ke Anki, dan tutor AI. Pengguna utamanya pelajar JLPT dan komunitas Discord **Philia Space** (belajar bahasa Jepang lewat immersion dan metode tradisional).
+
+## Baca dulu, sesuai urutan
+
+1. `BRIEF.md`: hierarki folder dan letak tiap fitur.
+2. `docs/ROADMAP/README.md`: fase yang sedang dikerjakan dan statusnya.
+3. `docs/PRD/`: kebutuhan fitur yang akan kamu sentuh, terutama `000-produk.md`.
+
+Kerjakan hanya fase yang sedang aktif di roadmap. Fitur yang berstatus ditunda jangan dikerjakan tanpa persetujuan.
+
+## Aturan yang tidak boleh dilanggar
+
+- **Jangan mengubah `../astraJLPT-Editorial/`.** File di sana terikat hash (`verify.py`). AstraRust hanya membaca `editorial-json/` dan menyajikan `astraJLPT/`. Tambahan seperti widget, terjemahan, atau sinkronisasi disuntikkan server saat menyajikan halaman.
+- **Reader astraJLPT adalah UI utama.** Jangan membuat ulang UI latihan. Halaman baru memakai CSS, font, dan palet reader lama.
+- **Ramah kamus popup.** Teks soal harus tetap berupa teks HTML yang bisa di-hover dan diseleksi oleh Yomitan atau Hachidori. Jangan menutupinya dengan overlay, canvas, atau gambar.
+- **Semua teks UI lewat i18n.** Default bahasa Indonesia, bisa diganti ke Inggris. Jangan menulis teks UI langsung di template atau JS tanpa entri ID dan EN.
+- **Tanpa login tetap berfungsi.** Login hanya menambah fitur.
+- **API key AI tidak pernah dikirim ke browser atau ditulis ke log.** Key disimpan terenkripsi dan terikat ke provider + base URL tempat key itu dimasukkan (`astra-llm/src/settings.rs`). Jangan melonggarkan aturan ini.
+- **Konten editorial dianggap tepercaya.** Nilai `{ "html": ... }` dirender apa adanya, sedangkan string biasa di-escape. Perbedaan dua bentuk ini harus dipertahankan.
+- **Soal buatan AI sedang di-pause.** Jangan menambahkannya.
+
+## Konvensi kode
+
+- Arah ketergantungan crate: `astra-core` ← `astra-db` ← `astra-llm` ← `astra-web`, dan `astra-bot` memakai `astra-core` + `astra-db`. Jangan membalik arah ini.
+- SQL hanya ada di `astra-db`. Skema diubah lewat file migrasi **baru** di `crates/astra-db/migrations/`; migrasi lama jangan diedit.
+- Panggilan ke provider AI hanya lewat `astra-llm`. Anthropic dipanggil dengan HTTP biasa ke `/v1/messages` (`anthropic-version: 2026-10-21`); model default `claude-opus-5-5`. Admin memilih provider dan model lewat `/admin`, bukan lewat kode.
+- Error di `astra-web` memakai `AppError` (`src/error.rs`); pesan untuk user ditulis dalam bahasa user lewat i18n.
+- Kode, nama, dan komentar ditulis dalam bahasa Inggris. Dokumen di `docs/`, `BRIEF.md`, dan `AGENT.md` ditulis dalam bahasa Indonesia.
+- Setiap perubahan perilaku disertai tes. Tes DB memakai `astra_db::connect_memory()`.
+
+## Perintah
+
+Jalankan dari folder `AstraRust/`:
+
+```sh
+cargo build --workspace
+cargo test --workspace
+cargo run -p astra-web          # http://127.0.0.1:8787, butuh .env (salin dari .env.example)
+cargo run -p astra-bot          # butuh DISCORD_BOT_TOKEN
+```
+
+Server dimatikan dengan `kill $(pgrep -x astra-web)`. Jangan pakai `pkill -f astra-web`, karena pola itu juga cocok dengan shell yang menjalankan perintahnya sendiri.
+
+Catatan lingkungan: folder ini ada di drive NTFS (`fuseblk`). Mode file Unix (misalnya `chmod 600`) diabaikan, dan build lebih lambat daripada di ext4.
+
+## Saat mengubah fitur
+
+1. Perbarui PRD fitur itu di `docs/PRD/`, termasuk bagian *Riwayat* di bawahnya.
+2. Tambahkan entri di `docs/ROADMAP/CHANGELOG.md`.
+3. Kalau letak file atau fitur berubah, perbarui `BRIEF.md`.
+4. Kalau status fase berubah, perbarui `docs/ROADMAP/README.md`.
+
+Kalau keputusan produk belum jelas (misalnya desain, alur, atau cakupan), tanyakan ke pemilik proyek dulu. Jangan memutuskan sendiri lalu langsung membangun.

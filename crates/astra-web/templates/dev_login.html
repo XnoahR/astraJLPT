@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Dev login{% endblock %}
+{% block content %}
+<h1>Dev login</h1>
+<p class="meta">Hanya untuk pengujian lokal (<code>ASTRA_DEV_LOGIN=1</code>). Akun dibuat dengan id <code>dev:&lt;nama&gt;</code>.</p>
+{% if !admin_hint.is_empty() %}<p class="meta">{{ admin_hint }}</p>{% endif %}
+<form method="post" action="/auth/dev" class="settings narrow">
+  <label>Nama <input name="name" required maxlength="32" pattern="[A-Za-z0-9_\-]+" autofocus></label>
+  <button class="btn primary">Masuk</button>
+</form>
+{% endblock %}

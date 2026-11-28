@@ -1,0 +1,70 @@
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use anyhow::Context;
+use astra_core::config::Config;
+use astra_core::content::Catalog;
+use astra_llm::crypto::SecretBox;
+use tracing_subscriber::EnvFilter;
+
+mod error;
+mod routes;
+mod session;
+mod state;
+mod views;
+
+use state::AppState;
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    dotenvy::dotenv().ok();
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| "astra_web=info,tower_http=info".into()),
+        )
+        .init();
+
+    let config = Config::from_env()?;
+
+    let started = Instant::now();
+    let catalog = Catalog::load(&config.editorial_root)?;
+    tracing::info!(
+        "loaded {} units / {} scored questions from {} in {:.1?}",
+        catalog.units().len(),
+        catalog.question_count(),
+        config.editorial_root.display(),
+        started.elapsed()
+    );
+
+    let db = astra_db::connect(&config.database_url).await?;
+    let secret = SecretBox::load_or_create(config.secret.as_deref(), &config.data_dir)?;
+    let http = reqwest::Client::builder()
+        .user_agent(concat!("astra-rust/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(Duration::from_secs(15))
+        // LLM answers with thinking can take a while.
+        .timeout(Duration::from_secs(300))
+        .build()?;
+
+    if config.discord_oauth.is_none() && !config.dev_login {
+        tracing::warn!("no login method: set DISCORD_CLIENT_ID/SECRET or ASTRA_DEV_LOGIN=1");
+    }
+    if config.admin_discord_ids.is_empty() {
+        tracing::warn!("ASTRA_ADMIN_DISCORD_IDS is empty: nobody can open /admin");
+    }
+
+    let state = AppState {
+        config: Arc::new(config),
+        catalog: Arc::new(catalog),
+        db,
+        http,
+        secret: Arc::new(secret),
+    };
+    let bind = state.config.bind.clone();
+    let public_url = state.config.public_url.clone();
+    let app = routes::router(state);
+
+    let listener = tokio::net::TcpListener::bind(&bind).await.with_context(|| format!("binding {bind}"))?;
+    tracing::info!("listening on {bind}; open {public_url}");
+    axum::serve(listener, app).await?;
+    Ok(())
+}

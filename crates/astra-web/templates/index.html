@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Paper{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Latihan JLPT</h1>
+  <p>{{ total_units }} paper, {{ total_questions }} soal bernilai. Login dengan Discord supaya skor tersimpan dan masuk leaderboard.
+    Yang masuk leaderboard hanya percobaan pertama di tiap paper.</p>
+</section>
+
+<nav class="level-jump">
+  {% for lv in levels %}<a href="#{{ lv.level }}">{{ lv.level }}</a>{% endfor %}
+</nav>
+
+{% for lv in levels %}
+<section class="level" id="{{ lv.level }}">
+  <h2>{{ lv.level }} <small>{{ lv.units.len() }} paper</small></h2>
+  <table class="units">
+    <thead>
+      <tr><th>Paper</th><th>Jenis</th><th class="num">Soal</th><th class="num" title="Uncertainty Index: makin kecil makin terpercaya">UI</th><th class="num">Skormu</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for u in lv.units %}
+      <tr>
+        <td><a href="/units/{{ u.id }}">{{ u.title }}</a> <code>{{ u.id }}</code></td>
+        <td>{{ u.kind_label }}</td>
+        <td class="num">{{ u.scored }}</td>
+        <td class="num">{{ u.uncertainty }}</td>
+        <td class="num">{{ u.my_score }}</td>
+        <td><a class="subtle" href="/leaderboard/{{ u.id }}">peringkat</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+{% endblock %}

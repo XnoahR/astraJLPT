@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin · AI</h1>
+
+{% if let Some(n) = notice %}
+<p class="notice {% if notice_is_error %}error{% else %}ok{% endif %}">{{ n }}</p>
+{% endif %}
+
+<p class="status-line {% if ready %}ok{% else %}off{% endif %}">{{ status }}</p>
+
+<form method="post" action="/admin/llm" class="settings">
+  <label>Provider
+    <select name="provider">
+      {% for p in providers %}<option value="{{ p.value }}" {% if p.selected %}selected{% endif %}>{{ p.label }}</option>{% endfor %}
+    </select>
+  </label>
+
+  <label>Model
+    <input name="model" value="{{ model }}" placeholder="{{ default_model }}" autocomplete="off">
+    <small>Kosongkan untuk Anthropic agar memakai <code>{{ default_model }}</code>. OpenAI-compatible wajib diisi (mis. <code>gpt-5</code>, <code>llama3.1</code>).</small>
+  </label>
+
+  <label>Base URL
+    <input name="base_url" value="{{ base_url }}" placeholder="https://api.anthropic.com" autocomplete="off">
+    <small>Anthropic: kosongkan. OpenAI-compatible: URL sampai sebelum <code>/chat/completions</code>, mis. <code>https://api.openai.com/v1</code>, <code>https://openrouter.ai/api/v1</code>, <code>http://localhost:11434/v1</code>.</small>
+  </label>
+
+  <label>API key
+    <input name="api_key" type="password" placeholder="Kosongkan untuk mempertahankan key lama" autocomplete="new-password">
+    <small>Status: {{ key_status }}. Disimpan terenkripsi dan tidak pernah dikirim ke browser.
+      {% if key_unreadable %}<strong>Key lama tidak bisa dibuka (secret berubah?). Masukkan ulang.</strong>{% endif %}</small>
+  </label>
+  <label class="check"><input type="checkbox" name="clear_api_key"> Hapus API key yang tersimpan</label>
+
+  <fieldset class="group">
+    <legend>Khusus Anthropic</legend>
+    <label>Effort
+      <select name="effort">
+        {% for e in efforts %}<option value="{{ e.value }}" {% if e.selected %}selected{% endif %}>{{ e.label }}</option>{% endfor %}
+      </select>
+      <small>Mengatur kedalaman berpikir. Pilih "(jangan dikirim)" untuk model yang tidak mendukung effort.</small>
+    </label>
+    <label class="check"><input type="checkbox" name="fallbacks" {% if fallbacks %}checked{% endif %}> Fallback otomatis kalau model menolak (<code>fallbacks: "default"</code>)</label>
+  </fieldset>
+
+  <div class="row">
+    <label>max_tokens <input name="max_tokens" type="number" min="256" max="128000" value="{{ max_tokens }}"></label>
+    <label>Batas per user per hari <input name="daily_limit" type="number" min="0" max="10000" value="{{ daily_limit }}"></label>
+    <label>Bahasa penjelasan <input name="language" value="{{ language }}"></label>
+  </div>
+
+  <button class="btn primary">Simpan</button>
+</form>
+
+<form method="post" action="/admin/llm/test" class="inline-test">
+  <button class="btn">Tes koneksi dengan pengaturan tersimpan</button>
+</form>
+
+<h2>Pemakaian 14 hari terakhir</h2>
+{% if usage.is_empty() %}
+<p class="empty">Belum ada panggilan AI.</p>
+{% else %}
+<table class="units">
+  <thead><tr><th>Tanggal (UTC)</th><th class="num">Panggilan</th><th class="num">Token masuk</th><th class="num">Token keluar</th></tr></thead>
+  <tbody>
+    {% for u in usage %}
+    <tr><td>{{ u.day }}</td><td class="num">{{ u.calls }}</td><td class="num">{{ u.input_tokens }}</td><td class="num">{{ u.output_tokens }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

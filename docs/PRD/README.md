@@ -1,0 +1,52 @@
+# PRD — Product Requirements
+
+Satu file per fitur atau area produk. PRD menjelaskan **apa** yang dibangun dan **kenapa**; letak kodenya ada di `BRIEF.md`, dan urutan pengerjaannya ada di `docs/ROADMAP/`.
+
+## Daftar
+
+| No | PRD | Fase | Status |
+|---|---|---|---|
+| 000 | [Produk: tujuan, pengguna, prinsip](000-produk.md) | — | disepakati |
+| 001 | [Fondasi: reader, login, i18n](001-fondasi.md) | 0 | disepakati |
+| 002 | [Progres JLPT tersimpan](002-progres.md) | 1 | disepakati |
+| 003 | [Flashcard & mining ke Anki](003-flashcard-anki.md) | 2 | draf |
+| 004 | [AI: penjelasan, tutor, analisis](004-ai.md) | 3 | disepakati |
+
+Status: **draf** (masih ada pertanyaan terbuka) · **disepakati** (siap dikerjakan) · **dikerjakan** · **selesai** · **ditunda**.
+
+## Aturan
+
+- Fitur baru → file baru dengan nomor berikutnya, salin templat di bawah.
+- Perubahan pada fitur yang sudah ada → ubah PRD-nya, lalu tambahkan baris di bagian *Riwayat* PRD itu dan entri di `docs/ROADMAP/CHANGELOG.md`.
+- PRD tidak dihapus. Kalau dibatalkan, ubah statusnya menjadi **ditunda** atau **dibatalkan** beserta alasannya.
+
+## Templat
+
+```markdown
+# NNN — Judul
+
+Status: draf · Fase: N
+
+## Latar belakang
+Masalah apa yang diselesaikan, untuk siapa.
+
+## Cakupan
+- ...
+
+## Di luar cakupan
+- ...
+
+## Kebutuhan
+- ...
+
+## Kriteria selesai
+- ...
+
+## Pertanyaan terbuka
+1. ...
+
+## Riwayat
+| Tanggal | Perubahan |
+|---|---|
+| YYYY-MM-DD | Dibuat |
+```

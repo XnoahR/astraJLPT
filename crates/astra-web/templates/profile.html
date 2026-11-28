@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ username }}{% endblock %}
+{% block content %}
+<header class="profile-head">
+  {% if let Some(src) = avatar_url %}<img class="avatar big" src="{{ src }}" alt="">{% endif %}
+  <h1>{{ username }}</h1>
+</header>
+
+<div class="stats">
+  <div><span class="value">{{ rank }}</span><span class="label">peringkat global</span></div>
+  <div><span class="value">{{ points }}</span><span class="label">poin</span></div>
+  <div><span class="value">{{ units }}</span><span class="label">paper selesai</span></div>
+  <div><span class="value">{{ accuracy }}</span><span class="label">akurasi percobaan pertama</span></div>
+</div>
+
+<h2>Akurasi per bagian</h2>
+{% if parts.is_empty() %}
+<p class="empty">Belum ada jawaban.</p>
+{% else %}
+<div class="parts">
+  {% for p in parts %}
+  <div class="part-row">
+    <span class="label">{{ p.label }}</span>
+    <span class="meter"><span style="width: {{ p.width }}%"></span></span>
+    <span class="value">{{ p.pct }}</span>
+    <span class="detail">{{ p.detail }}</span>
+  </div>
+  {% endfor %}
+</div>
+<p class="meta">Dihitung dari semua percobaan, termasuk yang tidak masuk leaderboard.</p>
+{% endif %}
+
+<h2>Percobaan terakhir</h2>
+{% if recent.is_empty() %}
+<p class="empty">Belum ada.</p>
+{% else %}
+<table class="units">
+  <thead><tr><th>Paper</th><th class="num">Skor</th><th class="num">Waktu</th><th></th></tr></thead>
+  <tbody>
+    {% for a in recent %}
+    <tr>
+      <td><a href="/units/{{ a.unit_id }}">{{ a.title }}</a></td>
+      <td class="num">{{ a.score }}</td>
+      <td class="num">{{ a.duration }}</td>
+      <td>{% if a.ranked %}<span class="tag">leaderboard</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

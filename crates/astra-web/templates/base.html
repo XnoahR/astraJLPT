@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AstraRust{% endblock %} · AstraRust</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Astra<span>Rust</span></a>
+    <nav>
+      <a href="/">Paper</a>
+      <a href="/leaderboard">Leaderboard</a>
+      {% if let Some(u) = chrome.user %}
+        {% if u.is_admin %}<a href="/admin">Admin</a>{% endif %}
+        <a class="me" href="/u/{{ u.id }}">
+          {% if let Some(src) = u.avatar_url %}<img class="avatar" src="{{ src }}" alt="">{% endif %}
+          {{ u.username }}
+        </a>
+        <form method="post" action="/auth/logout" class="inline"><button class="link">Keluar</button></form>
+      {% else %}
+        {% if chrome.discord_login %}<a class="btn discord" href="/auth/discord">Login dengan Discord</a>{% endif %}
+        {% if chrome.dev_login %}<a href="/auth/dev">Dev login</a>{% endif %}
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">
+    Data soal dari <a href="/site/">astraJLPT-Editorial</a>. Eksperimen lokal.
+  </footer>
+</body>
+</html>

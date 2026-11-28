@@ -1,0 +1,16 @@
+[package]
+name = "astra-bot"
+description = "Discord bot: /leaderboard and /profile slash commands over the shared database"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+astra-core.workspace = true
+astra-db.workspace = true
+anyhow.workspace = true
+dotenvy.workspace = true
+poise.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

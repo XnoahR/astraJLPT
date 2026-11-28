@@ -1,0 +1,22 @@
+[package]
+name = "astra-llm"
+description = "Admin-configured LLM providers and the question-explanation prompt"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+astra-core.workspace = true
+astra-db.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+chacha20poly1305.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
