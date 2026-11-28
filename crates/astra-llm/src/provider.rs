@@ -7,7 +7,7 @@
 use reqwest::Client;
 use serde_json::{json, Value};
 
-use crate::settings::{LlmSettings, Provider, ANTHROPIC_DEFAULT_BASE_URL};
+use crate::settings::{LlmSettings, NotReady, Provider, ANTHROPIC_DEFAULT_BASE_URL};
 
 const ANTHROPIC_VERSION: &str = "2026-10-21";
 /// Server-side fallback: if the model's safety classifier declines, the API
@@ -53,20 +53,21 @@ pub struct Completion {
     pub output_tokens: Option<i64>,
 }
 
+/// Provider failures. `Display` is for logs; the web layer shows localized text.
 #[derive(Debug, thiserror::Error)]
 pub enum LlmError {
-    #[error("{0}")]
-    NotReady(String),
-    #[error("Gagal menghubungi provider: {0}")]
+    #[error("not ready: {0}")]
+    NotReady(NotReady),
+    #[error("cannot reach provider: {0}")]
     Transport(#[from] reqwest::Error),
-    #[error("Provider mengembalikan HTTP {status}: {message}")]
+    #[error("provider returned HTTP {status}: {message}")]
     Api { status: u16, message: String },
-    #[error("Model menolak menjawab permintaan ini.")]
+    #[error("the model declined this request")]
     Refusal,
-    #[error("Jawaban terpotong karena mencapai max_tokens. Naikkan max_tokens di halaman admin.")]
+    #[error("answer cut off at max_tokens")]
     Truncated,
-    #[error("Jawaban provider tidak bisa dibaca: {0}")]
-    Malformed(String),
+    #[error("unreadable provider response: {0}")]
+    Malformed(&'static str),
 }
 
 pub async fn complete(
@@ -79,7 +80,7 @@ pub async fn complete(
     match settings.provider {
         Provider::Anthropic => anthropic(http, settings, system, messages).await,
         Provider::OpenAiCompatible => openai_compatible(http, settings, system, messages).await,
-        Provider::Disabled => Err(LlmError::NotReady("Fitur AI belum diaktifkan oleh admin.".into())),
+        Provider::Disabled => Err(LlmError::NotReady(NotReady::Disabled)),
     }
 }
 
@@ -95,7 +96,7 @@ async fn send(req: reqwest::RequestBuilder, body: &Value) -> Result<Value, LlmEr
             .unwrap_or_else(|| text.chars().take(300).collect());
         return Err(LlmError::Api { status: status.as_u16(), message });
     }
-    parsed.ok_or_else(|| LlmError::Malformed("bukan JSON".into()))
+    parsed.ok_or_else(|| LlmError::Malformed("not JSON"))
 }
 
 async fn anthropic(
@@ -147,7 +148,7 @@ async fn anthropic(
         .collect::<Vec<_>>()
         .join("");
     if text.trim().is_empty() {
-        return Err(LlmError::Malformed("tidak ada blok teks".into()));
+        return Err(LlmError::Malformed("no text block"));
     }
     Ok(Completion {
         text: text.trim().to_owned(),
@@ -173,7 +174,7 @@ async fn openai_compatible(
         req = req.bearer_auth(key);
     }
     let v = send(req, &body).await?;
-    let choice = v.pointer("/choices/0").ok_or_else(|| LlmError::Malformed("tidak ada choices".into()))?;
+    let choice = v.pointer("/choices/0").ok_or_else(|| LlmError::Malformed("no choices"))?;
     match choice.get("finish_reason").and_then(Value::as_str) {
         Some("content_filter") => return Err(LlmError::Refusal),
         Some("length") => return Err(LlmError::Truncated),
@@ -183,7 +184,7 @@ async fn openai_compatible(
         .pointer("/message/content")
         .and_then(Value::as_str)
         .filter(|t| !t.trim().is_empty())
-        .ok_or_else(|| LlmError::Malformed("pesan kosong".into()))?;
+        .ok_or_else(|| LlmError::Malformed("empty message"))?;
     Ok(Completion {
         text: text.trim().to_owned(),
         model: v.get("model").and_then(Value::as_str).unwrap_or(s.model()).to_owned(),

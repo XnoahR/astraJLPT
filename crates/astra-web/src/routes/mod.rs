@@ -1,47 +1,53 @@
-use axum::extract::{Request, State};
+use axum::extract::Request;
 use axum::http::{header, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::Router;
-use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
 
+use crate::i18n::{self, tr};
+use crate::site;
 use crate::state::AppState;
 
 mod admin;
 mod api;
 mod auth;
-mod pages;
 
+/// AstraRust routes. Everything else falls through to the astraJLPT reader
+/// (`site::handler`), so AstraRust paths must not collide with reader files:
+/// they live under `/_astra/`, `/auth/`, `/api/` and `/admin`.
 pub fn router(state: AppState) -> Router {
-    let site_dir = state.config.editorial_root.join("astraJLPT");
-
     Router::new()
-        .route("/", get(pages::index))
-        .route("/units/{unit}", get(pages::unit))
-        .route("/leaderboard", get(pages::global_leaderboard))
-        .route("/leaderboard/{unit}", get(pages::unit_leaderboard))
-        .route("/u/{id}", get(pages::profile))
+        .route("/_astra/astra.js", get(|| asset("text/javascript", site::ASTRA_JS.to_owned())))
+        .route("/_astra/astra.css", get(|| asset("text/css", site::ASTRA_CSS.to_owned())))
+        .route("/_astra/i18n.js", get(|| asset("text/javascript", site::I18N_JS.to_owned())))
+        .route("/_astra/i18n/reader.id.js", get(|| asset("text/javascript", site::reader_dictionary_js())))
         .route("/auth/discord", get(auth::discord_start))
         .route("/auth/discord/callback", get(auth::discord_callback))
         .route("/auth/dev", get(auth::dev_form).post(auth::dev_login))
         .route("/auth/logout", post(auth::logout))
-        .route("/api/attempts", post(api::start_attempt))
-        .route("/api/attempts/{id}/submit", post(api::submit_attempt))
-        .route("/api/attempts/{id}/explain", post(api::explain))
-        .route("/api/grade", post(api::grade_guest))
-        .route("/api/leaderboard", get(api::leaderboard))
+        .route("/api/lang", post(api::set_lang))
         .route("/admin", get(admin::page))
         .route("/admin/llm", post(admin::save))
         .route("/admin/llm/test", post(admin::test))
-        .route("/static/app.css", get(app_css))
-        .route("/static/play.js", get(play_js))
-        // The original static reader and PDFs, for comparison and printing.
-        .nest_service("/site", ServeDir::new(site_dir))
+        .fallback(site::handler)
         .layer(middleware::from_fn(same_origin))
+        .layer(middleware::from_fn(i18n::middleware))
         .layer(TraceLayer::new_for_http())
         .with_state(state)
+}
+
+/// Embedded assets are versioned with `?v=`, so they can be cached for long.
+async fn asset(content_type: &'static str, body: String) -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, format!("{content_type}; charset=utf-8")),
+            (header::CACHE_CONTROL, "public, max-age=31536000, immutable".to_owned()),
+        ],
+        body,
+    )
+        .into_response()
 }
 
 /// Reject state-changing requests whose `Origin` is a different site.
@@ -56,22 +62,8 @@ async fn same_origin(req: Request, next: Next) -> Response {
     ) {
         let authority = origin.split_once("://").map(|(_, a)| a).unwrap_or(origin);
         if authority != host {
-            return (StatusCode::FORBIDDEN, "Permintaan lintas situs ditolak.").into_response();
+            return (StatusCode::FORBIDDEN, tr("err.cross_site")).into_response();
         }
     }
     next.run(req).await
-}
-
-async fn app_css(State(_): State<AppState>) -> impl IntoResponse {
-    (
-        [(header::CONTENT_TYPE, "text/css; charset=utf-8"), (header::CACHE_CONTROL, "no-cache")],
-        include_str!("../../static/app.css"),
-    )
-}
-
-async fn play_js(State(_): State<AppState>) -> impl IntoResponse {
-    (
-        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "no-cache")],
-        include_str!("../../static/play.js"),
-    )
 }

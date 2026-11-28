@@ -2,13 +2,14 @@
 
 Peta folder AstraRust dan letak tiap fitur. Untuk *apa* dan *kenapa*, lihat `docs/PRD/`; untuk urutan kerja, lihat `docs/ROADMAP/`.
 
-Status: **aktif** = dipakai · **dibuang di Fase 0** = sisa eksperimen awal · **rencana** = belum ada kodenya.
+Status: **aktif** = dipakai · **belum dipakai** = kodenya ada, belum terhubung ke UI · **rencana** = belum ada kodenya.
 
 ## Hierarki
 
 ```text
 AstraRust/
 ├── AGENT.md                  panduan untuk AI yang mengembangkan proyek ini
+├── CLAUDE.md                 mengimpor AGENT.md (dibaca otomatis oleh Claude Code)
 ├── BRIEF.md                  dokumen ini
 ├── README.md                 cara menjalankan
 ├── Cargo.toml                workspace Rust
@@ -18,10 +19,16 @@ AstraRust/
 │   └── ROADMAP/              fase, status, dan catatan perubahan
 ├── data/                     (dibuat saat jalan, diabaikan git) astra.db, secret.key
 └── crates/
-    ├── astra-core/           tanpa I/O jaringan; dipakai semua crate
-    ├── astra-db/             SQLite: semua query dan migrasi
-    ├── astra-llm/            provider AI dan prompt
+    ├── astra-core/           config, loader editorial-json, penilaian, html→teks; tanpa I/O jaringan
+    ├── astra-db/             SQLite: semua query dan migrasi (migrations/)
+    ├── astra-llm/            provider AI, enkripsi API key, prompt
     ├── astra-web/            server HTTP (binary)
+    │   ├── src/              Rust: routes/, site.rs, i18n.rs, session.rs, views.rs, ...
+    │   ├── assets/           JS/CSS yang disuntikkan ke reader, disajikan di /_astra/
+    │   ├── i18n/             app.json (teks AstraRust ID/EN), reader.id.json (terjemahan reader)
+    │   ├── templates/        halaman AstraRust sendiri (Askama)
+    │   ├── js-tests/         tes Node untuk engine terjemahan dan cakupannya
+    │   └── tests/            tes integrasi Rust (termasuk menjalankan js-tests)
     └── astra-bot/            bot Discord (binary)
 ```
 
@@ -29,47 +36,55 @@ Arah ketergantungan: `astra-core` ← `astra-db` ← `astra-llm` ← `astra-web`
 
 Sumber data di luar folder ini: `../astraJLPT-Editorial/` (`editorial-json/` untuk soal, `astraJLPT/` untuk reader). Hanya dibaca, tidak pernah diubah.
 
+## Rute HTTP
+
+| Path | Isi |
+|---|---|
+| `/` dan semua path lain | reader astraJLPT, dengan snippet AstraRust disisipkan (`src/site.rs`) |
+| `/_astra/*` | aset AstraRust: `astra.js`, `astra.css`, `i18n.js`, `i18n/reader.id.js` |
+| `/auth/*` | login Discord, dev login, logout |
+| `/api/*` | endpoint JSON untuk script AstraRust |
+| `/admin` | pengaturan AI |
+
+Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok dengan file reader.
+
 ## Letak fitur
 
-### Konfigurasi
+### Reader dan penyisipan
 | Fitur | Letak | Status |
 |---|---|---|
-| Variabel lingkungan | `crates/astra-core/src/config.rs`, `.env.example` | aktif |
-
-### Konten soal
-| Fitur | Letak | Status |
-|---|---|---|
-| Memuat `editorial-json/` (unit, section, soal, blok bacaan) | `crates/astra-core/src/content.rs` | aktif |
-| HTML → teks (untuk prompt AI), escape HTML | `crates/astra-core/src/text.rs` | aktif |
-| Penilaian di server | `crates/astra-core/src/grading.rs` | aktif |
-| Menyajikan reader astraJLPT lama | `crates/astra-web/src/routes/mod.rs` (`/site`) | aktif; jadi halaman utama di Fase 0 |
-
-### Akun dan login
-| Fitur | Letak | Status |
-|---|---|---|
-| Login Discord (OAuth2), dev login, logout | `crates/astra-web/src/routes/auth.rs` | aktif |
-| Cookie sesi, extractor user/admin | `crates/astra-web/src/session.rs` | aktif |
-| Tabel user dan sesi | `crates/astra-db/src/users.rs`, `sessions.rs` | aktif |
-| Penolakan POST lintas situs | `crates/astra-web/src/routes/mod.rs` (`same_origin`) | aktif |
-| Widget akun di reader lama | `crates/astra-web/` | rencana (Fase 0) |
+| Menyajikan reader dari `astraJLPT/` + menyisipkan snippet sebelum `</head>` | `crates/astra-web/src/site.rs` | aktif |
+| Config untuk browser (`window.AstraRust`) | `site::snippet` | aktif |
 
 ### Bahasa (i18n ID/EN)
 | Fitur | Letak | Status |
 |---|---|---|
-| Kamus terjemahan UI AstraRust dan reader lama | `crates/astra-web/` | rencana (Fase 0) |
+| Bahasa per request (cookie `astra_lang`, default `id`), teks AstraRust | `crates/astra-web/src/i18n.rs`, `i18n/app.json` | aktif |
+| Terjemahan UI reader lama di browser | `crates/astra-web/assets/i18n.js`, `i18n/reader.id.json` | aktif |
+| Ganti bahasa (`POST /api/lang`) | `crates/astra-web/src/routes/api.rs` | aktif |
+| Tes cakupan terjemahan terhadap HTML reader asli | `crates/astra-web/js-tests/` | aktif |
+
+### Akun dan login
+| Fitur | Letak | Status |
+|---|---|---|
+| Login Discord (OAuth2), dev login, logout, kembali ke halaman asal (`next`) | `crates/astra-web/src/routes/auth.rs` | aktif |
+| Widget akun (bahasa, login, menu akun) di topbar reader | `crates/astra-web/assets/astra.js`, `astra.css` | aktif |
+| Cookie sesi, extractor user/admin | `crates/astra-web/src/session.rs` | aktif |
+| Tabel user (termasuk `lang`) dan sesi | `crates/astra-db/src/users.rs`, `sessions.rs` | aktif |
+| Penolakan POST lintas situs | `crates/astra-web/src/routes/mod.rs` (`same_origin`) | aktif |
+
+### Konten soal
+| Fitur | Letak | Status |
+|---|---|---|
+| Memuat `editorial-json/` (unit, section, soal, blok bacaan) | `crates/astra-core/src/content.rs` | belum dipakai (Fase 1/3) |
+| HTML → teks (untuk prompt AI) | `crates/astra-core/src/text.rs` | belum dipakai (Fase 3) |
+| Penilaian di server | `crates/astra-core/src/grading.rs` | belum dipakai |
 
 ### Progres dan nilai
 | Fitur | Letak | Status |
 |---|---|---|
-| Attempt, jawaban, nilai | `crates/astra-db/src/attempts.rs`, migrasi `crates/astra-db/migrations/` | aktif; disesuaikan di Fase 1 |
-| Statistik profil dan leaderboard | `crates/astra-db/src/stats.rs` | aktif; leaderboard ditunda |
-| API mulai/kumpulkan attempt | `crates/astra-web/src/routes/api.rs` | aktif; disesuaikan di Fase 1 |
-| Sinkronisasi `localStorage` reader ↔ server | `crates/astra-web/` | rencana (Fase 1) |
-
-### Halaman eksperimen
-| Fitur | Letak | Status |
-|---|---|---|
-| Daftar paper, halaman soal buatan sendiri, leaderboard, profil | `crates/astra-web/src/routes/pages.rs`, `src/views.rs`, `templates/`, `static/` | dibuang di Fase 0 |
+| Attempt, jawaban, nilai, statistik | `crates/astra-db/src/attempts.rs`, `stats.rs` | belum dipakai; disesuaikan di Fase 1 |
+| Sinkronisasi `localStorage` reader ↔ server, halaman Progres | — | rencana (Fase 1) |
 
 ### Flashcard dan Anki
 | Fitur | Letak | Status |
@@ -79,15 +94,13 @@ Sumber data di luar folder ini: `../astraJLPT-Editorial/` (`editorial-json/` unt
 ### AI
 | Fitur | Letak | Status |
 |---|---|---|
-| Provider Anthropic dan OpenAI-compatible | `crates/astra-llm/src/provider.rs` | aktif |
+| Provider Anthropic dan OpenAI-compatible | `crates/astra-llm/src/provider.rs` | aktif (tes koneksi admin) |
 | Pengaturan admin, enkripsi API key | `crates/astra-llm/src/settings.rs`, `crypto.rs`; halaman `crates/astra-web/src/routes/admin.rs` | aktif |
-| Prompt penjelasan soal | `crates/astra-llm/src/explain.rs` | aktif |
-| API penjelasan + kuota + cache | `crates/astra-web/src/routes/api.rs` (`explain`), `crates/astra-db/src/llm_log.rs` | aktif |
-| Tutor, analisis kelemahan | — | rencana (Fase 3) |
+| Prompt penjelasan soal, log + cache + kuota | `crates/astra-llm/src/explain.rs`, `crates/astra-db/src/llm_log.rs` | belum dipakai (Fase 3) |
+| Endpoint penjelasan, tutor, analisis | — | rencana (Fase 3) |
 
 ### Discord
 | Fitur | Letak | Status |
 |---|---|---|
-| Bot `/leaderboard`, `/profile` | `crates/astra-bot/src/main.rs` | aktif, belum dipakai |
-| Webhook pengumuman skor | `crates/astra-web/src/routes/api.rs` (`announce`) | aktif, ditunda bersama leaderboard |
+| Bot `/leaderboard`, `/profile` | `crates/astra-bot/src/main.rs` | belum dipakai |
 | Role otomatis | — | disiapkan nanti |

@@ -33,6 +33,14 @@ Kerjakan hanya fase yang sedang aktif di roadmap. Fitur yang berstatus ditunda j
 - Error di `astra-web` memakai `AppError` (`src/error.rs`); pesan untuk user ditulis dalam bahasa user lewat i18n.
 - Kode, nama, dan komentar ditulis dalam bahasa Inggris. Dokumen di `docs/`, `BRIEF.md`, dan `AGENT.md` ditulis dalam bahasa Indonesia.
 - Setiap perubahan perilaku disertai tes. Tes DB memakai `astra_db::connect_memory()`.
+- Path HTTP baru harus berada di bawah `/_astra/`, `/auth/`, `/api/`, atau `/admin`. Path lain jatuh ke reader (`src/site.rs`).
+
+## Terjemahan
+
+- Teks AstraRust sendiri: tambahkan key di `crates/astra-web/i18n/app.json` dengan `id` dan `en`. Pakai `tr("key")` di Rust, `chrome.tr.t("key")` di template, atau key `widget.*` lewat `T('key')` di `astra.js`. Tes `every_used_key_exists` gagal kalau ada key yang hilang.
+- Teks UI reader lama: tambahkan ke `crates/astra-web/i18n/reader.id.json` (`exact`, atau `patterns` untuk teks yang mengandung angka). Teks di dalam `.paper` hanya diterjemahkan kalau terdaftar di `paper`.
+- Tes `js-tests/coverage.test.cjs` membaca semua HTML reader asli dan gagal kalau ada teks UI yang belum diterjemahkan. Teks yang dibuat `app.js` saat berjalan tidak ada di HTML; tambahkan contohnya ke `js-tests/i18n.test.cjs`.
+- Jangan pernah mengubah teks soal. Mode ID dan EN harus menghasilkan teks `.paper` yang sama.
 
 ## Perintah
 
@@ -40,7 +48,8 @@ Jalankan dari folder `AstraRust/`:
 
 ```sh
 cargo build --workspace
-cargo test --workspace
+cargo test --workspace          # termasuk tes JS lewat Node (dilewati kalau node tidak ada)
+node --test crates/astra-web/js-tests/*.test.cjs   # tes JS saja
 cargo run -p astra-web          # http://127.0.0.1:8787, butuh .env (salin dari .env.example)
 cargo run -p astra-bot          # butuh DISCORD_BOT_TOKEN
 ```

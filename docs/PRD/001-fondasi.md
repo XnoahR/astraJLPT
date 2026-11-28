@@ -1,6 +1,6 @@
 # 001 — Fondasi: reader, login, i18n
 
-Status: disepakati · Fase: 0
+Status: selesai · Fase: 0
 
 ## Latar belakang
 
@@ -45,3 +45,4 @@ Eksperimen pertama membuat UI latihan sendiri dan hasilnya jauh di bawah reader 
 | Tanggal | Perubahan |
 |---|---|
 | 2026-11-28 | Dibuat. Bahasa default Indonesia, termasuk UI reader lama |
+| 2026-11-28 | Selesai. Reader disajikan di `/` dengan snippet yang disisipkan server; terjemahan di browser (`assets/i18n.js`) dengan whitelist untuk `.paper`; teks soal terverifikasi identik di mode ID dan EN; tes cakupan memeriksa ±42.000 teks UI dari HTML reader asli. Endpoint API eksperimen (attempt, penilaian, leaderboard, explain) dikeluarkan dari router |

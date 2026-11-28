@@ -8,4 +8,4 @@ pub mod provider;
 pub mod settings;
 
 pub use provider::{complete, ChatMessage, Completion, LlmError, Role};
-pub use settings::{LlmSettings, Provider, SettingsUpdate};
+pub use settings::{LlmSettings, NotReady, Provider, SettingsError, SettingsUpdate};

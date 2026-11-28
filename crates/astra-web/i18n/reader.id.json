@@ -1,0 +1,508 @@
+{
+  "_comment": "English UI text of the astraJLPT reader -> Indonesian. 'exact' matches a whole whitespace-normalized text node or attribute. 'patterns' are anchored regexes; each captured group is translated again before substitution. Inside .paper only keys listed in 'paper' (and patterns with paper:true) are translated. See assets/i18n.js.",
+  "exact": {
+    "Skip to content": "Lewati ke konten",
+    "Settings": "Pengaturan",
+    "settings": "pengaturan",
+    "Open settings": "Buka pengaturan",
+    "Close settings": "Tutup pengaturan",
+    "Settings categories": "Kategori pengaturan",
+    "theme": "tema",
+    "auto": "otomatis",
+    "show": "tampilkan",
+    "hide": "sembunyikan",
+    "enabled": "aktif",
+    "disabled": "nonaktif",
+    "three random picks": "tiga pilihan acak",
+    "find a palette": "cari palet",
+    "search themes": "cari tema",
+    "reading text color": "warna teks bacaan",
+    "Monkeytype reading text color": "Warna teks bacaan Monkeytype",
+    "Auto chooses the more readable palette color. Choose sub or text to set it yourself; answer colors adapt.": "Otomatis memilih warna palet yang lebih mudah dibaca. Pilih sub atau text untuk mengaturnya sendiri; warna jawaban ikut menyesuaikan.",
+    "Custom colors override the selected text color source.": "Warna kustom menggantikan sumber warna teks yang dipilih.",
+    "Original colors": "Warna asli",
+    "Show the paper timer. Time used is recorded even when the timer is hidden.": "Tampilkan timer paper. Waktu yang terpakai tetap dicatat walaupun timer disembunyikan.",
+    "banner controls": "kontrol banner",
+    "Show pause/resume and reset beside the timer.": "Tampilkan tombol jeda/lanjut dan reset di samping timer.",
+    "timer behavior": "perilaku timer",
+    "Count down from the time limit or count up from zero. Switching preserves your elapsed time.": "Hitung mundur dari batas waktu atau hitung maju dari nol. Waktu yang sudah berjalan tetap tersimpan saat diganti.",
+    "count down": "hitung mundur",
+    "count up": "hitung maju",
+    "(danger zone) remember this browser": "(zona bahaya) ingat browser ini",
+    "Saving is on by default. No account required.": "Penyimpanan aktif secara default. Tidak perlu akun.",
+    "save settings, answers, timers and position": "simpan pengaturan, jawaban, timer, dan posisi",
+    "reset settings": "reset pengaturan",
+    "forget all saved data": "hapus semua data tersimpan",
+    "developer mode": "mode developer",
+    "Developer mode": "Mode developer",
+    "Principal differences and editorial cases are visible. This local switch is not authentication.": "Perbedaan principal dan kasus editorial ditampilkan. Sakelar lokal ini bukan autentikasi.",
+    "hide developer tools": "sembunyikan alat developer",
+    "Toggle developer mode and older chapters": "Aktifkan atau matikan mode developer dan bab lama",
+    "The older chapters": "Bab-bab lama",
+    "Developer mode and older chapters enabled. SHIFT+CLICK the top-left astraJLPT logo or ALT+SHIFT+D to toggle Developer mode.": "Mode developer dan bab lama diaktifkan.\nSHIFT+KLIK logo astraJLPT di kiri atas atau\nALT+SHIFT+D untuk mengaktifkan/mematikan mode developer.",
+    "Developer mode and older chapters hidden.": "Mode developer dan bab lama disembunyikan.",
+    "Browser storage is unavailable. You can still read and answer.": "Penyimpanan browser tidak tersedia. Kamu tetap bisa membaca dan menjawab.",
+    "Saved on this browser. Settings are shared across pages. Your answers and position are saved in each paper.": "Tersimpan di browser ini. Pengaturan berlaku di semua halaman. Jawaban dan posisimu disimpan di tiap paper.",
+    "Saving is off. This visit stays in memory.": "Penyimpanan nonaktif. Kunjungan ini hanya disimpan di memori.",
+    "Saved data removed. Current answers remain until you leave.": "Data tersimpan sudah dihapus. Jawaban saat ini tetap ada sampai kamu meninggalkan halaman.",
+    "This will restore your settings for this site to their defaults on this browser. This action cannot be undone.": "Ini akan mengembalikan pengaturan situs ini ke default di browser ini. Tindakan ini tidak bisa dibatalkan.",
+    "This will turn off saving and delete all saved data for this site on this browser, including your settings, answers, practice counts, timers, and reading positions. This action cannot be undone.": "Ini akan mematikan penyimpanan dan menghapus semua data tersimpan situs ini di browser ini, termasuk pengaturan, jawaban, hitungan latihan, timer, dan posisi baca. Tindakan ini tidak bisa dibatalkan.",
+    "Choose your level": "Pilih levelmu",
+    "Choose your level.": "Pilih levelmu.",
+    "WRITTEN COLLECTION": "KOLEKSI TERTULIS",
+    "Written components are available, listening is excluded. Partial papers are labelled.": "Bagian tertulis tersedia, bagian choukai (listening) tidak termasuk. Paper yang tidak lengkap diberi label.",
+    "Original source/editorial ruby groups": "Kelompok ruby dari sumber asli/editorial",
+    "Added ruby groups in the selected release": "Kelompok ruby tambahan di rilis yang dipilih",
+    "Authored kanji occurrences covered by original or restored ruby / all authored kanji occurrences × 100 (report coverage definition). Image text and generated examples are excluded.": "Jumlah kanji yang diberi ruby asli atau hasil restorasi / semua kanji × 100 (definisi cakupan laporan). Teks di gambar dan contoh buatan tidak dihitung.",
+    "Cases & principal differences →": "Kasus & perbedaan principal →",
+    "Start paper →": "Mulai paper →",
+    "Written paper": "Paper tertulis",
+    "Old written paper": "Paper tertulis lama",
+    "Vocabulary, Grammar, Reading": "Kosakata, Tata bahasa, Membaca",
+    "Vocabulary, Grammar": "Kosakata, Tata bahasa",
+    "Vocabulary": "Kosakata",
+    "Grammar": "Tata bahasa",
+    "Reading": "Membaca",
+    "← All levels": "← Semua level",
+    "Sort by:": "Urutkan:",
+    "Recommended first": "Rekomendasi dulu",
+    "Newest first": "Terbaru dulu",
+    "Oldest first": "Terlama dulu",
+    "Ordered with higher quality papers presented first.": "Diurutkan dengan paper berkualitas lebih tinggi di atas.",
+    "Ordered from newest to oldest.": "Diurutkan dari yang terbaru ke yang terlama.",
+    "Ordered from oldest to newest.": "Diurutkan dari yang terlama ke yang terbaru.",
+    "Partial practice": "Latihan parsial",
+    "Modern sample": "Sample modern",
+    "Open principal source ↗": "Buka sumber principal ↗",
+    "Official Download ↗": "Unduhan resmi ↗",
+    "Principal source PDF available here for good units, also in Github additional-assets/": "PDF sumber principal tersedia di sini untuk unit yang baik, juga di additional-assets/ di GitHub",
+    "The old level label is preserved; it is not a modern N-level equivalence.": "Label level lama dipertahankan; ini bukan padanan level N modern.",
+    "Official Practice Workbook": "Workbook Latihan Resmi",
+    "official sample": "sample resmi",
+    "Developer review": "Tinjauan developer",
+    "Principal sources": "Sumber principal",
+    "no rubi": "tanpa rubi",
+    "· no rubi": "· tanpa rubi",
+    "Principal source PDFs": "PDF sumber principal",
+    "This workbook has separate written-section PDFs.": "Workbook ini punya PDF terpisah untuk tiap bagian tertulis.",
+    "Vocabulary PDF ↗": "PDF Kosakata ↗",
+    "Grammar PDF ↗": "PDF Tata bahasa ↗",
+    "Reading PDF ↗": "PDF Membaca ↗",
+    "Grade now": "Nilai sekarang",
+    "Hide grade": "Sembunyikan nilai",
+    "pause": "jeda",
+    "text size": "ukuran teks",
+    "Text size": "Ukuran teks",
+    "paper zoom": "zoom paper",
+    "Paper zoom": "Zoom paper",
+    "Close": "Tutup",
+    "Show furigana": "Tampilkan furigana",
+    "Hide furigana": "Sembunyikan furigana",
+    "Review": "Tinjauan",
+    "Return to top": "Kembali ke atas",
+    "top": "atas",
+    "Pause timer": "Jeda timer",
+    "Jump to subject": "Lompat ke bagian",
+    "correct": "benar",
+    "answer behavior": "perilaku jawaban",
+    "display furigana": "tampilkan furigana",
+    "Set furigana with the arrow keys": "Atur furigana dengan tombol panah",
+    "100% uses the PDF’s type size. Auto uses larger text on narrow screens and returns to 100% as space allows. Changing text size reflows words, independently of paper zoom.": "100% memakai ukuran huruf PDF. Otomatis memakai teks lebih besar di layar sempit dan kembali ke 100% kalau ruangnya cukup. Mengubah ukuran teks membuat kata mengalir ulang, terpisah dari zoom paper.",
+    "Auto adapts to your screen, enlarging up to 140%. Adjusting its slider uses spare side margins before scrolling becomes necessary. Choose 100% for the PDF’s fixed A4 size, or fit width to fit A4 to your screen.": "Otomatis menyesuaikan dengan layarmu dan membesar sampai 140%. Menggeser slider-nya memakai sisa margin samping dulu sebelum perlu menggulir. Pilih 100% untuk ukuran A4 tetap seperti PDF, atau sesuaikan lebar agar A4 pas di layarmu.",
+    "Enter a percentage; press Enter or leave the field to apply.": "Masukkan persentase; tekan Enter atau keluar dari kolom untuk menerapkan.",
+    "fit width": "sesuaikan lebar",
+    "fit": "pas",
+    "screen": "layar",
+    "paper border": "garis tepi paper",
+    "Show an outline around the paper.": "Tampilkan garis di sekeliling paper.",
+    "show paper border": "tampilkan garis tepi paper",
+    "spacing": "spasi",
+    "Adjust line spacing and gaps between blocks.": "Atur spasi baris dan jarak antarblok.",
+    "original PDF": "PDF asli",
+    "standard": "standar",
+    "compact": "rapat",
+    "fine spacing adjustments": "penyesuaian spasi halus",
+    "100% matches the PDF spacing. Adjusting either slider creates custom spacing.": "100% sama dengan spasi PDF. Menggeser salah satu slider membuat spasi kustom.",
+    "line spacing": "spasi baris",
+    "block gaps": "jarak antarblok",
+    "answer mode": "mode jawaban",
+    "auto-grade immediately shows whether your answer is correct or wrong. exam mode hides them and you can check your answers with “Grade now”.": "nilai otomatis langsung menunjukkan apakah jawabanmu benar atau salah. mode ujian menyembunyikannya, dan kamu bisa memeriksa jawaban dengan “Nilai sekarang”.",
+    "auto-grade": "nilai otomatis",
+    "exam mode": "mode ujian",
+    "STAR behavior": "perilaku STAR",
+    "Show the full order when you choose the correct answer or auto-spoil reveals it.": "Tampilkan urutan lengkap saat kamu memilih jawaban yang benar atau saat auto-spoil membukanya.",
+    "keep the order hidden": "sembunyikan urutannya",
+    "answer marking": "penanda jawaban",
+    "cell": "sel",
+    "rounded cell": "sel bulat",
+    "hollow cell": "sel garis",
+    "fill": "isi",
+    "rounded fill": "isi bulat",
+    "hollow rounded cell": "sel garis bulat",
+    "flame": "api",
+    "great flame": "api besar",
+    "bold": "tebal",
+    "number": "nomor",
+    "adjust timer": "atur timer",
+    "Set a shorter challenge or adjust your current time.": "Pasang tantangan yang lebih singkat atau atur waktumu saat ini.",
+    "Enter hours:minutes:seconds.": "Masukkan jam:menit:detik.",
+    "Enter hours:minutes:seconds": "Masukkan jam:menit:detik",
+    "Enter hours:minutes:seconds with a time limit greater than zero.": "Masukkan jam:menit:detik dengan batas waktu lebih dari nol.",
+    "time limit": "batas waktu",
+    "Time limit": "Batas waktu",
+    "apply limit": "terapkan batas",
+    "current time": "waktu saat ini",
+    "Current time": "Waktu saat ini",
+    "apply time": "terapkan waktu",
+    "use exam limit": "pakai batas ujian",
+    "paper limit": "batas paper",
+    "from": "dari",
+    "Time limit updated.": "Batas waktu diperbarui.",
+    "Current time updated.": "Waktu saat ini diperbarui.",
+    "Exam time limit restored.": "Batas waktu ujian dikembalikan.",
+    "Timer reset.": "Timer direset.",
+    "Clear answers": "Hapus jawaban",
+    "Time’s up": "Waktu habis",
+    "Your countdown has finished. You can keep answering or adjust the timer.": "Hitung mundurmu sudah selesai. Kamu tetap bisa menjawab atau mengatur timer.",
+    "The countdown has reached zero.": "Hitung mundur sudah mencapai nol.",
+    "The timer is paused.": "Timer sedang dijeda.",
+    "The timer is still counting up.": "Timer masih menghitung maju.",
+    "The timer is still running down.": "Timer masih menghitung mundur.",
+    "Time used is still being recorded in overtime.": "Waktu terpakai tetap dicatat selama melewati batas waktu.",
+    "Time used:": "Waktu terpakai:",
+    "Timer frozen": "Timer dibekukan",
+    "You have attempted every question in the paper, your timer has been frozen.": "Kamu sudah mencoba semua soal di paper ini, jadi timermu dibekukan.",
+    "Scores for the available written sections": "Nilai untuk bagian tertulis yang tersedia",
+    "Section": "Bagian",
+    "Score": "Nilai",
+    "Answers": "Jawaban",
+    "Method": "Metode",
+    "Unavailable": "Tidak tersedia",
+    "Practice estimate": "Perkiraan latihan",
+    "Adjusted practice estimate": "Perkiraan latihan (disesuaikan)",
+    "Historical-scale estimate": "Perkiraan skala historis",
+    "Verified historical weights": "Bobot historis terverifikasi",
+    "Original point-allocation tables ↗": "Tabel alokasi poin asli ↗",
+    "Practice estimate: correct answers ÷ scored questions × the section maximum, rounded to the nearest whole number. This is a simple estimate, not the official JLPT scaled score.": "Perkiraan latihan: jawaban benar ÷ soal yang dinilai × nilai maksimal bagian, dibulatkan ke bilangan bulat terdekat. Ini perkiraan sederhana, bukan skor skala resmi JLPT.",
+    "Historical scores use vocabulary /100 and reading + grammar /200. Verified sections use the original question weights, normalized to the section maximum and rounded to the nearest whole number. Other sections estimate correct answers ÷ scored questions × the section maximum.": "Nilai historis memakai kosakata /100 dan membaca + tata bahasa /200. Bagian yang terverifikasi memakai bobot soal asli, dinormalkan ke nilai maksimal bagian dan dibulatkan ke bilangan bulat terdekat. Bagian lain diperkirakan dari jawaban benar ÷ soal yang dinilai × nilai maksimal bagian.",
+    "This paper is partial; available questions are scored as a practice estimate.": "Paper ini tidak lengkap; soal yang tersedia dinilai sebagai perkiraan latihan.",
+    "Think you can outsmart this calculator? Send a pull request. Some .xlsx files that can help you are in": "Merasa bisa mengalahkan kalkulator ini? Kirim pull request. Beberapa file .xlsx yang bisa membantu ada di",
+    ". The calculator is accepting challengers.": ". Kalkulator ini menerima penantang.",
+    "Clear this paper's answers and practice counts?": "Hapus jawaban dan hitungan latihan paper ini?",
+    "Cancel": "Batal",
+    "cancel": "batal",
+    "Clear": "Hapus",
+    "spoil all": "spoil semua",
+    "this will automatically fill all the correct answers for you!": "ini akan otomatis mengisi semua jawaban yang benar untukmu!",
+    "this will reset the timer back to the time limit for this paper. your elapsed time will reset to 0.": "ini akan mengembalikan timer ke batas waktu paper ini. waktu yang sudah berjalan akan kembali ke 0.",
+    "this will reset your elapsed time to 0.": "ini akan mengembalikan waktu yang sudah berjalan ke 0.",
+    "are you sure?": "yakin?",
+    "Don't show warning again": "Jangan tampilkan peringatan ini lagi",
+    "unclick answer": "batalkan pilihan jawaban",
+    "Clear an answer to leave the question unanswered and reset its first try.": "Hapus jawaban supaya soal kembali belum dijawab dan coba pertamanya direset.",
+    "allow": "izinkan",
+    "click": "klik",
+    "again to": "lagi untuk",
+    "unclick": "membatalkan",
+    "disable": "nonaktifkan",
+    "don't allow unclick": "jangan izinkan membatalkan pilihan",
+    "auto-spoil": "auto-spoil",
+    "(Not recommended) shows the correct answer even when you choose the wrong answer. you shouldn't use this; just try again if you get a question wrong.": "(Tidak disarankan) menampilkan jawaban yang benar walaupun kamu memilih jawaban yang salah. sebaiknya jangan dipakai; coba lagi saja kalau jawabanmu salah.",
+    "(Not recommended) crRAshiNg oUT? no problem! why solve the exam if you can get it to automatically fill in all the correct answers for you!": "(Tidak disarankan) mUmEt? tEnAnG! ngapain ngerjain ujian kalau semua jawaban benarnya bisa terisi otomatis!",
+    "don't": "jangan",
+    "⟶ try again": "⟶ coba lagi",
+    "↺ reset warning": "peringatan ↺ reset",
+    "reset warning": "peringatan reset",
+    "Shows the \"are you sure?\" screen when you click ↺ reset timer": "Menampilkan layar \"yakin?\" saat kamu menekan ↺ reset timer",
+    "display warning first": "tampilkan peringatan dulu",
+    "immediately ↺ reset": "langsung ↺ reset",
+    "clear/spoil warning": "peringatan hapus/spoil",
+    "Shows the \"are you sure?\" screen when you click Clear answers or spoil all.": "Menampilkan layar \"yakin?\" saat kamu menekan Hapus jawaban atau spoil semua.",
+    "clear or spoil immediately": "langsung hapus atau spoil",
+    "Correct": "Benar",
+    "Correct.": "Benar.",
+    "Incorrect; try again": "Salah; coba lagi",
+    "Incorrect. Try again.": "Salah. Coba lagi.",
+    "Answer selected.": "Jawaban dipilih.",
+    "Answer cleared.": "Jawaban dihapus.",
+    "Table": "Tabel",
+    "STAR answer order": "Urutan jawaban STAR",
+    "Worked answer example": "Contoh cara menjawab",
+    "Vertical passage": "Bacaan vertikal",
+    "January": "Januari",
+    "February": "Februari",
+    "March": "Maret",
+    "April": "April",
+    "May": "Mei",
+    "June": "Juni",
+    "July": "Juli",
+    "August": "Agustus",
+    "September": "September",
+    "October": "Oktober",
+    "November": "November",
+    "December": "Desember",
+    "Editorial": "Editorial",
+    "Principal source:": "Sumber principal:",
+    "Open in paper →": "Buka di paper →",
+    "Current editorial context": "Konteks editorial saat ini",
+    "Remaining uncertainty": "Ketidakpastian yang tersisa",
+    "Alternative": "Alternatif",
+    "Before": "Sebelumnya",
+    "Source ↗": "Sumber ↗",
+    "Principal difference": "Perbedaan principal",
+    "Moved": "Dipindahkan",
+    "This reader or review has moved.": "Reader atau tinjauan ini sudah dipindahkan.",
+    "Continue to the current unit": "Lanjut ke unit yang baru",
+    "auto ·": "otomatis ·",
+    "fit ·": "pas ·",
+    "pause timer": "jeda timer",
+    "Customize theme colors": "Sesuaikan warna tema",
+    "Paper zoom percentage": "Persentase zoom paper",
+    "Text size percentage": "Persentase ukuran teks",
+    "Reset this theme": "Reset tema ini",
+    "Applies to correct, wrong and gradeless answers.": "Berlaku untuk jawaban benar, salah, dan tanpa nilai.",
+    "Choose a swatch or enter hex. Transparent borders accept #RRGGBBAA. Reset restores the theme color.": "Pilih contoh warna atau masukkan kode hex. Garis transparan menerima #RRGGBBAA. Reset mengembalikan warna tema.",
+    "colors": "warna",
+    "more colors": "warna lainnya",
+    "background": "latar",
+    "reading text": "teks bacaan",
+    "secondary text": "teks sekunder",
+    "interface accent": "aksen antarmuka",
+    "buttons & controls": "tombol & kontrol",
+    "correct text & numbers": "teks & angka benar",
+    "wrong": "salah",
+    "gradeless answer": "jawaban tanpa nilai",
+    "paper outline": "garis tepi paper",
+    "soft dividers": "pemisah tipis",
+    "strong borders": "garis tegas",
+    "wordmark": "logo",
+    "cell fill": "isian sel",
+    "fill style": "gaya isian",
+    "opacity": "opasitas"
+  },
+  "paper": [
+    "Correct",
+    "Correct.",
+    "Incorrect; try again",
+    "Incorrect. Try again.",
+    "Answer selected.",
+    "Answer cleared.",
+    "Cases & principal differences →",
+    "Table",
+    "STAR answer order",
+    "Worked answer example",
+    "Vertical passage"
+  ],
+  "patterns": [
+    {
+      "re": "all (\\d+) Monkeytype palettes",
+      "to": "semua $1 palet Monkeytype"
+    },
+    {
+      "re": "(\\d+) custom settings?",
+      "to": "$1 pengaturan kustom"
+    },
+    {
+      "re": "Choose (N\\d)",
+      "to": "Pilih $1"
+    },
+    {
+      "re": "Explore (N\\d)",
+      "to": "Jelajahi $1"
+    },
+    {
+      "re": "(N\\d) hanafuda",
+      "to": "Hanafuda $1"
+    },
+    {
+      "re": "← (N\\d) papers",
+      "to": "← Paper $1"
+    },
+    {
+      "re": "(N\\d) papers",
+      "to": "Paper $1"
+    },
+    {
+      "re": "· (\\d+) written papers",
+      "to": "· $1 paper tertulis"
+    },
+    {
+      "re": "(\\d+) questions?",
+      "to": "$1 soal"
+    },
+    {
+      "re": "(\\d+) questions? · (.+)",
+      "to": "$1 soal · $2"
+    },
+    {
+      "re": "(.+)\\. WARNING: Official Download does not have (.+)\\. You can find the principal source in Github additional-assets/",
+      "to": "$1. PERINGATAN: Unduhan resmi tidak memuat $2. Sumber principal-nya ada di additional-assets/ di GitHub"
+    },
+    {
+      "re": "Vocabulary (Q.+)",
+      "to": "Kosakata $1"
+    },
+    {
+      "re": "Uncertainty index: (\\d+)",
+      "to": "Indeks ketidakpastian: $1"
+    },
+    {
+      "re": "restored rubi: (\\d+)",
+      "to": "rubi restorasi: $1"
+    },
+    {
+      "re": "(\\d+) without a confirmed answer key",
+      "to": "$1 tanpa kunci jawaban terkonfirmasi"
+    },
+    {
+      "re": "(\\d{4})–(\\d{4}) historical collection",
+      "to": "koleksi historis $1–$2"
+    },
+    {
+      "re": "(\\d{4})–(\\d{4}) collection",
+      "to": "koleksi $1–$2"
+    },
+    {
+      "re": "Exam (\\d{4})/(\\d{4})",
+      "to": "Ujian $1/$2"
+    },
+    {
+      "re": "(January|February|March|April|May|June|July|August|September|October|November|December) (\\d{4})",
+      "to": "$1 $2"
+    },
+    {
+      "re": "(\\d{4}) official sample",
+      "to": "sample resmi $1"
+    },
+    {
+      "re": "Official Practice Workbook Vol\\. (\\d+)",
+      "to": "Workbook Latihan Resmi Vol. $1"
+    },
+    {
+      "re": "(N\\d) (.+) PDF cover",
+      "to": "Sampul PDF $1 $2"
+    },
+    {
+      "re": "(N\\d) ([^·]+)",
+      "to": "$1 $2"
+    },
+    {
+      "re": "(\\d+)% line · (\\d+)% gap",
+      "to": "baris $1% · jarak $2%"
+    },
+    {
+      "re": "(.+), fit to screen width",
+      "to": "$1, sesuai lebar layar"
+    },
+    {
+      "re": "Auto, (\\d+)% of (A4|screen layout)",
+      "to": "Otomatis, $1% dari $2"
+    },
+    {
+      "re": "(\\d+)% of (A4|screen layout)",
+      "to": "$1% dari $2"
+    },
+    {
+      "re": "screen layout",
+      "to": "tata letak layar"
+    },
+    {
+      "re": "(\\d+|\\?) / (\\d+) correct",
+      "to": "$1 / $2 benar"
+    },
+    {
+      "re": "(\\d+|\\?) / (\\d+) grade hidden",
+      "to": "$1 / $2 nilai disembunyikan"
+    },
+    {
+      "re": "First try (\\d+)/(\\d+)",
+      "to": "Coba pertama $1/$2"
+    },
+    {
+      "re": "Answered (\\d+)/(\\d+)",
+      "to": "Dijawab $1/$2"
+    },
+    {
+      "re": "Time remaining: (.+) \\(paused\\)",
+      "to": "Sisa waktu: $1 (dijeda)"
+    },
+    {
+      "re": "Time remaining: (.+) \\(frozen\\)",
+      "to": "Sisa waktu: $1 (dibekukan)"
+    },
+    {
+      "re": "Time remaining: (.+)",
+      "to": "Sisa waktu: $1"
+    },
+    {
+      "re": "Elapsed time: (.+) \\(paused\\)",
+      "to": "Waktu berjalan: $1 (dijeda)"
+    },
+    {
+      "re": "Elapsed time: (.+) \\(frozen\\)",
+      "to": "Waktu berjalan: $1 (dibekukan)"
+    },
+    {
+      "re": "Elapsed time: (.+)",
+      "to": "Waktu berjalan: $1"
+    },
+    {
+      "re": "Written subtotal: (.+) / (.+)",
+      "to": "Subtotal tertulis: $1 / $2"
+    },
+    {
+      "re": "Written subtotal: Unavailable",
+      "to": "Subtotal tertulis: Tidak tersedia"
+    },
+    {
+      "re": "Warning: (\\d+) unanswered questions?\\. (.*)",
+      "to": "Peringatan: $1 soal belum dijawab. $2"
+    },
+    {
+      "re": "Warning: (\\d+) unanswered questions?\\.",
+      "to": "Peringatan: $1 soal belum dijawab."
+    },
+    {
+      "re": "(\\d+) questions? (?:is|are) excluded because the answer key is unconfirmed\\.",
+      "to": "$1 soal tidak dihitung karena kunci jawabannya belum terkonfirmasi."
+    },
+    {
+      "re": "(\\d+) / (\\d+) item groups",
+      "to": "$1 / $2 kelompok item"
+    },
+    {
+      "re": "Principal source \\(page=(\\d+)\\):",
+      "to": "Sumber principal (halaman $1):"
+    },
+    {
+      "re": "Editorial key: (\\d+)",
+      "to": "Kunci editorial: $1"
+    },
+    {
+      "re": "Incorrect\\. The correct answer is (\\d+)\\.",
+      "to": "Salah. Jawaban yang benar adalah $1.",
+      "paper": true
+    },
+    {
+      "re": "Answer selected\\. Options (\\d+) and (\\d+) are marked\\.",
+      "to": "Jawaban dipilih. Pilihan $1 dan $2 ditandai.",
+      "paper": true
+    },
+    {
+      "re": "Reset (.+)",
+      "to": "Reset $1"
+    },
+    {
+      "re": "(.+) opacity",
+      "to": "opasitas $1"
+    },
+    {
+      "re": "(.+) hex",
+      "to": "hex $1"
+    },
+    {
+      "re": "(.+) swatch",
+      "to": "contoh warna $1"
+    }
+  ]
+}

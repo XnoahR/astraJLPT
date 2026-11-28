@@ -7,7 +7,7 @@ Satu file per fitur atau area produk. PRD menjelaskan **apa** yang dibangun dan 
 | No | PRD | Fase | Status |
 |---|---|---|---|
 | 000 | [Produk: tujuan, pengguna, prinsip](000-produk.md) | — | disepakati |
-| 001 | [Fondasi: reader, login, i18n](001-fondasi.md) | 0 | disepakati |
+| 001 | [Fondasi: reader, login, i18n](001-fondasi.md) | 0 | selesai |
 | 002 | [Progres JLPT tersimpan](002-progres.md) | 1 | disepakati |
 | 003 | [Flashcard & mining ke Anki](003-flashcard-anki.md) | 2 | draf |
 | 004 | [AI: penjelasan, tutor, analisis](004-ai.md) | 3 | disepakati |

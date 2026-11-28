@@ -1,35 +1,29 @@
 <!doctype html>
-<html lang="id">
+<html lang="{{ chrome.tr.code() }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}AstraRust{% endblock %} · AstraRust</title>
-  <link rel="stylesheet" href="/static/app.css">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}{% endblock %} · astraJLPT</title>
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/themes.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  {{ chrome.head|safe }}
 </head>
-<body>
-  <header class="top">
-    <a class="brand" href="/">Astra<span>Rust</span></a>
-    <nav>
-      <a href="/">Paper</a>
-      <a href="/leaderboard">Leaderboard</a>
-      {% if let Some(u) = chrome.user %}
-        {% if u.is_admin %}<a href="/admin">Admin</a>{% endif %}
-        <a class="me" href="/u/{{ u.id }}">
-          {% if let Some(src) = u.avatar_url %}<img class="avatar" src="{{ src }}" alt="">{% endif %}
-          {{ u.username }}
-        </a>
-        <form method="post" action="/auth/logout" class="inline"><button class="link">Keluar</button></form>
-      {% else %}
-        {% if chrome.discord_login %}<a class="btn discord" href="/auth/discord">Login dengan Discord</a>{% endif %}
-        {% if chrome.dev_login %}<a href="/auth/dev">Dev login</a>{% endif %}
-      {% endif %}
-    </nav>
+<body data-theme="astraJLPT_dark" class="astra-page">
+  <script>
+    /* Use the theme the visitor picked in the reader settings. */
+    try {
+      const p = JSON.parse(localStorage.getItem('astraJLPT:web:v1:preferences'));
+      if (p && p.remember === true && p.values && typeof p.values.theme === 'string') document.body.dataset.theme = p.values.theme;
+    } catch (e) {}
+  </script>
+  <header class="topbar">
+    <a class="wordmark" href="/">astra<span>JLPT</span></a>
   </header>
-  <main>
+  <main class="astra-main">
     {% block content %}{% endblock %}
   </main>
-  <footer class="foot">
-    Data soal dari <a href="/site/">astraJLPT-Editorial</a>. Eksperimen lokal.
-  </footer>
 </body>
 </html>

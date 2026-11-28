@@ -13,6 +13,9 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 001] Ditambah:** Fase 0 selesai. Reader astraJLPT disajikan di `/` oleh server Rust dengan snippet yang disisipkan (config, widget akun, terjemahan). UI reader diterjemahkan ke bahasa Indonesia di browser, dengan tombol ID/EN di topbar; pilihan bahasa disimpan di cookie dan di akun. Login Discord/dev mengembalikan user ke halaman asal. Halaman admin dan dev login memakai gaya reader.
+- **[PRD 001] Dihapus:** halaman soal, leaderboard, dan profil buatan eksperimen, beserta endpoint API-nya (attempt, penilaian, leaderboard, explain). Logika di `astra-db`/`astra-llm` tetap ada untuk Fase 1 dan 3.
+- **[PRD 004] Diubah:** pesan error AI dan validasi admin dipindah dari teks Indonesia di `astra-llm` ke error bertipe yang diterjemahkan oleh `astra-web`.
 - **[PRD 000] Keputusan:** struktur dokumen dibuat (`BRIEF.md`, `AGENT.md`, `docs/PRD/`, `docs/ROADMAP/`). Isi `docs/PREDEV.md` dipindah ke PRD 000–004 dan roadmap.
 - **[PRD 003] Keputusan:** Hachidori dicatat sebagai pengganti Yomitan (kamus popup). Mining memakai preset note type Kiku, Lapis, Senren.
 - **[PRD 001] Keputusan:** UI reader lama ikut diterjemahkan; default bahasa Indonesia, bisa diganti ke Inggris.

@@ -13,8 +13,7 @@ astraJLPT-Editorial (default `../astraJLPT-Editorial`).
 | [docs/PRD/](docs/PRD/) | kebutuhan produk per fitur |
 | [docs/ROADMAP/](docs/ROADMAP/) | fase, status, dan catatan perubahan |
 
-> Status: Fase 0 belum dimulai. Halaman soal dan leaderboard yang sekarang adalah sisa eksperimen awal
-> dan akan diganti reader astraJLPT (lihat roadmap).
+> Status: Fase 0 selesai (reader lama + login + bahasa ID/EN). Fase berikutnya: progres tersimpan. Lihat roadmap.
 
 ## Menjalankan di lokal
 

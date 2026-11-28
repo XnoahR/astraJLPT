@@ -5,11 +5,14 @@ use anyhow::Context;
 use astra_core::config::Config;
 use astra_core::content::Catalog;
 use astra_llm::crypto::SecretBox;
+use tower_http::services::ServeDir;
 use tracing_subscriber::EnvFilter;
 
 mod error;
+mod i18n;
 mod routes;
 mod session;
+mod site;
 mod state;
 mod views;
 
@@ -52,7 +55,10 @@ async fn main() -> anyhow::Result<()> {
         tracing::warn!("ASTRA_ADMIN_DISCORD_IDS is empty: nobody can open /admin");
     }
 
+    let site_dir = config.editorial_root.join("astraJLPT");
+    anyhow::ensure!(site_dir.join("index.html").is_file(), "no astraJLPT reader at {}", site_dir.display());
     let state = AppState {
+        site: ServeDir::new(site_dir),
         config: Arc::new(config),
         catalog: Arc::new(catalog),
         db,

@@ -1,0 +1,196 @@
+/* AstraRust additions. Colors come only from the reader's theme variables, so
+   every one of its palettes applies. */
+
+/* ---- account widget in the reader topbar ---- */
+.astra-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* The reader pushes #settings right with margin-left:auto; the widget takes that role. */
+.topbar > .astra-account + .settings { margin-left: 0; }
+
+.astra-lang {
+  display: inline-flex;
+  border: 1px solid var(--edge-strong);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.astra-lang button {
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: .06em;
+  border: 0;
+  border-radius: 0;
+  padding: 5px 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.astra-lang button:hover { color: var(--text); }
+.astra-lang button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+
+.astra-login {
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--edge-strong);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+.astra-login:hover { border-color: var(--accent); color: var(--accent); }
+.astra-login.astra-dev { color: var(--muted); border-style: dashed; }
+
+.astra-menu { position: relative; }
+.astra-menu > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  padding: 4px 6px;
+  border-radius: 999px;
+}
+.astra-menu > summary::-webkit-details-marker { display: none; }
+.astra-menu > summary:hover { background: var(--edge-soft); }
+.astra-avatar { width: 26px; height: 26px; border-radius: 50%; display: block; }
+.astra-avatar.blank {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 12px;
+}
+.astra-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  min-width: 170px;
+  display: grid;
+  padding: 6px;
+  background: var(--raised);
+  border: 1px solid var(--edge-strong);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px var(--shadow-medium, rgba(0, 0, 0, .35));
+}
+.astra-menu-panel form { margin: 0; }
+.astra-menu-panel a,
+.astra-menu-panel button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.astra-menu-panel a:hover,
+.astra-menu-panel button:hover { background: var(--edge-soft); color: var(--accent); }
+
+@media (max-width: 760px) {
+  .astra-account { gap: 8px; }
+  .astra-account .astra-name { display: none; }
+  .astra-login { padding: 5px 9px; }
+}
+
+/* ---- AstraRust's own pages (admin, dev login, messages) ---- */
+.astra-page { min-height: 100vh; }
+.astra-main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 44px 4vw 90px;
+  color: var(--text);
+}
+.astra-main h1 { font: 400 34px/1.15 Georgia, "Times New Roman", serif; margin: 0 0 10px; letter-spacing: .01em; }
+.astra-main h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 40px 0 12px; font-weight: 600; }
+.astra-main p { line-height: 1.6; }
+.astra-main a { color: var(--accent); }
+.astra-muted { color: var(--muted); font-size: 13px; }
+.astra-main code { font-size: .9em; color: var(--muted); }
+
+.astra-form {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+  padding: 26px;
+  background: var(--raised);
+  border: 1px solid var(--edge-strong);
+  border-radius: 14px;
+}
+.astra-form.narrow { max-width: 380px; }
+.astra-form label { display: grid; gap: 7px; font-size: 13px; color: var(--text); }
+.astra-form label > small,
+.astra-form .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.astra-form input:not([type="checkbox"]),
+.astra-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 11px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+.astra-form input:focus,
+.astra-form select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.astra-form label.check { display: flex; align-items: center; gap: 9px; }
+.astra-form fieldset {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--edge-strong);
+  border-radius: 10px;
+}
+.astra-form legend { padding: 0 6px; color: var(--muted); font-size: 12px; }
+.astra-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+
+.astra-btn {
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  justify-self: start;
+  border: 1px solid var(--edge-strong);
+  background: var(--raised);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 9px 16px;
+}
+.astra-btn:hover { border-color: var(--accent); color: var(--accent); }
+.astra-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.astra-btn.primary:hover { filter: brightness(1.08); color: var(--bg); }
+
+.astra-notice {
+  margin: 18px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--edge-strong);
+  border-left: 4px solid var(--correct);
+  background: var(--raised);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.astra-notice.error { border-left-color: var(--wrong); }
+.astra-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.astra-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.astra-status.ok::before { background: var(--correct); }
+
+.astra-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.astra-table th,
+.astra-table td { padding: 8px 10px; border-bottom: 1px solid var(--edge-soft); text-align: left; }
+.astra-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.astra-table .num { text-align: right; font-variant-numeric: tabular-nums; }

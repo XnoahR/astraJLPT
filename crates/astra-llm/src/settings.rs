@@ -1,4 +1,4 @@
-use anyhow::{bail, Context};
+use anyhow::Context;
 use astra_db::{settings as kv, Db};
 
 use crate::crypto::SecretBox;
@@ -60,6 +60,39 @@ impl Provider {
             Provider::OpenAiCompatible => "OpenAI-compatible (OpenAI, OpenRouter, Ollama, ...)",
         }
     }
+}
+
+/// Why the saved configuration cannot be used. The web layer turns these into
+/// localized messages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum NotReady {
+    #[error("AI is disabled")]
+    Disabled,
+    #[error("no API key for this provider")]
+    MissingApiKey,
+    #[error("no base URL")]
+    MissingBaseUrl,
+    #[error("no model")]
+    MissingModel,
+}
+
+/// A rejected admin form value.
+#[derive(Debug, thiserror::Error)]
+pub enum SettingsError {
+    #[error("base URL must start with http:// or https://")]
+    BaseUrl,
+    #[error("unknown effort value")]
+    Effort,
+    #[error("max_tokens must be between 256 and 128000")]
+    MaxTokens,
+    #[error("daily limit must be between 0 and 10000")]
+    DailyLimit,
+    #[error("language must be 1-40 characters")]
+    Language,
+    #[error(transparent)]
+    Storage(#[from] anyhow::Error),
+    #[error(transparent)]
+    Db(#[from] sqlx::Error),
 }
 
 /// Current LLM configuration. Not `Debug`, so the API key cannot end up in logs.
@@ -157,14 +190,12 @@ impl LlmSettings {
     }
 
     /// Why the configuration cannot be used yet, if it cannot.
-    pub fn check_ready(&self) -> Result<(), String> {
+    pub fn check_ready(&self) -> Result<(), NotReady> {
         match self.provider {
-            Provider::Disabled => Err("Fitur AI belum diaktifkan oleh admin.".into()),
-            Provider::Anthropic if self.api_key.is_none() => Err("Admin belum mengisi API key Anthropic.".into()),
-            Provider::OpenAiCompatible if self.base_url.trim().is_empty() => {
-                Err("Admin belum mengisi base URL provider.".into())
-            }
-            Provider::OpenAiCompatible if self.model.trim().is_empty() => Err("Admin belum memilih model.".into()),
+            Provider::Disabled => Err(NotReady::Disabled),
+            Provider::Anthropic if self.api_key.is_none() => Err(NotReady::MissingApiKey),
+            Provider::OpenAiCompatible if self.base_url.trim().is_empty() => Err(NotReady::MissingBaseUrl),
+            Provider::OpenAiCompatible if self.model.trim().is_empty() => Err(NotReady::MissingModel),
             _ => Ok(()),
         }
     }
@@ -189,23 +220,23 @@ pub struct SettingsUpdate {
     pub clear_api_key: bool,
 }
 
-pub async fn save(db: &Db, secret: &SecretBox, u: &SettingsUpdate) -> anyhow::Result<()> {
+pub async fn save(db: &Db, secret: &SecretBox, u: &SettingsUpdate) -> Result<(), SettingsError> {
     let base_url = u.base_url.trim().trim_end_matches('/');
     if !base_url.is_empty() && !(base_url.starts_with("http://") || base_url.starts_with("https://")) {
-        bail!("Base URL harus diawali http:// atau https://");
+        return Err(SettingsError::BaseUrl);
     }
     if !EFFORTS.contains(&u.effort.as_str()) {
-        bail!("Nilai effort tidak dikenal: {}", u.effort);
+        return Err(SettingsError::Effort);
     }
     if !(256..=128_000).contains(&u.max_tokens) {
-        bail!("max_tokens harus antara 256 dan 128000");
+        return Err(SettingsError::MaxTokens);
     }
     if !(0..=10_000).contains(&u.daily_limit) {
-        bail!("Batas harian harus antara 0 dan 10000");
+        return Err(SettingsError::DailyLimit);
     }
     let language = u.language.trim();
     if language.is_empty() || language.chars().count() > 40 {
-        bail!("Bahasa penjelasan wajib diisi (maks. 40 karakter)");
+        return Err(SettingsError::Language);
     }
 
     kv::set(db, KEY_PROVIDER, u.provider.as_str()).await?;

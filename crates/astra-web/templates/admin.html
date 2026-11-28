@@ -1,68 +1,71 @@
 {% extends "base.html" %}
-{% block title %}Admin{% endblock %}
+{% block title %}{{ chrome.tr.t("admin.title") }}{% endblock %}
 {% block content %}
-<h1>Admin · AI</h1>
+<h1>{{ chrome.tr.t("admin.title") }}</h1>
+<p class="astra-status {% if ready %}ok{% endif %}">{{ status }}</p>
 
 {% if let Some(n) = notice %}
-<p class="notice {% if notice_is_error %}error{% else %}ok{% endif %}">{{ n }}</p>
+<p class="astra-notice {% if notice_is_error %}error{% endif %}">{{ n }}</p>
 {% endif %}
 
-<p class="status-line {% if ready %}ok{% else %}off{% endif %}">{{ status }}</p>
-
-<form method="post" action="/admin/llm" class="settings">
-  <label>Provider
+<form method="post" action="/admin/llm" class="astra-form">
+  <label>{{ chrome.tr.t("admin.provider") }}
     <select name="provider">
       {% for p in providers %}<option value="{{ p.value }}" {% if p.selected %}selected{% endif %}>{{ p.label }}</option>{% endfor %}
     </select>
   </label>
 
-  <label>Model
+  <label>{{ chrome.tr.t("admin.model") }}
     <input name="model" value="{{ model }}" placeholder="{{ default_model }}" autocomplete="off">
-    <small>Kosongkan untuk Anthropic agar memakai <code>{{ default_model }}</code>. OpenAI-compatible wajib diisi (mis. <code>gpt-5</code>, <code>llama3.1</code>).</small>
+    <small>{{ chrome.tr.t("admin.model_hint") }}</small>
   </label>
 
-  <label>Base URL
+  <label>{{ chrome.tr.t("admin.base_url") }}
     <input name="base_url" value="{{ base_url }}" placeholder="https://api.anthropic.com" autocomplete="off">
-    <small>Anthropic: kosongkan. OpenAI-compatible: URL sampai sebelum <code>/chat/completions</code>, mis. <code>https://api.openai.com/v1</code>, <code>https://openrouter.ai/api/v1</code>, <code>http://localhost:11434/v1</code>.</small>
+    <small>{{ chrome.tr.t("admin.base_url_hint") }}</small>
   </label>
 
-  <label>API key
-    <input name="api_key" type="password" placeholder="Kosongkan untuk mempertahankan key lama" autocomplete="new-password">
-    <small>Status: {{ key_status }}. Disimpan terenkripsi dan tidak pernah dikirim ke browser.
-      {% if key_unreadable %}<strong>Key lama tidak bisa dibuka (secret berubah?). Masukkan ulang.</strong>{% endif %}</small>
+  <label>{{ chrome.tr.t("admin.api_key") }}
+    <input name="api_key" type="password" placeholder="{{ chrome.tr.t("admin.api_key_placeholder") }}" autocomplete="new-password">
+    <small>{{ key_status }}. {{ chrome.tr.t("admin.api_key_hint") }}</small>
   </label>
-  <label class="check"><input type="checkbox" name="clear_api_key"> Hapus API key yang tersimpan</label>
+  <label class="check"><input type="checkbox" name="clear_api_key"> {{ chrome.tr.t("admin.clear_key") }}</label>
 
-  <fieldset class="group">
-    <legend>Khusus Anthropic</legend>
-    <label>Effort
+  <fieldset>
+    <legend>{{ chrome.tr.t("admin.anthropic_only") }}</legend>
+    <label>{{ chrome.tr.t("admin.effort") }}
       <select name="effort">
         {% for e in efforts %}<option value="{{ e.value }}" {% if e.selected %}selected{% endif %}>{{ e.label }}</option>{% endfor %}
       </select>
-      <small>Mengatur kedalaman berpikir. Pilih "(jangan dikirim)" untuk model yang tidak mendukung effort.</small>
+      <small>{{ chrome.tr.t("admin.effort_hint") }}</small>
     </label>
-    <label class="check"><input type="checkbox" name="fallbacks" {% if fallbacks %}checked{% endif %}> Fallback otomatis kalau model menolak (<code>fallbacks: "default"</code>)</label>
+    <label class="check"><input type="checkbox" name="fallbacks" {% if fallbacks %}checked{% endif %}> {{ chrome.tr.t("admin.fallbacks") }}</label>
   </fieldset>
 
-  <div class="row">
-    <label>max_tokens <input name="max_tokens" type="number" min="256" max="128000" value="{{ max_tokens }}"></label>
-    <label>Batas per user per hari <input name="daily_limit" type="number" min="0" max="10000" value="{{ daily_limit }}"></label>
-    <label>Bahasa penjelasan <input name="language" value="{{ language }}"></label>
+  <div class="astra-row">
+    <label>{{ chrome.tr.t("admin.max_tokens") }} <input name="max_tokens" type="number" min="256" max="128000" value="{{ max_tokens }}"></label>
+    <label>{{ chrome.tr.t("admin.daily_limit") }} <input name="daily_limit" type="number" min="0" max="10000" value="{{ daily_limit }}"></label>
+    <label>{{ chrome.tr.t("admin.language") }} <input name="language" value="{{ language }}"></label>
   </div>
 
-  <button class="btn primary">Simpan</button>
+  <button class="astra-btn primary">{{ chrome.tr.t("admin.save") }}</button>
 </form>
 
-<form method="post" action="/admin/llm/test" class="inline-test">
-  <button class="btn">Tes koneksi dengan pengaturan tersimpan</button>
+<form method="post" action="/admin/llm/test" style="margin-top: 16px">
+  <button class="astra-btn">{{ chrome.tr.t("admin.test") }}</button>
 </form>
 
-<h2>Pemakaian 14 hari terakhir</h2>
+<h2>{{ chrome.tr.t("admin.usage") }}</h2>
 {% if usage.is_empty() %}
-<p class="empty">Belum ada panggilan AI.</p>
+<p class="astra-muted">{{ chrome.tr.t("admin.usage_empty") }}</p>
 {% else %}
-<table class="units">
-  <thead><tr><th>Tanggal (UTC)</th><th class="num">Panggilan</th><th class="num">Token masuk</th><th class="num">Token keluar</th></tr></thead>
+<table class="astra-table">
+  <thead><tr>
+    <th>{{ chrome.tr.t("admin.usage_day") }}</th>
+    <th class="num">{{ chrome.tr.t("admin.usage_calls") }}</th>
+    <th class="num">{{ chrome.tr.t("admin.usage_input") }}</th>
+    <th class="num">{{ chrome.tr.t("admin.usage_output") }}</th>
+  </tr></thead>
   <tbody>
     {% for u in usage %}
     <tr><td>{{ u.day }}</td><td class="num">{{ u.calls }}</td><td class="num">{{ u.input_tokens }}</td><td class="num">{{ u.output_tokens }}</td></tr>

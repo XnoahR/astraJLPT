@@ -1,18 +1,17 @@
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 
-/// Errors become a plain-text body with a matching status, which both the
-/// pages and `static/play.js` can show directly.
+use crate::i18n::tr;
+
+/// Errors become a plain-text body with a matching status. Messages carried
+/// in variants are already localized (build them with `i18n::tr`); the fixed
+/// ones are localized here, inside the request's language scope.
 #[derive(Debug)]
 pub enum AppError {
     BadRequest(String),
     Unauthorized,
     Forbidden,
     NotFound,
-    Conflict(String),
-    TooManyRequests(String),
-    Unavailable(String),
-    BadGateway(String),
     Internal(anyhow::Error),
 }
 
@@ -28,16 +27,12 @@ impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, message) = match self {
             AppError::BadRequest(m) => (StatusCode::BAD_REQUEST, m),
-            AppError::Unauthorized => (StatusCode::UNAUTHORIZED, "Silakan login dulu.".into()),
-            AppError::Forbidden => (StatusCode::FORBIDDEN, "Kamu tidak punya akses ke halaman ini.".into()),
-            AppError::NotFound => (StatusCode::NOT_FOUND, "Tidak ditemukan.".into()),
-            AppError::Conflict(m) => (StatusCode::CONFLICT, m),
-            AppError::TooManyRequests(m) => (StatusCode::TOO_MANY_REQUESTS, m),
-            AppError::Unavailable(m) => (StatusCode::SERVICE_UNAVAILABLE, m),
-            AppError::BadGateway(m) => (StatusCode::BAD_GATEWAY, m),
+            AppError::Unauthorized => (StatusCode::UNAUTHORIZED, tr("err.unauthorized")),
+            AppError::Forbidden => (StatusCode::FORBIDDEN, tr("err.forbidden")),
+            AppError::NotFound => (StatusCode::NOT_FOUND, tr("err.not_found")),
             AppError::Internal(e) => {
                 tracing::error!("{e:#}");
-                (StatusCode::INTERNAL_SERVER_ERROR, "Terjadi kesalahan di server.".into())
+                (StatusCode::INTERNAL_SERVER_ERROR, tr("err.internal"))
             }
         };
         (status, message).into_response()

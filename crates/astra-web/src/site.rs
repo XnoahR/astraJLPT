@@ -1,0 +1,156 @@
+//! Serves the astraJLPT reader (`<editorial root>/astraJLPT/`) at `/`.
+//!
+//! Files are read from the editorial checkout and never modified on disk.
+//! HTML responses get a small snippet before `</head>`: the AstraRust config,
+//! the account widget, and (for Indonesian) the UI translation engine.
+
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::LazyLock;
+
+use axum::body::{to_bytes, Body};
+use axum::extract::{Request, State};
+use axum::http::{header, HeaderValue, StatusCode};
+use axum::response::{IntoResponse, Response};
+use serde_json::json;
+use tower::ServiceExt;
+
+use crate::i18n::{self, Lang};
+use crate::session::MaybeUser;
+use crate::state::AppState;
+
+const MAX_HTML_BYTES: usize = 32 * 1024 * 1024;
+
+pub const ASTRA_JS: &str = include_str!("../assets/astra.js");
+pub const ASTRA_CSS: &str = include_str!("../assets/astra.css");
+pub const I18N_JS: &str = include_str!("../assets/i18n.js");
+
+/// Cache-busting token for the embedded assets.
+pub static ASSET_VERSION: LazyLock<String> = LazyLock::new(|| {
+    let mut h = DefaultHasher::new();
+    (ASTRA_JS, ASTRA_CSS, I18N_JS, i18n::READER_ID).hash(&mut h);
+    format!("{:012x}", h.finish() & 0xffff_ffff_ffff)
+});
+
+/// Fallback handler: every path that is not an AstraRust route.
+pub async fn handler(State(state): State<AppState>, user: MaybeUser, mut req: Request) -> Response {
+    let html_like = looks_like_html(req.uri().path());
+    if html_like {
+        // The injected snippet depends on the visitor, so never answer HTML with 304.
+        let headers = req.headers_mut();
+        headers.remove(header::IF_NONE_MATCH);
+        headers.remove(header::IF_MODIFIED_SINCE);
+        headers.remove(header::RANGE);
+    }
+    let path_and_query = req.uri().path_and_query().map(|p| p.as_str().to_owned()).unwrap_or_else(|| "/".into());
+
+    let response = match state.site.clone().oneshot(req).await {
+        Ok(r) => r.map(Body::new),
+        Err(never) => match never {},
+    };
+    let is_html = response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("text/html"));
+    if !is_html || response.status() != StatusCode::OK {
+        return response;
+    }
+
+    let (mut parts, body) = response.into_parts();
+    let bytes = match to_bytes(body, MAX_HTML_BYTES).await {
+        Ok(b) => b,
+        Err(e) => {
+            tracing::error!("reading {path_and_query}: {e}");
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        }
+    };
+    let html = String::from_utf8_lossy(&bytes);
+    let page = inject(&html, &snippet(&state, &user, i18n::current(), &path_and_query, true));
+
+    parts.headers.remove(header::ETAG);
+    parts.headers.remove(header::LAST_MODIFIED);
+    parts.headers.remove(header::CONTENT_LENGTH);
+    parts.headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache, private"));
+    Response::from_parts(parts, Body::from(page))
+}
+
+fn looks_like_html(path: &str) -> bool {
+    let last = path.rsplit('/').next().unwrap_or_default();
+    last.is_empty() || last.ends_with(".html") || !last.contains('.')
+}
+
+/// Insert `snippet` right before `</head>` (or at the start if there is none).
+pub fn inject(html: &str, snippet: &str) -> String {
+    let at = find_ci(html, "</head>").unwrap_or(0);
+    let mut out = String::with_capacity(html.len() + snippet.len());
+    out.push_str(&html[..at]);
+    out.push_str(snippet);
+    out.push_str(&html[at..]);
+    out
+}
+
+fn find_ci(haystack: &str, needle: &str) -> Option<usize> {
+    haystack.as_bytes().windows(needle.len()).position(|w| w.eq_ignore_ascii_case(needle.as_bytes()))
+}
+
+/// The `<head>` additions shared by reader pages and AstraRust's own pages.
+/// `translate_reader` loads the reader translation (only needed on reader pages).
+pub fn snippet(state: &AppState, user: &MaybeUser, lang: Lang, next: &str, translate_reader: bool) -> String {
+    let v = ASSET_VERSION.as_str();
+    let config = json!({
+        "lang": lang.code(),
+        "next": next,
+        "user": user.0.as_ref().map(|u| json!({
+            "name": u.user.username,
+            "avatar": u.user.avatar_url,
+            "admin": u.is_admin,
+        })),
+        "login": {
+            "discord": state.config.discord_oauth.is_some(),
+            "dev": state.config.dev_login,
+        },
+        "t": i18n::group(lang, "widget."),
+    });
+    // `</` must not appear inside an inline script.
+    let config = config.to_string().replace("</", "<\\/");
+
+    let mut out = format!(
+        "<link rel=\"stylesheet\" href=\"/_astra/astra.css?v={v}\">\
+         <script>window.AstraRust={config};</script>"
+    );
+    if translate_reader && lang == Lang::Id {
+        out.push_str(&format!(
+            "<script src=\"/_astra/i18n.js?v={v}\"></script>\
+             <script src=\"/_astra/i18n/reader.id.js?v={v}\"></script>"
+        ));
+    }
+    out.push_str(&format!("<script src=\"/_astra/astra.js?v={v}\" defer></script>"));
+    out
+}
+
+/// `/_astra/i18n/reader.id.js`: starts the engine with the Indonesian dictionary.
+pub fn reader_dictionary_js() -> String {
+    format!("AstraI18n.start({});", i18n::READER_ID)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn injects_before_head_end() {
+        let out = inject("<html><HEAD><title>x</title></HEAD><body></body></html>", "<!--s-->");
+        assert_eq!(out, "<html><HEAD><title>x</title><!--s--></HEAD><body></body></html>");
+        assert_eq!(inject("<p>no head</p>", "<!--s-->"), "<!--s--><p>no head</p>");
+    }
+
+    #[test]
+    fn html_paths() {
+        for p in ["/", "/index.html", "/papers/N1_07_2010.html", "/levels/"] {
+            assert!(looks_like_html(p), "{p}");
+        }
+        for p in ["/assets/app.js", "/assets/pdfs/N1_07_2010.pdf", "/assets/site.css"] {
+            assert!(!looks_like_html(p), "{p}");
+        }
+    }
+}

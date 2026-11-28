@@ -4,12 +4,17 @@ use astra_core::config::Config;
 use astra_core::content::Catalog;
 use astra_db::Db;
 use astra_llm::crypto::SecretBox;
+use tower_http::services::ServeDir;
 
 #[derive(Clone)]
 pub struct AppState {
     pub config: Arc<Config>,
+    /// Question data from `editorial-json/`, for progress (Fase 1) and AI (Fase 3).
+    #[allow(dead_code)]
     pub catalog: Arc<Catalog>,
     pub db: Db,
     pub http: reqwest::Client,
     pub secret: Arc<SecretBox>,
+    /// The astraJLPT reader files (`<editorial root>/astraJLPT/`).
+    pub site: ServeDir,
 }
