@@ -54,21 +54,55 @@ pub struct UsageView {
 #[template(path = "admin.html")]
 pub struct AdminPage {
     pub chrome: Chrome,
-    pub providers: Vec<SelectOpt>,
-    pub efforts: Vec<SelectOpt>,
-    pub base_url: String,
-    pub model: String,
-    pub default_model: String,
-    pub fallbacks: bool,
+    pub status: String,
+    pub ready: bool,
+    pub profiles: Vec<ProfileRow>,
+    pub can_add: bool,
     pub max_tokens: u32,
     pub daily_limit: i64,
     pub language: String,
-    pub key_status: String,
-    pub status: String,
-    pub ready: bool,
     pub notice: Option<String>,
     pub notice_is_error: bool,
     pub usage: Vec<UsageView>,
+}
+
+/// One LLM provider profile in the admin list.
+pub struct ProfileRow {
+    pub id: String,
+    pub position: usize,
+    pub name: String,
+    pub preset: String,
+    pub format: String,
+    pub model: String,
+    pub base_url: String,
+    pub enabled: bool,
+    pub ready: bool,
+    pub status: String,
+    pub key_status: String,
+    pub first: bool,
+    pub last: bool,
+}
+
+#[derive(Template)]
+#[template(path = "admin_profile.html")]
+pub struct ProfilePage {
+    pub chrome: Chrome,
+    pub is_new: bool,
+    pub id: String,
+    pub name: String,
+    pub presets: Vec<SelectOpt>,
+    pub formats: Vec<SelectOpt>,
+    pub efforts: Vec<SelectOpt>,
+    pub base_url: String,
+    pub model: String,
+    pub headers_text: String,
+    pub server_fallbacks: bool,
+    pub enabled: bool,
+    pub key_status: String,
+    /// Presets for the form script (already safe inside `<script>`).
+    pub presets_json: String,
+    pub notice: Option<String>,
+    pub notice_is_error: bool,
 }
 
 pub struct StatView {

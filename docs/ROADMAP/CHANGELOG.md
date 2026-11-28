@@ -13,6 +13,7 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 004] Diubah:** pengaturan LLM di `/admin` menjadi beberapa profil provider berurutan dengan cadangan otomatis. Preset Anthropic, OpenAI, OpenRouter, OpenCode Zen, OpenCode Go, Command Code, Gemini, Ollama, plus Custom (format, base URL, header bebas). Format baru OpenAI Responses. Tombol "Muat daftar" mengambil model dari provider. Tes per profil dan tes urutan.
 - **[PRD 008] Ditambah:** media di S3 (AWS atau kompatibel S3, bucket publik): `ASTRA_S3_*` (dan `ASTRA_MEDIA_URL` opsional) di `.env`, `astra-import media-sync`, sync otomatis setelah import, halaman memakai URL bucket.
 - **[PRD 007] Diperbaiki:** media Kotoba N3 (audio kata, contoh, klip) dan audio klip 日本語の森 tidak ter-import karena disimpan sebagai `<audio src>`.
 - **[PRD 007] Diubah:** tampilan latihan dirancang ulang sebagai desain web sendiri (Minimalism & Swiss), tidak lagi meniru note type Anki: daftar bab dengan statistik, Pelajari dua kolom dengan notasi pitch garis atas, kuis fokus dengan petunjuk keyboard. Warna tetap dari tema reader.

@@ -231,6 +231,30 @@
   .astra-progress th:nth-child(6), .astra-progress td:nth-child(6) { display: none; }
 }
 
+/* ---- Admin: LLM providers ---- */
+.admin-section { margin: 32px 0; }
+.admin-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-head h2 { margin: 0; }
+.admin-profiles { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 10px; }
+.admin-profile { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 16px; border: 1px solid var(--edge-soft); border-radius: 12px; background: var(--raised); }
+.admin-profile.is-off { opacity: .6; }
+.admin-order { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--edge-strong); font-weight: 600; font-size: 13px; }
+.admin-profile p { margin: 0 0 4px; font-size: 13px; overflow-wrap: anywhere; }
+.admin-profile-name { font-size: 15px !important; }
+.admin-profile-state.ok { color: var(--correct); }
+.admin-profile-state.bad { color: var(--wrong); }
+.admin-profile-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 330px; }
+.admin-profile-actions form { margin: 0; display: inline-flex; gap: 4px; }
+.admin-profile-actions .astra-btn { padding: 6px 12px; font-size: 13px; }
+.astra-btn.danger { color: var(--wrong); border-color: color-mix(in srgb, var(--wrong) 50%, var(--edge-strong)); }
+.admin-model-row { display: flex; gap: 8px; }
+.admin-model-row input { flex: 1; min-width: 0; }
+.astra-form textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--edge-strong); border-radius: 8px; background: var(--bg); color: var(--text); font: 13px/1.5 ui-monospace, monospace; }
+@media (max-width: 700px) {
+  .admin-profile { grid-template-columns: 32px minmax(0, 1fr); }
+  .admin-profile-actions { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
+}
+
 /* ---- Home menu: cards shaped like the reader's level cards ---- */
 .astra-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1080px; margin: 0 auto; gap: 22px; }
 .astra-menu-card { display: block; color: inherit; }

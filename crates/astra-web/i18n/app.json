@@ -104,12 +104,12 @@
     "en": "Names may only use letters, digits, _ and - (max. 32)."
   },
   "ai.not_ready.disabled": {
-    "id": "Fitur AI belum diaktifkan oleh admin.",
-    "en": "The AI features have not been enabled by an admin."
+    "id": "Fitur AI belum aktif: belum ada provider yang diaktifkan.",
+    "en": "AI is off: no provider is enabled."
   },
   "ai.not_ready.api_key": {
-    "id": "Belum ada API key untuk provider dan base URL ini.",
-    "en": "There is no API key for this provider and base URL."
+    "id": "Belum ada API key untuk provider ini (atau key-nya untuk URL lain).",
+    "en": "No API key for this provider (or the key was entered for another URL)."
   },
   "ai.not_ready.base_url": {
     "id": "Admin belum mengisi base URL provider.",
@@ -144,44 +144,28 @@
     "en": "Admin · AI"
   },
   "admin.status_ready": {
-    "id": "Aktif: {provider} · model {model}",
-    "en": "Active: {provider} · model {model}"
+    "id": "Aktif: {profile} · model {model} ({n} provider siap dalam urutan cadangan)",
+    "en": "Active: {profile} · model {model} ({n} providers ready in the fallback order)"
   },
   "admin.saved": {
     "id": "Pengaturan tersimpan.",
     "en": "Settings saved."
-  },
-  "admin.provider": {
-    "id": "Provider",
-    "en": "Provider"
-  },
-  "admin.provider.disabled": {
-    "id": "Nonaktif",
-    "en": "Disabled"
-  },
-  "admin.provider.anthropic": {
-    "id": "Anthropic (Claude)",
-    "en": "Anthropic (Claude)"
-  },
-  "admin.provider.openai": {
-    "id": "OpenAI-compatible (OpenAI, OpenRouter, Ollama, ...)",
-    "en": "OpenAI-compatible (OpenAI, OpenRouter, Ollama, ...)"
   },
   "admin.model": {
     "id": "Model",
     "en": "Model"
   },
   "admin.model_hint": {
-    "id": "Untuk Anthropic, kosongkan agar memakai model default. Untuk OpenAI-compatible wajib diisi (misalnya gpt-5 atau llama3.1).",
-    "en": "For Anthropic, leave empty to use the default model. Required for OpenAI-compatible providers (for example gpt-5 or llama3.1)."
+    "id": "Ketik nama model, atau tekan \"Muat daftar\" untuk mengambil daftar model dari provider.",
+    "en": "Type a model name, or press \"Load list\" to fetch the provider's models."
   },
   "admin.base_url": {
     "id": "Base URL",
     "en": "Base URL"
   },
   "admin.base_url_hint": {
-    "id": "Anthropic: kosongkan. OpenAI-compatible: URL sampai sebelum /chat/completions, misalnya https://api.openai.com/v1, https://openrouter.ai/api/v1, atau http://localhost:11434/v1.",
-    "en": "Anthropic: leave empty. OpenAI-compatible: the URL up to /chat/completions, for example https://api.openai.com/v1, https://openrouter.ai/api/v1 or http://localhost:11434/v1."
+    "id": "Tanpa path endpoint. Format OpenAI: sampai sebelum /chat/completions atau /responses (misalnya https://api.commandcode.ai/provider/v1). Format Anthropic: sampai sebelum /v1/messages.",
+    "en": "Without the endpoint path. OpenAI formats: up to before /chat/completions or /responses (e.g. https://api.commandcode.ai/provider/v1). Anthropic format: up to before /v1/messages."
   },
   "admin.api_key": {
     "id": "API key",
@@ -192,8 +176,8 @@
     "en": "Leave empty to keep the current key"
   },
   "admin.api_key_hint": {
-    "id": "Disimpan terenkripsi, tidak pernah dikirim ke browser, dan hanya dipakai untuk provider + base URL tempat key ini dimasukkan.",
-    "en": "Stored encrypted, never sent to the browser, and only used for the provider + base URL it was entered for."
+    "id": "Disimpan terenkripsi, tidak pernah dikirim ke browser, dan hanya dipakai untuk format + base URL tempat key dimasukkan.",
+    "en": "Stored encrypted, never sent to the browser, and only used for the format + base URL it was entered for."
   },
   "admin.key_saved": {
     "id": "Tersimpan ({hint})",
@@ -208,16 +192,12 @@
     "en": "A key is stored but cannot be decrypted (did the secret change?). Enter it again"
   },
   "admin.key_other_scope": {
-    "id": "Key tersimpan untuk provider/base URL lain dan tidak dipakai. Masukkan key untuk pengaturan ini",
-    "en": "The stored key belongs to another provider/base URL and is not used. Enter a key for these settings"
+    "id": "Key tersimpan untuk format/base URL lain dan tidak dipakai. Masukkan ulang key untuk URL ini",
+    "en": "The saved key was entered for another format/base URL and is not used. Enter the key again for this URL"
   },
   "admin.clear_key": {
     "id": "Hapus API key yang tersimpan",
     "en": "Delete the stored API key"
-  },
-  "admin.anthropic_only": {
-    "id": "Khusus Anthropic",
-    "en": "Anthropic only"
   },
   "admin.effort": {
     "id": "Effort",
@@ -230,10 +210,6 @@
   "admin.effort_omit": {
     "id": "(jangan dikirim)",
     "en": "(don't send)"
-  },
-  "admin.fallbacks": {
-    "id": "Fallback otomatis kalau model menolak (fallbacks: \"default\")",
-    "en": "Automatic fallback when the model declines (fallbacks: \"default\")"
   },
   "admin.max_tokens": {
     "id": "max_tokens",
@@ -251,17 +227,13 @@
     "id": "Simpan",
     "en": "Save"
   },
-  "admin.test": {
-    "id": "Tes koneksi dengan pengaturan tersimpan",
-    "en": "Test the saved settings"
-  },
   "admin.test_prompt": {
     "id": "Balas dengan satu kalimat pendek: 「テスト成功」 dan artinya.",
     "en": "Reply with one short sentence: 「テスト成功」 and what it means."
   },
   "admin.test_ok": {
-    "id": "Berhasil ({model}; token masuk {input} / keluar {output}): {text}",
-    "en": "Success ({model}; tokens in {input} / out {output}): {text}"
+    "id": "Berhasil lewat {profile} ({model}; token masuk {input} / keluar {output}): {text}",
+    "en": "Answered by {profile} ({model}; tokens in {input} / out {output}): {text}"
   },
   "admin.test_failed": {
     "id": "Gagal: {error}",
@@ -1078,5 +1050,209 @@
   "quiz.type_label": {
     "id": "Jawabanmu",
     "en": "Your answer"
+  },
+  "err.bad_request": {
+    "id": "Permintaan tidak valid.",
+    "en": "Invalid request."
+  },
+  "admin.providers": {
+    "id": "Provider",
+    "en": "Providers"
+  },
+  "admin.providers_hint": {
+    "id": "Provider dicoba sesuai urutan. Kalau yang di atas gagal (limit, server error, koneksi, key salah), otomatis pindah ke berikutnya.",
+    "en": "Providers are tried in order. When one fails (rate limit, server error, connection, wrong key), the next one answers."
+  },
+  "admin.providers_empty": {
+    "id": "Belum ada provider. Tambahkan satu untuk mengaktifkan AI.",
+    "en": "No providers yet. Add one to turn AI on."
+  },
+  "admin.add_provider": {
+    "id": "Tambah provider",
+    "en": "Add provider"
+  },
+  "admin.col_order": {
+    "id": "#",
+    "en": "#"
+  },
+  "admin.col_provider": {
+    "id": "Provider",
+    "en": "Provider"
+  },
+  "admin.col_model": {
+    "id": "Model",
+    "en": "Model"
+  },
+  "admin.col_status": {
+    "id": "Status",
+    "en": "Status"
+  },
+  "admin.profile_ready": {
+    "id": "Siap",
+    "en": "Ready"
+  },
+  "admin.profile_off": {
+    "id": "Nonaktif",
+    "en": "Off"
+  },
+  "admin.edit": {
+    "id": "Ubah",
+    "en": "Edit"
+  },
+  "admin.delete": {
+    "id": "Hapus",
+    "en": "Delete"
+  },
+  "admin.enable": {
+    "id": "Aktifkan",
+    "en": "Enable"
+  },
+  "admin.disable": {
+    "id": "Nonaktifkan",
+    "en": "Disable"
+  },
+  "admin.move_up": {
+    "id": "Naikkan",
+    "en": "Move up"
+  },
+  "admin.move_down": {
+    "id": "Turunkan",
+    "en": "Move down"
+  },
+  "admin.test_one": {
+    "id": "Tes",
+    "en": "Test"
+  },
+  "admin.test_chain": {
+    "id": "Tes urutan provider",
+    "en": "Test the provider chain"
+  },
+  "admin.general": {
+    "id": "Umum",
+    "en": "General"
+  },
+  "admin.save_general": {
+    "id": "Simpan pengaturan umum",
+    "en": "Save general settings"
+  },
+  "admin.test_skipped": {
+    "id": "[{profile} dilewati: {error}]",
+    "en": "[{profile} skipped: {error}]"
+  },
+  "admin.profile_new": {
+    "id": "Tambah provider",
+    "en": "Add provider"
+  },
+  "admin.profile_edit": {
+    "id": "Ubah provider",
+    "en": "Edit provider"
+  },
+  "admin.back": {
+    "id": "Kembali ke Admin",
+    "en": "Back to Admin"
+  },
+  "admin.name": {
+    "id": "Nama",
+    "en": "Name"
+  },
+  "admin.name_hint": {
+    "id": "Nama bebas untuk membedakan provider, misalnya \"Command Code utama\".",
+    "en": "Any name to tell providers apart, e.g. \"Command Code main\"."
+  },
+  "admin.preset": {
+    "id": "Preset",
+    "en": "Preset"
+  },
+  "admin.preset_hint": {
+    "id": "Memilih preset mengisi format dan base URL. Semua tetap bisa diubah.",
+    "en": "A preset fills in the format and base URL. Everything stays editable."
+  },
+  "admin.preset.custom": {
+    "id": "Custom (isi sendiri)",
+    "en": "Custom (fill in yourself)"
+  },
+  "admin.format": {
+    "id": "Format API",
+    "en": "API format"
+  },
+  "admin.format_hint": {
+    "id": "Format permintaan yang dipahami provider. Model GPT di OpenAI dan OpenCode Zen memakai Responses; model Claude lewat gateway bisa memakai Anthropic Messages.",
+    "en": "The request format the provider speaks. GPT models on OpenAI and OpenCode Zen use Responses; Claude models through a gateway can use Anthropic Messages."
+  },
+  "admin.format.anthropic": {
+    "id": "Anthropic Messages (/v1/messages)",
+    "en": "Anthropic Messages (/v1/messages)"
+  },
+  "admin.format.openai_chat": {
+    "id": "OpenAI Chat Completions (/chat/completions)",
+    "en": "OpenAI Chat Completions (/chat/completions)"
+  },
+  "admin.format.openai_responses": {
+    "id": "OpenAI Responses (/responses)",
+    "en": "OpenAI Responses (/responses)"
+  },
+  "admin.load_models": {
+    "id": "Muat daftar",
+    "en": "Load list"
+  },
+  "admin.models_loading": {
+    "id": "Memuat…",
+    "en": "Loading…"
+  },
+  "admin.models_loaded": {
+    "id": "{n} model dimuat. Pilih dari saran saat mengetik.",
+    "en": "{n} models loaded. Pick one from the suggestions while typing."
+  },
+  "admin.models_failed": {
+    "id": "Gagal memuat daftar model: {error}",
+    "en": "Could not load models: {error}"
+  },
+  "admin.key_link": {
+    "id": "Ambil API key",
+    "en": "Get an API key"
+  },
+  "admin.key_optional": {
+    "id": "Tidak perlu key (server lokal)",
+    "en": "No key needed (local server)"
+  },
+  "admin.headers": {
+    "id": "Header tambahan",
+    "en": "Extra headers"
+  },
+  "admin.headers_hint": {
+    "id": "Opsional, satu per baris: Nama: nilai (misalnya HTTP-Referer untuk OpenRouter). API key jangan ditaruh di sini.",
+    "en": "Optional, one per line: Name: value (e.g. HTTP-Referer for OpenRouter). Do not put API keys here."
+  },
+  "admin.anthropic_options": {
+    "id": "Khusus format Anthropic",
+    "en": "Anthropic format only"
+  },
+  "admin.server_fallbacks": {
+    "id": "Fallback model otomatis kalau model menolak (khusus API Anthropic)",
+    "en": "Automatic fallback model on refusals (Anthropic API only)"
+  },
+  "admin.enabled": {
+    "id": "Aktif (ikut urutan cadangan)",
+    "en": "Enabled (part of the fallback order)"
+  },
+  "admin.save_profile": {
+    "id": "Simpan provider",
+    "en": "Save provider"
+  },
+  "admin.err.name": {
+    "id": "Nama wajib diisi (maks. 40 karakter).",
+    "en": "Name is required (max. 40 characters)."
+  },
+  "admin.err.header": {
+    "id": "Baris header harus berbentuk \"Nama: nilai\", dan tidak boleh Authorization, X-Api-Key, Host, atau Content-*.",
+    "en": "Header lines must be \"Name: value\" and cannot be Authorization, X-Api-Key, Host or Content-*."
+  },
+  "admin.err.too_many": {
+    "id": "Maksimal {n} provider.",
+    "en": "At most {n} providers."
+  },
+  "admin.err.not_found": {
+    "id": "Provider tidak ditemukan.",
+    "en": "Provider not found."
   }
 }

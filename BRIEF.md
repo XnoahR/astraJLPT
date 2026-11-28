@@ -48,6 +48,7 @@ Sumber data di luar folder ini: `../astraJLPT-Editorial/` (`editorial-json/` unt
 | `/api/*` | endpoint JSON untuk script AstraRust |
 | `/` | menu awal (MVC); katalog reader ada di `/index.html` |
 | `/me/*` | halaman milik user yang login (`/me/progress`) |
+| `/admin`, `/admin/llm/*` | admin: profil provider LLM, pengaturan umum, pemakaian |
 | `/jlpt`, `/jlpt/*` | mode JLPT (MVC); `/api/jlpt/*` untuk simpan jawaban |
 | `/latihan`, `/latihan/*` | latihan: hub, Kotoba dan Bunpou (MVC); `/api/latihan/answer` untuk progres kuis |
 | `/admin` | pengaturan AI |
@@ -130,7 +131,9 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 ### AI
 | Fitur | Letak | Status |
 |---|---|---|
-| Provider Anthropic dan OpenAI-compatible | `crates/astra-llm/src/provider.rs` | aktif (tes koneksi admin) |
+| Klien LLM: format Anthropic Messages, OpenAI Chat, OpenAI Responses; rantai cadangan; daftar model | `crates/astra-llm/src/provider.rs` | aktif (tes di admin) |
+| Profil provider LLM (urutan, key terenkripsi per profil) dan preset | `crates/astra-llm/src/settings.rs`, `presets.rs` | aktif |
+| Halaman admin provider LLM | `crates/astra-web/src/routes/admin.rs`, `templates/admin*.html` | aktif |
 | Pengaturan admin, enkripsi API key | `crates/astra-llm/src/settings.rs`, `crypto.rs`; halaman `crates/astra-web/src/routes/admin.rs` | aktif |
 | Prompt penjelasan soal, log + cache + kuota | `crates/astra-llm/src/explain.rs`, `crates/astra-db/src/llm_log.rs` | belum dipakai (Fase 3) |
 | Endpoint penjelasan, tutor, analisis | — | rencana (Fase 3) |

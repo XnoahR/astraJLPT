@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}{{ chrome.tr.t("admin.profile_new") }}{% else %}{{ chrome.tr.t("admin.profile_edit") }}{% endif %}{% endblock %}
+{% block content %}
+<p><a href="/admin">← {{ chrome.tr.t("admin.back") }}</a></p>
+<h1>{% if is_new %}{{ chrome.tr.t("admin.profile_new") }}{% else %}{{ chrome.tr.t("admin.profile_edit") }}{% endif %}</h1>
+
+{% if let Some(n) = notice %}
+<p class="astra-notice {% if notice_is_error %}error{% endif %}">{{ n }}</p>
+{% endif %}
+
+<form method="post" action="/admin/llm/p" class="astra-form" id="profile-form">
+  <input type="hidden" name="id" value="{{ id }}">
+  <label>{{ chrome.tr.t("admin.preset") }}
+    <select name="preset" id="preset">
+      {% for p in presets %}<option value="{{ p.value }}" {% if p.selected %}selected{% endif %}>{{ p.label }}</option>{% endfor %}
+    </select>
+    <small>{{ chrome.tr.t("admin.preset_hint") }}</small>
+  </label>
+
+  <label>{{ chrome.tr.t("admin.name") }}
+    <input name="name" id="name" value="{{ name }}" maxlength="40" required autocomplete="off">
+    <small>{{ chrome.tr.t("admin.name_hint") }}</small>
+  </label>
+
+  <label>{{ chrome.tr.t("admin.format") }}
+    <select name="format" id="format">
+      {% for f in formats %}<option value="{{ f.value }}" {% if f.selected %}selected{% endif %}>{{ f.label }}</option>{% endfor %}
+    </select>
+    <small>{{ chrome.tr.t("admin.format_hint") }}</small>
+  </label>
+
+  <label>{{ chrome.tr.t("admin.base_url") }}
+    <input name="base_url" id="base_url" value="{{ base_url }}" placeholder="https://…" autocomplete="off" inputmode="url">
+    <small>{{ chrome.tr.t("admin.base_url_hint") }}</small>
+  </label>
+
+  <label>{{ chrome.tr.t("admin.api_key") }}
+    <input name="api_key" id="api_key" type="password" placeholder="{{ chrome.tr.t("admin.api_key_placeholder") }}" autocomplete="new-password">
+    <small>{% if !key_status.is_empty() %}{{ key_status }}. {% endif %}{{ chrome.tr.t("admin.api_key_hint") }} <a id="key-link" href="#" target="_blank" rel="noopener" hidden>{{ chrome.tr.t("admin.key_link") }} ↗</a></small>
+  </label>
+  {% if !is_new %}<label class="check"><input type="checkbox" name="clear_api_key"> {{ chrome.tr.t("admin.clear_key") }}</label>{% endif %}
+
+  <label>{{ chrome.tr.t("admin.model") }}
+    <span class="admin-model-row">
+      <input name="model" id="model" value="{{ model }}" list="model-list" autocomplete="off" spellcheck="false">
+      <button type="button" class="astra-btn" id="load-models">{{ chrome.tr.t("admin.load_models") }}</button>
+    </span>
+    <datalist id="model-list"></datalist>
+    <small id="model-status" data-loading="{{ chrome.tr.t("admin.models_loading") }}" data-loaded="{{ chrome.tr.t("admin.models_loaded") }}" data-failed="{{ chrome.tr.t("admin.models_failed") }}">{{ chrome.tr.t("admin.model_hint") }}</small>
+  </label>
+
+  <label>{{ chrome.tr.t("admin.headers") }}
+    <textarea name="headers" id="headers" rows="2" spellcheck="false" placeholder="HTTP-Referer: https://astrajlpt.example">{{ headers_text }}</textarea>
+    <small>{{ chrome.tr.t("admin.headers_hint") }}</small>
+  </label>
+
+  <fieldset id="anthropic-options">
+    <legend>{{ chrome.tr.t("admin.anthropic_options") }}</legend>
+    <label>{{ chrome.tr.t("admin.effort") }}
+      <select name="effort">
+        {% for e in efforts %}<option value="{{ e.value }}" {% if e.selected %}selected{% endif %}>{{ e.label }}</option>{% endfor %}
+      </select>
+      <small>{{ chrome.tr.t("admin.effort_hint") }}</small>
+    </label>
+    <label class="check"><input type="checkbox" name="server_fallbacks" {% if server_fallbacks %}checked{% endif %}> {{ chrome.tr.t("admin.server_fallbacks") }}</label>
+  </fieldset>
+
+  <label class="check"><input type="checkbox" name="enabled" {% if enabled %}checked{% endif %}> {{ chrome.tr.t("admin.enabled") }}</label>
+
+  <button class="astra-btn primary">{{ chrome.tr.t("admin.save_profile") }}</button>
+</form>
+
+<script id="presets-data" type="application/json">{{ presets_json|safe }}</script>
+<script>
+  /* Preset → format choices and base URL; model list from the provider. */
+  (() => {
+    const presets = JSON.parse(document.getElementById('presets-data').textContent);
+    const $ = (id) => document.getElementById(id);
+    const preset = $('preset'), format = $('format'), base = $('base_url'), name = $('name');
+    const keyLink = $('key-link'), anth = $('anthropic-options');
+    const knownUrls = new Set(presets.flatMap((p) => Object.values(p.urls).filter(Boolean)));
+    const knownNames = new Set(presets.map((p) => p.label));
+    const current = () => presets.find((p) => p.id === preset.value);
+    function syncFormats(keepFormat) {
+      const p = current();
+      for (const o of format.options) o.disabled = p.id !== 'custom' && !p.formats.includes(o.value);
+      if (!keepFormat || format.selectedOptions[0].disabled) format.value = p.format;
+    }
+    function syncUrl() {
+      const url = current().urls[format.value];
+      if (url && (!base.value || knownUrls.has(base.value))) base.value = url;
+    }
+    function syncRest() {
+      const p = current();
+      keyLink.hidden = !p.keyUrl;
+      if (p.keyUrl) keyLink.href = p.keyUrl;
+      anth.hidden = format.value !== 'anthropic';
+    }
+    preset.addEventListener('change', () => {
+      syncFormats(false); syncUrl(); syncRest();
+      if (!name.value || knownNames.has(name.value)) name.value = current().id === 'custom' ? '' : current().label;
+    });
+    format.addEventListener('change', () => { syncUrl(); syncRest(); });
+    syncFormats(true); syncRest();
+
+    const status = $('model-status'), list = $('model-list'), loadBtn = $('load-models');
+    loadBtn.addEventListener('click', async () => {
+      status.textContent = status.dataset.loading;
+      loadBtn.disabled = true;
+      try {
+        const res = await fetch('/admin/llm/models', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            id: document.querySelector('input[name=id]').value,
+            format: format.value, base_url: base.value, api_key: $('api_key').value, headers: $('headers').value,
+          }),
+        });
+        const data = await res.json();
+        if (data.models) {
+          list.replaceChildren(...data.models.map((m) => Object.assign(document.createElement('option'), { value: m })));
+          status.textContent = status.dataset.loaded.replace('{n}', data.models.length);
+          $('model').focus();
+        } else {
+          status.textContent = status.dataset.failed.replace('{error}', data.error || res.status);
+        }
+      } catch (e) {
+        status.textContent = status.dataset.failed.replace('{error}', e.message);
+      } finally {
+        loadBtn.disabled = false;
+      }
+    });
+  })();
+</script>
+{% endblock %}
