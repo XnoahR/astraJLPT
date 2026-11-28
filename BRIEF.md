@@ -47,6 +47,7 @@ Sumber data di luar folder ini: `../astraJLPT-Editorial/` (`editorial-json/` unt
 | `/auth/*` | login Discord, dev login, logout |
 | `/api/*` | endpoint JSON untuk script AstraRust |
 | `/me/*` | halaman milik user yang login (`/me/progress`) |
+| `/jlpt`, `/jlpt/*` | mode JLPT (MVC); `/api/jlpt/*` untuk simpan jawaban |
 | `/admin` | pengaturan AI |
 
 Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok dengan file reader.
@@ -98,9 +99,14 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Fitur | Letak | Status |
 |---|---|---|
 | Import bank soal LyraPhi + pembersihan + laporan | `crates/astra-import/src/lyraphi.rs`, `sqldump.rs` | aktif (`cargo run -p astra-import -- lyraphi`) |
-| Tabel bank soal | `crates/astra-db/src/bank.rs`, migrasi `0004_bank.sql` | aktif |
-| Aset (audio, gambar, transkrip) | `data/bank/` | aktif |
-| Halaman mode JLPT (MVC), sesi ujian, hasil, listening | — | rencana (Fase 4 tahap 2–3) |
+| Deteksi kartu judul (GIF) | `crates/astra-import/src/cards.rs` | aktif |
+| Tabel bank soal, pemilihan kandidat (tanpa soal bermasalah) | `crates/astra-db/src/bank.rs`, migrasi `0004_bank.sql` | aktif |
+| Template ujian, pemilihan soal per unit, penilaian | `crates/astra-core/src/exam.rs` | aktif |
+| Sesi ujian | `crates/astra-db/src/exam.rs`, migrasi `0005_exam.sql` | aktif |
+| Controller mode JLPT (MVC) | `crates/astra-web/src/routes/jlpt.rs` | aktif |
+| View mode JLPT | `crates/astra-web/templates/jlpt_*.html`, `reader_base.html` | aktif |
+| Script halaman ujian (simpan jawaban, timer, kumpulkan) | `crates/astra-web/assets/exam.js` | aktif |
+| Aset (audio, gambar, transkrip) | `data/bank/`, disajikan di `/jlpt/media/` untuk user login | aktif |
 
 ### Flashcard dan Anki
 | Fitur | Letak | Status |

@@ -25,7 +25,31 @@ pub struct Imported {
     pub questions: Vec<NewQuestion>,
     /// Relative paths (`audio/x.mp3`, `images/y.png`, `transcripts/z.pdf`) to copy.
     pub files: Vec<String>,
+    /// Title-card images left out (see `cards.rs`).
+    pub dropped_cards: usize,
 }
+
+/// A context that only repeats the もんだい instruction.
+fn is_instruction(s: &str) -> bool {
+    s.contains("選びなさい") || s.contains("えらびなさい") || (s.contains("ください") && (s.contains("1・2・3・4") || s.contains("１・２・３・４")))
+}
+
+fn is_word_only(s: &str) -> bool {
+    !s.contains(['。', '、', '？', '?']) && s.chars().count() <= 10
+}
+
+/// Choice labels that only repeat their number (the choices are in a picture).
+fn is_number_label(label: &str, value: i64) -> bool {
+    let digit = |c: char| match c {
+        '0'..='9' => Some(c as i64 - '0' as i64),
+        '０'..='９' => Some(c as i64 - '０' as i64),
+        _ => None,
+    };
+    let mut chars = label.trim().chars();
+    matches!((chars.next().and_then(digit), chars.next()), (Some(d), None) if d == value)
+}
+
+static PASSAGE_TITLE_JUNK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^reading passage\s*\d+$").unwrap());
 
 fn escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
@@ -172,7 +196,8 @@ pub fn load(export_dir: &Path, assets_dir: &Path) -> anyhow::Result<Imported> {
         let (Some(qid), Some(value), Some(label)) = (col(o, 1), col(o, 2), col(o, 3)) else { continue };
         let Ok(value) = value.parse::<i64>() else { continue };
         let (label, _) = strip_controls(label);
-        options_by_q.entry(qid.to_owned()).or_default().push((value, text_html(&label, false)));
+        let html = if is_number_label(&label, value) { String::new() } else { text_html(&label, false) };
+        options_by_q.entry(qid.to_owned()).or_default().push((value, html));
     }
 
     // assets: id, type, source_url, s3_key, local_path, question_id, passage_id
@@ -180,11 +205,16 @@ pub fn load(export_dir: &Path, assets_dir: &Path) -> anyhow::Result<Imported> {
     let mut images_by_q: HashMap<String, Vec<String>> = HashMap::new();
     let mut images_by_p: HashMap<String, Vec<String>> = HashMap::new();
     let mut files = Vec::new();
+    let mut dropped_cards = 0;
     for a in &assets {
         let Some(path) = col(a, 4).filter(|p| !p.is_empty()) else { continue };
         let path = rel(path);
         if !assets_dir.join(&path).is_file() {
             continue; // reported below through the questions that miss it
+        }
+        if crate::cards::is_title_card(&assets_dir.join(&path)) {
+            dropped_cards += 1;
+            continue;
         }
         match (col(a, 1), col(a, 5), col(a, 6)) {
             (Some("audio"), Some(q), _) => {
@@ -214,7 +244,7 @@ pub fn load(export_dir: &Path, assets_dir: &Path) -> anyhow::Result<Imported> {
                 level: col(p, 4)?.to_owned(),
                 section: col(p, 5)?.to_owned(),
                 number: col(p, 1).and_then(|n| n.parse().ok()),
-                title: col(p, 2).map(|t| escape(t.trim())).filter(|t| !t.is_empty()),
+                title: col(p, 2).map(|t| escape(t.trim())).filter(|t| !t.is_empty() && !PASSAGE_TITLE_JUNK.is_match(t)),
                 content_html: paragraphs(&content),
                 images: images_by_p.remove(&id).unwrap_or_default(),
                 issues,
@@ -239,8 +269,18 @@ pub fn load(export_dir: &Path, assets_dir: &Path) -> anyhow::Result<Imported> {
         opts.sort_by_key(|(v, _)| *v);
         let kind = kind_of(section, &prompt, note.as_deref(), &opts);
 
+        let context = col(q, 4).map(|c| strip_controls(c).0).filter(|c| !c.trim().is_empty() && !is_instruction(c));
+        let mut context_html = context.as_deref().map(|c| text_html(c, false));
         let mut prompt_html = text_html(&prompt, kind == "star");
-        match (kind, underline_target(&prompt_html, note.as_deref())) {
+        // Word-only prompt with its sentence in the context: underline the word in the sentence.
+        if matches!(kind, "vocab" | "paraphrase") && is_word_only(&prompt) {
+            if let Some(html) = context_html.as_deref().and_then(|c| underline_at(c, &prompt)) {
+                prompt_html = html;
+                context_html = None;
+            }
+        }
+        let already_marked = prompt_html.contains("<u>");
+        match (kind, if already_marked { Some(prompt_html.clone()) } else { underline_target(&prompt_html, note.as_deref()) }) {
             ("vocab" | "usage", Some(html)) => prompt_html = html,
             ("paraphrase", Some(html)) => prompt_html = html,
             ("vocab" | "usage", None) => issues.push("target_not_found".to_owned()),
@@ -266,6 +306,8 @@ pub fn load(export_dir: &Path, assets_dir: &Path) -> anyhow::Result<Imported> {
         if kind == "listening" && audio.is_none() {
             issues.push("missing_audio".to_owned());
         }
+        // Number-only choices without a picture are spoken in the audio (即時応答, 概要理解).
+        let images = images_by_q.remove(id).unwrap_or_default();
         let transcript = audio.as_deref().and_then(transcript_for).filter(|t| assets_dir.join(t).is_file());
         if let Some(t) = &transcript {
             files.push(t.clone());
@@ -277,13 +319,13 @@ pub fn load(export_dir: &Path, assets_dir: &Path) -> anyhow::Result<Imported> {
             section: section.to_owned(),
             kind: kind.to_owned(),
             prompt_html,
-            context_html: col(q, 4).map(|c| text_html(&strip_controls(c).0, false)).filter(|c| !c.is_empty()),
+            context_html,
             answer,
             note,
             passage_id: col(q, 7).map(str::to_owned),
             group_key: col(q, 8).map(str::to_owned),
             audio,
-            images: images_by_q.remove(id).unwrap_or_default(),
+            images,
             transcript,
             issues,
             options: opts,
@@ -292,7 +334,7 @@ pub fn load(export_dir: &Path, assets_dir: &Path) -> anyhow::Result<Imported> {
 
     files.sort();
     files.dedup();
-    Ok(Imported { passages: bank_passages, questions: bank_questions, files })
+    Ok(Imported { passages: bank_passages, questions: bank_questions, files, dropped_cards })
 }
 
 /// Copy the referenced asset files into `<data dir>/bank/`, skipping files
@@ -336,6 +378,7 @@ pub fn report(imported: &Imported) -> serde_json::Value {
         "questions": imported.questions.len(),
         "passages": imported.passages.len(),
         "files": imported.files.len(),
+        "dropped_title_cards": imported.dropped_cards,
         "by_level_and_kind": by_level,
         "issues": issues.iter().map(|(k, v)| (k.clone(), serde_json::json!({ "count": v.len(), "items": v }))).collect::<serde_json::Map<_, _>>(),
     })
@@ -389,6 +432,14 @@ mod tests {
         assert_eq!(kind_of("grammar", "先週、車を「レンタルした」。", None, &short2), "paraphrase");
         assert_eq!(underline_target("先週、車を「レンタルした」。", None).unwrap(), "先週、車を<u>レンタルした</u>。");
         assert_eq!(kind_of("grammar", "おととしりょこうしました。", Some("おととしりょこうしました。==> りょこうはにねんまえです。"), &short2), "paraphrase");
+    }
+
+    #[test]
+    fn cleans_context_and_labels() {
+        assert!(is_instruction("次の文の …★…　に入る最もよいものを、1・2・3・4から一つ選びなさい。"));
+        assert!(!is_instruction("おもいにもつを もって、えきまであるきました。"));
+        assert!(is_number_label("1", 1) && is_number_label(" ２ ", 2) && !is_number_label("2まい", 2));
+        assert!(PASSAGE_TITLE_JUNK.is_match("Reading Passage 12") && !PASSAGE_TITLE_JUNK.is_match("お知らせ"));
     }
 
     #[test]

@@ -10,6 +10,7 @@ use std::path::PathBuf;
 use anyhow::{bail, Context};
 use astra_core::config::Config;
 
+mod cards;
 mod lyraphi;
 mod sqldump;
 
@@ -48,7 +49,13 @@ async fn main() -> anyhow::Result<()> {
 
     let config = Config::from_env()?;
     let imported = lyraphi::load(&export, &assets)?;
-    println!("parsed {} questions, {} passages, {} files", imported.questions.len(), imported.passages.len(), imported.files.len());
+    println!(
+        "parsed {} questions, {} passages, {} files ({} title-card images left out)",
+        imported.questions.len(),
+        imported.passages.len(),
+        imported.files.len(),
+        imported.dropped_cards
+    );
 
     let bank_dir = config.data_dir.join("bank");
     let (copied, skipped) = lyraphi::copy_files(&imported.files, &assets, &bank_dir)?;

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ chrome.tr.t("jlpt.title") }}{% endblock %}
+{% block content %}
+<h1>{{ chrome.tr.t("jlpt.title") }}</h1>
+<p class="astra-muted">{{ chrome.tr.t("jlpt.intro") }}</p>
+
+{% if let Some(a) = active %}
+<div class="astra-notice">
+  <strong>{{ chrome.tr.t("jlpt.active") }}</strong> {{ a.title }} · {{ a.answered }}
+  <div class="astra-inline-actions">
+    <a class="astra-btn primary" href="/jlpt/s/{{ a.id }}">{{ chrome.tr.t("jlpt.resume") }}</a>
+    <form method="post" action="/jlpt/s/{{ a.id }}/abandon"><button class="astra-btn">{{ chrome.tr.t("jlpt.abandon") }}</button></form>
+  </div>
+</div>
+{% else %}
+<form method="post" action="/jlpt/start" class="astra-form" id="jlpt-start">
+  <label>{{ chrome.tr.t("jlpt.level") }}
+    <select name="level">
+      {% for l in levels %}<option value="{{ l.value }}"{% if l.selected %} selected{% endif %}>{{ l.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <fieldset>
+    <legend>{{ chrome.tr.t("jlpt.type") }}</legend>
+    {% for t in templates %}
+    <label class="check"><input type="radio" name="template" value="{{ t.value }}" data-minutes="{{ t.minutes }}"{% if t.checked %} checked{% endif %}> <span><strong>{{ t.label }}</strong> · {{ t.detail }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <div class="astra-row">
+    <label>{{ chrome.tr.t("jlpt.minutes") }}
+      <input name="minutes" id="jlpt-minutes" type="number" min="1" max="600" value="90">
+      <small>{{ chrome.tr.t("jlpt.minutes_hint") }}</small>
+    </label>
+    <label class="check"><input type="checkbox" name="no_limit" id="jlpt-no-limit"> {{ chrome.tr.t("jlpt.no_limit") }}</label>
+  </div>
+  <button class="astra-btn primary">{{ chrome.tr.t("jlpt.start") }}</button>
+</form>
+<script>
+  /* Suggest the template's time when the exam type changes; the user can edit it. */
+  (() => {
+    const minutes = document.getElementById('jlpt-minutes');
+    const noLimit = document.getElementById('jlpt-no-limit');
+    for (const r of document.querySelectorAll('#jlpt-start input[name=template]')) {
+      r.addEventListener('change', () => { if (r.checked) minutes.value = r.dataset.minutes; });
+    }
+    noLimit.addEventListener('change', () => { minutes.disabled = noLimit.checked; });
+  })();
+</script>
+{% endif %}
+
+<h2>{{ chrome.tr.t("jlpt.history") }}</h2>
+{% if results.is_empty() %}
+<p class="astra-muted">{{ chrome.tr.t("jlpt.history_empty") }}</p>
+{% else %}
+<table class="astra-table">
+  <thead><tr>
+    <th>{{ chrome.tr.t("jlpt.col_exam") }}</th><th class="num">{{ chrome.tr.t("jlpt.col_score") }}</th>
+    <th class="num">%</th><th class="num">{{ chrome.tr.t("progress.col_time") }}</th><th class="num">{{ chrome.tr.t("jlpt.col_date") }}</th>
+  </tr></thead>
+  <tbody>
+    {% for r in results %}
+    <tr><td><a href="{{ r.href }}">{{ r.title }}</a></td><td class="num">{{ r.score }}</td><td class="num">{{ r.pct }}</td><td class="num">{{ r.time }}</td><td class="num">{{ r.date }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

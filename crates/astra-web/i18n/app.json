@@ -498,5 +498,209 @@
   "month.12": {
     "id": "Desember",
     "en": "December"
+  },
+  "widget.jlpt": {
+    "id": "Mode JLPT",
+    "en": "JLPT mode"
+  },
+  "jlpt.title": {
+    "id": "Mode JLPT",
+    "en": "JLPT mode"
+  },
+  "jlpt.intro": {
+    "id": "Ujian acak dari bank soal, dengan tampilan paper astraJLPT. Jawaban dinilai setelah dikumpulkan.",
+    "en": "Random exams from the question bank, shown like an astraJLPT paper. Answers are graded after you submit."
+  },
+  "jlpt.login_needed": {
+    "id": "Masuk dulu untuk memakai mode JLPT; ujian dan hasilnya disimpan di akunmu.",
+    "en": "Log in to use the JLPT mode; exams and results are saved to your account."
+  },
+  "jlpt.active": {
+    "id": "Ujian yang belum selesai:",
+    "en": "Unfinished exam:"
+  },
+  "jlpt.resume": {
+    "id": "Lanjutkan",
+    "en": "Continue"
+  },
+  "jlpt.abandon": {
+    "id": "Tinggalkan",
+    "en": "Abandon"
+  },
+  "jlpt.level": {
+    "id": "Level",
+    "en": "Level"
+  },
+  "jlpt.level_option": {
+    "id": "{level} ({n} soal tersedia)",
+    "en": "{level} ({n} questions available)"
+  },
+  "jlpt.type": {
+    "id": "Jenis ujian",
+    "en": "Exam type"
+  },
+  "jlpt.template.jlpt": {
+    "id": "JLPT",
+    "en": "JLPT"
+  },
+  "jlpt.template.quick": {
+    "id": "Quick",
+    "en": "Quick"
+  },
+  "jlpt.template_detail": {
+    "id": "{n} soal: {g} kosakata & tata bahasa, {r} membaca, {l} listening",
+    "en": "{n} questions: {g} vocabulary & grammar, {r} reading, {l} listening"
+  },
+  "jlpt.minutes": {
+    "id": "Waktu (menit)",
+    "en": "Time (minutes)"
+  },
+  "jlpt.minutes_hint": {
+    "id": "Saran waktu sudah diisi sesuai jenis ujian; ubah sesukamu.",
+    "en": "A suggested time is filled in for the exam type; change it as you like."
+  },
+  "jlpt.no_limit": {
+    "id": "Tanpa batas waktu",
+    "en": "No time limit"
+  },
+  "jlpt.start": {
+    "id": "Mulai ujian",
+    "en": "Start the exam"
+  },
+  "jlpt.history": {
+    "id": "Riwayat ujian",
+    "en": "Exam history"
+  },
+  "jlpt.history_empty": {
+    "id": "Belum ada ujian yang selesai.",
+    "en": "No finished exams yet."
+  },
+  "jlpt.col_exam": {
+    "id": "Ujian",
+    "en": "Exam"
+  },
+  "jlpt.col_score": {
+    "id": "Benar",
+    "en": "Correct"
+  },
+  "jlpt.col_date": {
+    "id": "Tanggal",
+    "en": "Date"
+  },
+  "jlpt.answered_of": {
+    "id": "{a} dari {n} dijawab",
+    "en": "{a} of {n} answered"
+  },
+  "jlpt.err.level": {
+    "id": "Level tidak dikenal.",
+    "en": "Unknown level."
+  },
+  "jlpt.err.template": {
+    "id": "Jenis ujian tidak dikenal.",
+    "en": "Unknown exam type."
+  },
+  "jlpt.err.minutes": {
+    "id": "Waktu harus antara 1 dan 600 menit.",
+    "en": "Time must be between 1 and 600 minutes."
+  },
+  "jlpt.err.empty_bank": {
+    "id": "Belum ada soal untuk level ini.",
+    "en": "There are no questions for this level yet."
+  },
+  "jlpt.err.answer": {
+    "id": "Jawaban tidak valid.",
+    "en": "Invalid answer."
+  },
+  "jlpt.section.grammar": {
+    "id": "Kosakata & tata bahasa",
+    "en": "Vocabulary & grammar"
+  },
+  "jlpt.section.reading": {
+    "id": "Membaca",
+    "en": "Reading"
+  },
+  "jlpt.section.listening": {
+    "id": "Listening",
+    "en": "Listening"
+  },
+  "jlpt.submit": {
+    "id": "Kumpulkan",
+    "en": "Submit"
+  },
+  "jlpt.saving": {
+    "id": "Menyimpan…",
+    "en": "Saving…"
+  },
+  "jlpt.saved": {
+    "id": "Tersimpan",
+    "en": "Saved"
+  },
+  "jlpt.save_failed": {
+    "id": "Gagal menyimpan, mencoba lagi…",
+    "en": "Could not save, retrying…"
+  },
+  "jlpt.closed": {
+    "id": "Ujian sudah ditutup.",
+    "en": "The exam is closed."
+  },
+  "jlpt.time_up": {
+    "id": "Waktu habis",
+    "en": "Time's up"
+  },
+  "jlpt.confirm_title": {
+    "id": "Kumpulkan ujian?",
+    "en": "Submit the exam?"
+  },
+  "jlpt.confirm_unanswered": {
+    "id": "Masih ada {n} soal yang belum dijawab. Setelah dikumpulkan, jawaban tidak bisa diubah.",
+    "en": "{n} questions are still unanswered. After submitting, answers cannot be changed."
+  },
+  "jlpt.confirm_all": {
+    "id": "Semua soal sudah dijawab. Setelah dikumpulkan, jawaban tidak bisa diubah.",
+    "en": "Every question is answered. After submitting, answers cannot be changed."
+  },
+  "jlpt.confirm_cancel": {
+    "id": "Kembali",
+    "en": "Back"
+  },
+  "jlpt.review.correct": {
+    "id": "Benar",
+    "en": "Correct"
+  },
+  "jlpt.review.wrong": {
+    "id": "Salah",
+    "en": "Wrong"
+  },
+  "jlpt.review.unanswered": {
+    "id": "Tidak dijawab",
+    "en": "Not answered"
+  },
+  "jlpt.review.key": {
+    "id": "kunci",
+    "en": "key"
+  },
+  "jlpt.review.transcript": {
+    "id": "Transkrip",
+    "en": "Transcript"
+  },
+  "jlpt.result.title": {
+    "id": "Hasil ujian",
+    "en": "Exam result"
+  },
+  "jlpt.result.time": {
+    "id": "Waktu pengerjaan",
+    "en": "Time taken"
+  },
+  "jlpt.result.again": {
+    "id": "Ujian baru",
+    "en": "New exam"
+  },
+  "jlpt.result.review_hint": {
+    "id": "Pembahasan per soal ada di bawah: jawabanmu, kuncinya, dan catatan dari bank soal.",
+    "en": "Each question is reviewed below: your answer, the key, and the note from the question bank."
+  },
+  "progress.jlpt": {
+    "id": "Mode JLPT",
+    "en": "JLPT mode"
   }
 }

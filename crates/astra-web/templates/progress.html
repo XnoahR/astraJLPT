@@ -30,6 +30,21 @@
 <p class="astra-muted">{{ chrome.tr.t("progress.domain_note") }}</p>
 {% endif %}
 
+{% if !exams.is_empty() %}
+<h2>{{ chrome.tr.t("progress.jlpt") }}</h2>
+<table class="astra-table">
+  <thead><tr>
+    <th>{{ chrome.tr.t("jlpt.col_exam") }}</th><th class="num">{{ chrome.tr.t("jlpt.col_score") }}</th>
+    <th class="num">%</th><th class="num">{{ chrome.tr.t("progress.col_time") }}</th><th class="num">{{ chrome.tr.t("jlpt.col_date") }}</th>
+  </tr></thead>
+  <tbody>
+    {% for r in exams %}
+    <tr><td><a href="{{ r.href }}">{{ r.title }}</a></td><td class="num">{{ r.score }}</td><td class="num">{{ r.pct }}</td><td class="num">{{ r.time }}</td><td class="num">{{ r.date }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
 {% for level in levels %}
 <h2>{{ level.label }} <span class="astra-count">{{ level.summary }}</span></h2>
 <table class="astra-table astra-progress">

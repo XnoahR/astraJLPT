@@ -12,7 +12,7 @@ use tracing_subscriber::EnvFilter;
 mod error;
 mod i18n;
 mod labels;
-mod routes;
+pub mod routes;
 mod session;
 mod site;
 mod state;
@@ -63,6 +63,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!("reader index: {} papers", reader.units().len());
     let state = AppState {
         site: ServeDir::new(site_dir),
+        bank_media: ServeDir::new(config.data_dir.join("bank")),
         reader: Arc::new(reader),
         config: Arc::new(config),
         catalog: Arc::new(catalog),

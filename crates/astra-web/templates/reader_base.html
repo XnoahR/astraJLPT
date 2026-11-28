@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{ chrome.tr.code() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}{% endblock %} · astraJLPT</title>
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/themes.css">
+  <link rel="stylesheet" href="/assets/answer-marking.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  {{ chrome.head|safe }}
+</head>
+<body data-theme="astraJLPT_dark" data-marking="cell" class="reader-page astra-paper-page">
+  <script>
+    /* Theme and answer marking chosen in the reader settings. */
+    try {
+      const p = JSON.parse(localStorage.getItem('astraJLPT:web:v1:preferences'));
+      const v = p && p.remember === true && p.values ? p.values : {};
+      if (typeof v.theme === 'string') document.body.dataset.theme = v.theme;
+      if (typeof v.marking === 'string') document.body.dataset.marking = v.marking;
+    } catch (e) {}
+  </script>
+  <header class="topbar">
+    <a class="wordmark" href="/">astra<span>JLPT</span></a>
+    <div class="paper-nav"><a href="/jlpt">{{ chrome.tr.t("jlpt.title") }}</a></div>
+  </header>
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -13,6 +13,9 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 005] Ditambah:** mode JLPT di `/jlpt` (MVC): pilih level, jenis ujian (JLPT 45/15/15, Quick 18/6/6), dan waktu sendiri; ujian dengan markup dan CSS reader astraJLPT, もんだい per jenis soal, timer, simpan otomatis per jawaban, kunci jawaban tidak dikirim sebelum dikumpulkan; hasil per bagian dan review per soal dengan penanda jawaban reader; listening dengan audio, gambar pilihan, dan transkrip. Riwayat ujian di halaman Progres. Link "Mode JLPT" di widget.
+- **[PRD 005] Diperbaiki:** import membuang 694 kartu judul video, context yang hanya instruksi, label pilihan yang cuma angka, dan judul `Reading Passage N`; kata target kosakata digaris bawahi di dalam kalimat.
+- **[PRD 005] Keputusan:** waktu ujian custom; template LyraPhi dipertahankan; soal bermasalah dikecualikan.
 - **[PRD 005] Ditambah:** crate `astra-import` dan tabel `bank_passages`/`bank_questions`/`bank_options` (migrasi 0004). Bank soal LyraPhi (5.531 soal, 381 bacaan, 2.089 file aset) di-import ke database AstraRust dengan pembersihan: penanda kata dipulihkan dari catatan jawaban, karakter rusak dibersihkan, kotak kosong dan ★ dinormalkan, jenis soal dikenali, transkrip ditautkan ke audio.
 - **[PRD 005] Keputusan:** data LyraPhi dipindah sekali ke AstraRust; mode JLPT memakai UI astraJLPT dan dibangun MVC dari database; listening hanya di mode JLPT; LyraPhi dipensiunkan; lisensi konten japanesetest4you ditunda.
 - **[PRD 002] Ditambah:** Fase 1 selesai. Progres reader (jawaban, posisi, timer) tersimpan di akun dan mengikuti user antarperangkat. Server memuat indeks reader untuk menilai dengan kunci dan binding yang sama dengan reader. Halaman `/me/progress` menampilkan progres per level, akurasi per bagian (kosakata, tata bahasa, membaca), dan waktu. Menu akun punya link Progres dan indikator sinkronisasi.

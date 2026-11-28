@@ -1,6 +1,6 @@
 # 005 — Mode JLPT (bank soal dari LyraPhi)
 
-Status: dikerjakan · Fase: 4
+Status: selesai · Fase: 4
 
 ## Latar belakang
 
@@ -16,7 +16,10 @@ LyraPhi (aplikasi Nuxt komunitas Philia Space) punya bank soal dan mode ujian ac
 | Arsitektur halaman | Fitur baru dibuat **MVC**: route Axum → controller → model (database) → view Askama. 201 paper astraJLPT tetap statis dulu |
 | Listening | Ikut, **hanya di mode JLPT**. Latihan biasa belum punya listening |
 | LyraPhi | Pensiun setelah data pindah |
-| Lisensi konten japanesetest4you | **Ditunda** (lihat pertanyaan terbuka) |
+| Lisensi konten japanesetest4you | **Ditunda** (lihat pertanyaan terbuka). Sementara itu media bank soal hanya disajikan ke user yang login |
+| Waktu ujian | **Custom**: user memilih sendiri sebelum mulai (saran awal JLPT 90 menit, Quick 35 menit), atau tanpa batas |
+| Susunan ujian | Tetap seperti template LyraPhi: JLPT 45/15/15, Quick 18/6/6 |
+| Soal bermasalah | Dikecualikan dari ujian |
 
 ## Data yang di-import
 
@@ -34,7 +37,10 @@ Total 5.531 soal, 22.001 pilihan, 381 bacaan, 896 audio, gambar, dan transkrip P
 - **Soal kosakata tanpa penanda**: 1.216 soal kehilangan garis bawah kata yang ditanya. Kata itu dipulihkan dari catatan jawaban (`やま => 山`) dan diberi `<u>`. Yang tidak bisa dipulihkan ditandai.
 - **Karakter rusak**: `\x81` di depan kotak kosong (635 kali, kebanyakan soal ★) dinormalkan.
 - **Kotak kosong dan ★** dinormalkan ke gaya paper JLPT.
-- **Listening**: teks `[No prompt available]` dibuang; audio, gambar pilihan, dan transkrip ditautkan.
+- **Listening**: teks `[No prompt available]` dibuang; audio, gambar pilihan, dan transkrip ditautkan. Label pilihan yang cuma angka dikosongkan (pilihannya ada di gambar atau diucapkan di audio).
+- **Kartu judul** dari video sumber (GIF 593×441 / 593×285 dengan tiga baris teks rata tengah, mis. `JLPT N4 / LISTENING EXERCISE 14 / QUESTION 3`) dibuang: 694 gambar. Kartu pilihan asli (rata kiri) tetap.
+- **`context`** yang hanya mengulang instruksi dibuang; untuk soal kosakata, kata target digaris bawahi di dalam kalimat context.
+- Judul bacaan `Reading Passage N` dibuang.
 - **Jenis soal** dikenali dari bentuknya, karena sumbernya mencampur semua soal 言語知識 di bagian "grammar": `vocab` (漢字読み/表記), `blank` (文法形式), `star` (文の組み立て), `paraphrase` (言い換え), `usage` (用法), plus `reading` dan `listening`.
 - Setiap soal menyimpan daftar masalah yang ditemukan (`issues`), dan import menghasilkan laporan untuk ditinjau (`data/bank/import-report.json`).
 - **Soal yang tidak dipakai di ujian**: yang punya masalah `no_marker`, `target_not_found`, `missing_audio`, `empty_prompt`, `answer_not_in_options`, atau `too_few_options`, serta soal bacaan yang bacaannya kosong. Soal-soal itu tetap disimpan untuk diperbaiki nanti.
@@ -70,16 +76,15 @@ Masalah: 470 soal berkarakter rusak (sudah dibersihkan), 60 soal tanpa penanda k
 
 ## Tahap
 
-1. **Import dan pembersihan**: skema database, alat import, salinan aset, laporan kualitas. *(selesai; menunggu ditinjau)*
-2. **Mode JLPT**: halaman pilih ujian, sesi ujian, pengumpulan dan penilaian, hasil dan review.
-3. **Listening**: pemutar audio, gambar pilihan, transkrip setelah ujian.
+1. **Import dan pembersihan**: skema database, alat import, salinan aset, laporan kualitas. *(selesai)*
+2. **Mode JLPT**: halaman pilih ujian, sesi ujian, pengumpulan dan penilaian, hasil dan review. *(selesai)*
+3. **Listening**: pemutar audio, gambar pilihan, transkrip setelah ujian. *(selesai)*
 
 ## Pertanyaan terbuka
 
 1. **Lisensi**: semua soal dan aset LyraPhi berasal dari japanesetest4you.com. Sebelum situs ini publik, perlu diputuskan apakah konten itu boleh ditampilkan ulang, atau hanya untuk anggota yang login.
-2. **Waktu ujian**: memakai batas waktu resmi JLPT per level, atau waktu yang disesuaikan dengan jumlah soal di template?
-3. **Data LyraPhi produksi**: kalau di server LyraPhi ada perubahan soal lewat admin setelah migrasi awal, perubahan itu belum ada di ekspor ini. Perlu dump database produksi kalau ingin ikut.
-4. **Fitur LyraPhi lain** (papan komunitas, Tangogeki, leaderboard): ikut dipindah nanti, atau berhenti bersama LyraPhi?
+2. **Data LyraPhi produksi**: kalau di server LyraPhi ada perubahan soal lewat admin setelah migrasi awal, perubahan itu belum ada di ekspor ini. Perlu dump database produksi kalau ingin ikut.
+3. **Fitur LyraPhi lain** (papan komunitas, Tangogeki, leaderboard): ikut dipindah nanti, atau berhenti bersama LyraPhi?
 
 ## Riwayat
 
@@ -87,3 +92,5 @@ Masalah: 470 soal berkarakter rusak (sudah dibersihkan), 60 soal tanpa penanda k
 |---|---|
 | 2026-11-28 | Dibuat dari keputusan: import sekali dari LyraPhi, UI astraJLPT, MVC untuk fitur baru, listening hanya di mode JLPT, LyraPhi pensiun, lisensi ditunda |
 | 2026-11-28 | Tahap 1 selesai: `astra-import lyraphi`, tabel `bank_*`, aset di `data/bank/`, pengenalan jenis soal, laporan kualitas |
+| 2026-11-28 | Keputusan: waktu custom, template LyraPhi, soal bermasalah dikecualikan |
+| 2026-11-28 | Tahap 2 dan 3 selesai: halaman MVC `/jlpt` (pilih ujian, ujian, hasil + review), markup dan CSS reader, もんだい per jenis soal, timer, simpan otomatis, kunci tidak dikirim sebelum dikumpulkan, listening (audio dengan Range, gambar, transkrip di review). Pembersihan tambahan: kartu judul, context instruksi, label angka |

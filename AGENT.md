@@ -33,7 +33,8 @@ Kerjakan hanya fase yang sedang aktif di roadmap. Fitur yang berstatus ditunda j
 - Error di `astra-web` memakai `AppError` (`src/error.rs`); pesan untuk user ditulis dalam bahasa user lewat i18n.
 - Kode, nama, dan komentar ditulis dalam bahasa Inggris. Dokumen di `docs/`, `BRIEF.md`, dan `AGENT.md` ditulis dalam bahasa Indonesia.
 - Setiap perubahan perilaku disertai tes. Tes DB memakai `astra_db::connect_memory()`.
-- Path HTTP baru harus berada di bawah `/_astra/`, `/auth/`, `/api/`, `/me/`, atau `/admin`. Path lain jatuh ke reader (`src/site.rs`).
+- Path HTTP baru harus berada di bawah `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt`, atau `/admin`. Path lain jatuh ke reader (`src/site.rs`).
+- Fitur baru dibuat MVC: model di `astra-db`/`astra-core`, controller di `src/routes/`, view Askama di `templates/`. Halaman berbentuk paper memakai `reader_base.html` dan kelas CSS reader (`.paper`, `.question`, `.options-grid`, ...).
 
 ## Terjemahan
 
@@ -62,6 +63,11 @@ Catatan lingkungan: folder ini ada di drive NTFS (`fuseblk`). Mode file Unix (mi
 
 - Penilaian progres memakai indeks reader (`astra-core/src/reader.rs`), bukan editorial-json, supaya angkanya sama dengan yang tampil di reader.
 - Aturan sinkronisasi dan konflik ada di `docs/PRD/002-progres.md`, `assets/progress.js`, dan `astra-db/src/progress.rs`. Kalau mengubah salah satunya, jalankan tes browser (`e2e/run.sh`): beberapa bug konflik hanya muncul di browser sungguhan.
+
+## Mode JLPT
+
+- Bank soal di-import sekali dari LyraPhi (`astra-import lyraphi`); perbaikan data dilakukan di importer, lalu import dijalankan ulang (aman diulang).
+- Kunci jawaban tidak boleh ada di halaman ujian sebelum dikumpulkan; tes `e2e/jlpt.test.cjs` memeriksanya.
 
 ## Tes browser
 

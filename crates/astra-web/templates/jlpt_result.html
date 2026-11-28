@@ -1,0 +1,23 @@
+{% extends "reader_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<main class="paper-stage" id="content">
+  <div class="astra-result">
+    <p class="astra-muted">{{ chrome.tr.t("jlpt.result.title") }} · {{ title }}</p>
+    <p class="astra-result-score"><strong>{{ score }}</strong> <span>{{ pct }}</span></p>
+    <p class="astra-muted">{{ chrome.tr.t("jlpt.result.time") }} {{ time }}</p>
+    <div class="astra-domains">
+      {% for s in scores %}
+      <div class="astra-domain">
+        <span class="label">{{ s.label }}</span>
+        <span class="astra-meter"><span style="width: {{ s.width }}%"></span></span>
+        <span class="value">{{ s.score }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="astra-result-actions"><a class="astra-btn primary" href="/jlpt">{{ chrome.tr.t("jlpt.result.again") }}</a> <a class="astra-btn" href="/me/progress">{{ chrome.tr.t("widget.progress") }}</a></p>
+    <p class="astra-muted">{{ chrome.tr.t("jlpt.result.review_hint") }}</p>
+  </div>
+  {% include "jlpt_paper.html" %}
+</main>
+{% endblock %}

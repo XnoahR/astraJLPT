@@ -226,3 +226,74 @@
   .astra-progress th:nth-child(4), .astra-progress td:nth-child(4),
   .astra-progress th:nth-child(6), .astra-progress td:nth-child(6) { display: none; }
 }
+
+/* ---- JLPT mode (paper built from the question bank) ---- */
+.astra-paper-page .paper-stage { padding-bottom: 80px; }
+.astra-bank-paper { --body-pt: 12; }
+.astra-section-title {
+  font-family: Heading, sans-serif;
+  font-size: calc(var(--point) * 14);
+  text-align: center;
+  margin: 0 0 calc(var(--point) * 18);
+  padding-bottom: .4em;
+  border-bottom: 1px solid currentColor;
+}
+.astra-bank-paper .exam-section + .exam-section { margin-top: calc(var(--point) * 46); }
+.astra-bank-paper .section-heading { margin-top: calc(var(--point) * 26); margin-bottom: calc(var(--point) * 12); }
+.astra-bank-paper .question { margin: calc(var(--point) * 16) 0; }
+.astra-bank-paper .q-stem { gap: .8em; }
+.astra-bank-paper .question-content:empty { min-height: 1.2em; }
+.astra-bank-paper .options-grid { margin: .35em 0 0 2.6em; row-gap: .1em; }
+.astra-bank-paper .option-text:empty { display: none; }
+.astra-media { margin: 0 0 .5em 2.6em; }
+.bank-blank::before { content: "（　　　）"; }
+.bank-slot {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 .25em;
+  border-bottom: 1px solid currentColor;
+  text-align: center;
+  line-height: 1.2;
+}
+.bank-star { font-size: .85em; }
+.astra-passage { margin: calc(var(--point) * 14) 0; }
+.astra-passage .reading-passage {
+  border: 1px solid currentColor;
+  padding: 1em 1.2em;
+}
+.astra-passage .reading-passage p { margin: 0 0 .4em; text-indent: 1em; }
+.astra-passage-title { text-align: center; text-indent: 0 !important; font-weight: 600; }
+.astra-figure { display: block; max-width: min(100%, 520px); height: auto; margin: .5em 0; border-radius: 4px; background: #fff; }
+.astra-audio { display: block; width: min(420px, 100%); margin: .2em 0 .6em; }
+.astra-context { margin-bottom: .4em; }
+.astra-exam-bar { justify-content: space-between; }
+.astra-exam-name { color: var(--text); font-weight: 600; }
+.astra-exam-timer { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--text); min-width: 5.5em; text-align: right; }
+.astra-exam-timer.low { color: var(--wrong); }
+.astra-exam-save { font-size: 11px; min-width: 6em; }
+.astra-exam-save.saved { color: var(--correct); }
+.astra-exam-save.error { color: var(--wrong); }
+.astra-exam-bar .astra-btn { padding: 5px 14px; }
+.astra-exam-end { display: flex; justify-content: center; margin: 40px 0 0; }
+.astra-dialog { max-width: 440px; }
+.astra-dialog h2 { margin-top: 0; }
+/* Review */
+.astra-review { font-family: system-ui, sans-serif; font-size: 13px; margin: .4em 0 0 2.2em; display: grid; gap: .3em; }
+.astra-verdict.ok { color: var(--correct); }
+.astra-verdict.bad { color: var(--wrong); }
+.astra-note { margin: 0; color: var(--muted); font-family: Body, serif; text-indent: 0 !important; }
+.astra-transcript { color: var(--accent); font-size: 12px; }
+.astra-result { width: 794px; max-width: 100%; margin: 0 auto 28px; padding: 0 8px; color: var(--text); }
+.astra-result-score { margin: .2em 0; font: 400 42px/1.1 Georgia, "Times New Roman", serif; }
+.astra-result-score span { font-size: 22px; color: var(--muted); margin-left: .3em; }
+.astra-result-actions { display: flex; gap: 10px; margin: 18px 0; }
+.astra-result-actions .astra-btn { text-decoration: none; }
+.astra-inline-actions { display: flex; gap: 10px; margin-top: 10px; }
+.astra-inline-actions form { margin: 0; }
+.astra-jlpt-link { color: var(--text); text-decoration: none; }
+.astra-jlpt-link:hover { color: var(--accent); }
+@media (max-width: 760px) {
+  .astra-exam-bar .section-nav { display: none; }
+  .astra-review { margin-left: 0; }
+  .astra-media, .astra-bank-paper .options-grid { margin-left: 0; }
+}

@@ -20,4 +20,6 @@ pub struct AppState {
     pub site: ServeDir,
     /// Units, storage keys and answer keys as the reader uses them (progress).
     pub reader: Arc<ReaderIndex>,
+    /// JLPT mode media (`<data dir>/bank/`).
+    pub bank_media: ServeDir,
 }

@@ -1,0 +1,56 @@
+<div class="paper astra-bank-paper">
+  {% for s in sections %}
+  <section class="exam-section" id="{{ s.anchor }}">
+    <h2 class="astra-section-title" lang="ja">{{ s.heading }}</h2>
+    {% for g in s.groups %}
+    <header class="source-heading">
+      <h2 class="section-heading" lang="ja">もんだい{{ g.number }}　{{ g.instruction }}</h2>
+    </header>
+    {% for it in g.items %}
+      {% if let Some(p) = it.passage %}
+      <div class="source-block passage astra-passage" lang="ja">
+        {% if let Some(t) = p.title %}<p class="astra-passage-title">{{ t }}</p>{% endif %}
+        {% for img in p.images %}<img class="astra-figure" src="{{ img }}" alt="" loading="lazy">{% endfor %}
+        <div class="reading-passage">{{ p.content_html|safe }}</div>
+      </div>
+      {% endif %}
+      {% if let Some(q) = it.question %}
+      <article class="question{% if q.reveal %} astra-reviewed{% if q.correct %} is-correct{% else %} is-wrong{% endif %}{% endif %}" id="q-{{ q.id }}" data-question-id="{{ q.id }}" lang="ja">
+        <span aria-hidden="true" class="margin-answer"></span>
+        {% if q.audio.is_some() || !q.images.is_empty() %}
+        <div class="astra-media">
+          {% if let Some(src) = q.audio %}<audio class="astra-audio" controls preload="none" src="{{ src }}"></audio>{% endif %}
+          {% for img in q.images %}<img class="astra-figure" src="{{ img }}" alt="" loading="lazy">{% endfor %}
+        </div>
+        {% endif %}
+        <div class="q-stem">
+          <span class="question-no">{{ q.number }}</span>
+          <div class="question-content" id="stem-{{ q.id }}">
+            {% if let Some(c) = q.context_html %}<div class="astra-context">{{ c|safe }}</div>{% endif %}
+            {{ q.prompt_html|safe }}
+          </div>
+        </div>
+        <div class="options-grid" role="radiogroup" aria-labelledby="stem-{{ q.id }}" style="--option-columns: {{ q.columns }}">
+          {% for o in q.options %}
+          <div class="option-item">
+            <input class="answer-radio" type="radio" id="{{ q.id }}-{{ o.value }}" name="{{ q.id }}" value="{{ o.value }}"{% if o.checked %} checked{% endif %}{% if q.reveal %} disabled data-correct="{% if o.is_key %}true{% else %}false{% endif %}"{% if o.show_key %} data-spoiled{% endif %}{% endif %}>
+            <label class="option" for="{{ q.id }}-{{ o.value }}"><span class="option-number">{{ o.value }}</span><span class="option-text">{{ o.html|safe }}</span>{% if q.reveal %}<span aria-hidden="true" class="option-feedback"></span>{% endif %}</label>
+          </div>
+          {% endfor %}
+        </div>
+        {% if q.reveal %}
+        <div class="astra-review" lang="{{ chrome.tr.code() }}">
+          {% if q.correct %}<span class="astra-verdict ok">{{ chrome.tr.t("jlpt.review.correct") }}</span>
+          {% else if q.answered %}<span class="astra-verdict bad">{{ chrome.tr.t("jlpt.review.wrong") }} · {{ chrome.tr.t("jlpt.review.key") }} {{ q.key }}</span>
+          {% else %}<span class="astra-verdict bad">{{ chrome.tr.t("jlpt.review.unanswered") }} · {{ chrome.tr.t("jlpt.review.key") }} {{ q.key }}</span>{% endif %}
+          {% if let Some(n) = q.note %}<p class="astra-note" lang="ja">{{ n }}</p>{% endif %}
+          {% if let Some(t) = q.transcript %}<a class="astra-transcript" href="{{ t }}" target="_blank" rel="noopener">{{ chrome.tr.t("jlpt.review.transcript") }} ↗</a>{% endif %}
+        </div>
+        {% endif %}
+      </article>
+      {% endif %}
+    {% endfor %}
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>

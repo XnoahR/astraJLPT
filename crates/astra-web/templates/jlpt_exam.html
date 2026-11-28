@@ -1,0 +1,37 @@
+{% extends "reader_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="reader-subbar astra-exam-bar">
+  <div class="reader-start"><span class="astra-exam-name">{{ title }}</span></div>
+  <nav class="section-nav">
+    {% for s in sections %}<a href="#{{ s.anchor }}">{{ s.short }}</a>{% endfor %}
+  </nav>
+  <div class="reader-actions">
+    <output id="exam-progress" class="astra-exam-progress" aria-live="polite">0/{{ total }}</output>
+    <span id="exam-timer" class="astra-exam-timer" role="timer"></span>
+    <span id="exam-save" class="astra-exam-save" aria-live="polite"></span>
+    <button id="exam-submit" type="button" class="astra-btn primary">{{ chrome.tr.t("jlpt.submit") }}</button>
+  </div>
+</div>
+<main class="paper-stage" id="content">
+  <form id="exam-form" method="post" action="/jlpt/s/{{ id }}/submit"
+        data-session="{{ id }}" data-total="{{ total }}" data-deadline="{{ deadline }}" data-now="{{ now }}"
+        data-text-saving="{{ chrome.tr.t("jlpt.saving") }}" data-text-saved="{{ chrome.tr.t("jlpt.saved") }}"
+        data-text-failed="{{ chrome.tr.t("jlpt.save_failed") }}" data-text-closed="{{ chrome.tr.t("jlpt.closed") }}"
+        data-text-no-limit="{{ chrome.tr.t("jlpt.no_limit") }}" data-text-timeup="{{ chrome.tr.t("jlpt.time_up") }}">
+    {% include "jlpt_paper.html" %}
+    <div class="astra-exam-end">
+      <button type="submit" class="astra-btn primary" id="exam-submit-end">{{ chrome.tr.t("jlpt.submit") }}</button>
+    </div>
+  </form>
+</main>
+<dialog id="exam-confirm" class="practice-dialog astra-dialog">
+  <h2>{{ chrome.tr.t("jlpt.confirm_title") }}</h2>
+  <p id="exam-confirm-text" data-template="{{ chrome.tr.t("jlpt.confirm_unanswered") }}" data-all="{{ chrome.tr.t("jlpt.confirm_all") }}"></p>
+  <div class="button-row">
+    <button type="button" id="exam-confirm-cancel">{{ chrome.tr.t("jlpt.confirm_cancel") }}</button>
+    <button type="button" id="exam-confirm-ok">{{ chrome.tr.t("jlpt.submit") }}</button>
+  </div>
+</dialog>
+<script src="/_astra/exam.js?v={{ asset_version }}" defer></script>
+{% endblock %}

@@ -9,6 +9,11 @@ port="${ASTRA_E2E_PORT:-8790}"
 data="$(mktemp -d)"
 trap 'kill "$server" 2>/dev/null || true; rm -rf "$data"' EXIT
 
+# The JLPT mode test needs the question bank; import it when the source is here.
+if [ -f "$root/../Philia-Space/tools/migrate-ayumu/output/mondaiPhi_questions.sql" ]; then
+  (cd "$root" && ASTRA_DATA_DIR="$data" ./target/debug/astra-import lyraphi >/dev/null)
+fi
+
 (cd "$root" && ASTRA_BIND="127.0.0.1:$port" ASTRA_PUBLIC_URL="http://127.0.0.1:$port" \
   ASTRA_DATA_DIR="$data" ASTRA_DEV_LOGIN=1 ASTRA_ADMIN_DISCORD_IDS=dev:admin RUST_LOG=warn \
   ./target/debug/astra-web) &

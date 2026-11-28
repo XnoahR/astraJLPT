@@ -98,9 +98,129 @@ pub struct ProgressPage {
     pub chrome: Chrome,
     pub username: String,
     pub empty: bool,
+    pub exams: Vec<ExamResultRow>,
     pub stats: Vec<StatView>,
     pub domains: Vec<DomainView>,
     pub levels: Vec<LevelProgress>,
+}
+
+// ---------------------------------------------------------------- JLPT mode
+
+pub struct TemplateOpt {
+    pub value: String,
+    pub label: String,
+    pub detail: String,
+    pub minutes: u32,
+    pub checked: bool,
+}
+
+pub struct ActiveExamView {
+    pub id: i64,
+    pub title: String,
+    pub answered: String,
+}
+
+pub struct ExamResultRow {
+    pub href: String,
+    pub title: String,
+    pub score: String,
+    pub pct: String,
+    pub time: String,
+    pub date: String,
+}
+
+#[derive(Template)]
+#[template(path = "jlpt_home.html")]
+pub struct JlptHomePage {
+    pub chrome: Chrome,
+    pub levels: Vec<SelectOpt>,
+    pub templates: Vec<TemplateOpt>,
+    pub active: Option<ActiveExamView>,
+    pub results: Vec<ExamResultRow>,
+}
+
+pub struct OptionView {
+    pub value: i64,
+    pub html: String,
+    pub checked: bool,
+    /// Results page: this option is the key.
+    pub is_key: bool,
+    /// Results page: reveal the key because the visitor chose something else.
+    pub show_key: bool,
+}
+
+pub struct QuestionView {
+    pub id: String,
+    pub number: usize,
+    pub prompt_html: String,
+    pub context_html: Option<String>,
+    pub audio: Option<String>,
+    pub images: Vec<String>,
+    pub columns: u8,
+    pub answered: bool,
+    pub reveal: bool,
+    pub correct: bool,
+    pub key: i64,
+    pub note: Option<String>,
+    pub transcript: Option<String>,
+    pub options: Vec<OptionView>,
+}
+
+pub struct PassageView {
+    pub title: Option<String>,
+    pub content_html: String,
+    pub images: Vec<String>,
+}
+
+pub struct ItemView {
+    pub passage: Option<PassageView>,
+    pub question: Option<QuestionView>,
+}
+
+pub struct GroupView {
+    pub number: usize,
+    pub instruction: String,
+    pub items: Vec<ItemView>,
+}
+
+pub struct ExamSectionView {
+    pub section: String,
+    pub anchor: String,
+    pub heading: String,
+    pub short: String,
+    pub groups: Vec<GroupView>,
+}
+
+#[derive(Template)]
+#[template(path = "jlpt_exam.html")]
+pub struct ExamPage {
+    pub chrome: Chrome,
+    pub id: i64,
+    pub title: String,
+    pub total: usize,
+    /// Unix ms, empty without a time limit.
+    pub deadline: String,
+    pub now: i64,
+    pub asset_version: &'static str,
+    pub sections: Vec<ExamSectionView>,
+}
+
+pub struct ScoreView {
+    pub label: String,
+    pub score: String,
+    pub width: u32,
+}
+
+#[derive(Template)]
+#[template(path = "jlpt_result.html")]
+pub struct ResultPage {
+    pub chrome: Chrome,
+    pub title: String,
+    pub score: String,
+    pub pct: String,
+    pub time: String,
+    pub scores: Vec<ScoreView>,
+    pub sections: Vec<ExamSectionView>,
 }
 
 #[derive(Template)]

@@ -7,6 +7,7 @@
 
 pub mod config;
 pub mod content;
+pub mod exam;
 pub mod grading;
 pub mod reader;
 pub mod text;

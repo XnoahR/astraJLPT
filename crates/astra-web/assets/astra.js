@@ -98,7 +98,9 @@
   function build() {
     const bar = document.querySelector('.topbar');
     if (!bar || bar.querySelector('.astra-account')) return;
-    const box = el('div', { class: 'astra-account', translate: 'no' }, languageSwitch());
+    const box = el('div', { class: 'astra-account', translate: 'no' },
+      el('a', { class: 'astra-jlpt-link', href: '/jlpt' }, T('widget.jlpt')),
+      languageSwitch());
     if (cfg.user) box.append(accountMenu(cfg.user));
     else box.append(...loginLinks());
     const settings = bar.querySelector(':scope > #settings');

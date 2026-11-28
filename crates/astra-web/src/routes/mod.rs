@@ -13,11 +13,12 @@ use crate::state::AppState;
 mod admin;
 mod api;
 mod auth;
+pub mod jlpt;
 mod me;
 
 /// AstraRust routes. Everything else falls through to the astraJLPT reader
 /// (`site::handler`), so AstraRust paths must not collide with reader files:
-/// they live under `/_astra/`, `/auth/`, `/api/`, `/me/` and `/admin`.
+/// they live under `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt` and `/admin`.
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/_astra/astra.js", get(|| asset("text/javascript", site::ASTRA_JS.to_owned())))
@@ -25,6 +26,7 @@ pub fn router(state: AppState) -> Router {
         .route("/_astra/i18n.js", get(|| asset("text/javascript", site::I18N_JS.to_owned())))
         .route("/_astra/i18n/reader.id.js", get(|| asset("text/javascript", site::reader_dictionary_js())))
         .route("/_astra/progress.js", get(|| asset("text/javascript", site::PROGRESS_JS.to_owned())))
+        .route("/_astra/exam.js", get(|| asset("text/javascript", site::EXAM_JS.to_owned())))
         .route("/auth/discord", get(auth::discord_start))
         .route("/auth/discord/callback", get(auth::discord_callback))
         .route("/auth/dev", get(auth::dev_form).post(auth::dev_login))
@@ -32,6 +34,14 @@ pub fn router(state: AppState) -> Router {
         .route("/api/lang", post(api::set_lang))
         .route("/api/progress/{unit}", post(api::save_progress))
         .route("/me/progress", get(me::progress_page))
+        .route("/jlpt", get(jlpt::home))
+        .route("/jlpt/start", post(jlpt::start))
+        .route("/jlpt/s/{id}", get(jlpt::take))
+        .route("/jlpt/s/{id}/submit", post(jlpt::submit))
+        .route("/jlpt/s/{id}/abandon", post(jlpt::abandon))
+        .route("/jlpt/r/{id}", get(jlpt::result))
+        .route("/jlpt/media/{*path}", get(jlpt::media_file))
+        .route("/api/jlpt/{id}/answer", post(jlpt::answer))
         .route("/admin", get(admin::page))
         .route("/admin/llm", post(admin::save))
         .route("/admin/llm/test", post(admin::test))

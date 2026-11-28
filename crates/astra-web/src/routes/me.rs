@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use astra_core::fmt_duration;
 use astra_core::reader::{Tally, LEVEL_ORDER};
-use astra_db::progress;
+use astra_db::{exam, progress};
 
 use crate::error::AppResult;
 use crate::i18n::{tr, tr_with};
@@ -117,10 +117,17 @@ pub async fn progress_page(State(state): State<AppState>, user: MaybeUser) -> Ap
         StatView { value: pct_text(pct(first_correct, first_total)), label: tr("progress.stat_first_try") },
     ];
 
+    let exams = exam::recent_finished(&state.db, account.user.id, 10)
+        .await?
+        .iter()
+        .map(crate::routes::jlpt::result_row)
+        .collect::<Vec<_>>();
+
     let page = ProgressPage {
         chrome: Chrome::new(&state, &user, "/me/progress"),
         username: account.user.username.clone(),
-        empty: started == 0,
+        empty: started == 0 && exams.is_empty(),
+        exams,
         stats,
         domains,
         levels,
