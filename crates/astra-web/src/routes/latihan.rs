@@ -120,12 +120,13 @@ pub async fn deck_page(
             weak_text: (l.weak > 0).then(|| tr_with("latihan.weak", &[("n", &n(l.weak))])),
         });
     }
-    let (total, known) = lessons.iter().filter(|l| l.level == level).fold((0, 0), |(t, k), l| (t + l.notes, k + l.known));
+    let (total, known, weak) =
+        lessons.iter().filter(|l| l.level == level).fold((0, 0, 0), |(t, k, w), l| (t + l.notes, k + l.known, w + l.weak));
     let page = DeckPage {
         chrome: Chrome::paper(&state, &user, &format!("/latihan/{deck}")),
         title: deck_title(&deck),
         kanji: if deck == "kotoba" { "言葉" } else { "文法" },
-        level_stats: user.0.is_some().then(|| tr_with("latihan.level_stats", &[("k", &known.to_string()), ("n", &total.to_string()), ("level", &level)])),
+        stats: user.0.is_some().then_some((total, known, weak)),
         level_pct: if total > 0 { known * 100 / total } else { 0 },
         intro: tr(&format!("latihan.intro.{deck}")),
         levels: levels
@@ -162,29 +163,14 @@ fn related_label(kind: &str) -> String {
     })
 }
 
-/// Squares per row: everything on one row up to `max`, otherwise even rows.
-fn per_row(n: usize, max: usize) -> usize {
-    if n <= max {
-        n.max(1)
-    } else {
-        n.div_ceil(n.div_ceil(max))
-    }
-}
-
 fn study_card(deck: &str, number: usize, note: &db::Note) -> AppResult<StudyCard> {
     let c: Card = serde_json::from_str(&note.card).map_err(|e| AppError::Internal(e.into()))?;
-    let tiles: Vec<String> = if deck == "kotoba" {
-        deck::plain(&c.head).chars().filter(|ch| !ch.is_whitespace()).map(String::from).collect()
-    } else {
-        vec![]
-    };
+    // Words show their reading apart (with the pitch); grammar patterns keep their markup.
+    let head = if deck == "kotoba" { deck::plain(&c.head) } else { c.head };
     Ok(StudyCard {
         id: note.id.clone(),
         number,
-        cols: per_row(tiles.len(), 7),
-        cols_narrow: per_row(tiles.len(), 4),
-        tiles,
-        head: c.head,
+        head,
         reading: c.reading,
         pitch: c.pitch,
         audio: c.audio.as_deref().map(media_url),
@@ -348,11 +334,6 @@ pub async fn media_file(State(state): State<AppState>, RequireUser(_): RequireUs
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn squares_per_row() {
-        assert_eq!((per_row(2, 7), per_row(9, 7), per_row(13, 4), per_row(0, 4)), (2, 5, 4, 1));
-    }
 
     #[test]
     fn media_urls_are_escaped() {

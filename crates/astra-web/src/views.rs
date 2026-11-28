@@ -302,8 +302,8 @@ pub struct DeckPage {
     pub title: String,
     /// 言葉 / 文法
     pub kanji: &'static str,
-    /// e.g. "312 / 906 hafal" for the chosen level (logged in only).
-    pub level_stats: Option<String>,
+    /// Cards, known and to review in the chosen level (logged in only).
+    pub stats: Option<(i64, i64, i64)>,
     pub level_pct: i64,
     pub intro: String,
     pub levels: Vec<LevelTab>,
@@ -336,11 +336,6 @@ pub struct StudyCard {
     pub id: String,
     pub number: usize,
     pub head: String,
-    /// Characters of a word, one 原稿用紙 square each (words only).
-    pub tiles: Vec<String>,
-    /// Squares per row on wide and narrow screens.
-    pub cols: usize,
-    pub cols_narrow: usize,
     pub reading: String,
     pub pitch: String,
     pub audio: Option<String>,

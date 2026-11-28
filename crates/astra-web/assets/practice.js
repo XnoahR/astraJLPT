@@ -1,25 +1,43 @@
-/* Practice (Kotoba, Bunpou): study cards one by one, then a quiz.
- * The study page works without JavaScript (all cards listed); this script
- * shows one card at a time, plays audio, and runs the quiz. */
+/* Practice (Kotoba, Bunpou): study cards one at a time, then a quiz.
+ * Without JavaScript the study page lists every card; this script shows one
+ * card at a time, plays audio, draws the pitch accent and runs the quiz. */
 (() => {
   'use strict';
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const ICON = (d) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+  const ICONS = {
+    audio: ICON('<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>'),
+    check: ICON('<path d="M20 6 9 17l-5-5"/>'),
+    x: ICON('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+    next: ICON('<path d="m9 18 6-6-6-6"/>'),
+  };
 
   // ---- audio --------------------------------------------------------
   let playing = null;
-  function play(src) {
+  let playingButton = null;
+  function play(src, button) {
     if (!src) return;
     if (playing) playing.pause();
+    if (playingButton) playingButton.classList.remove('is-playing');
     playing = new Audio(src);
-    playing.play().catch(() => {});
+    playingButton = button || null;
+    if (playingButton) playingButton.classList.add('is-playing');
+    const done = () => playingButton && playingButton.classList.remove('is-playing');
+    playing.addEventListener('ended', done);
+    playing.play().catch(done);
   }
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button.play[data-audio]');
-    if (b) play(b.dataset.audio);
+    const b = e.target.closest('[data-audio]');
+    if (b) play(b.dataset.audio, b);
   });
 
   // ---- furigana and translation toggles (remembered on this device) ------
+  try {
+    if (localStorage.getItem('astra:practice:translation') === 'hide') document.body.classList.add('hide-translation');
+  } catch (e) {}
   function toggle(button, key, bodyClass) {
     if (!button) return;
     const sync = () => button.setAttribute('aria-pressed', String(!document.body.classList.contains(bodyClass)));
@@ -30,9 +48,6 @@
       sync();
     });
   }
-  try {
-    if (localStorage.getItem('astra:practice:translation') === 'hide') document.body.classList.add('hide-translation');
-  } catch (e) {}
   toggle($('#toggle-furigana'), 'astra:practice:furigana', 'hide-furigana');
   toggle($('#toggle-translation'), 'astra:practice:translation', 'hide-translation');
   // A hidden translation shows when tapped.
@@ -41,7 +56,7 @@
     if (tr) tr.classList.toggle('revealed');
   });
 
-  // ---- pitch accent graph (number + kana reading), as on the Anki cards ----
+  // ---- pitch accent: a line over the high morae, a tick where it changes ----
   function moras(k) {
     const out = [];
     const small = 'ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ';
@@ -51,45 +66,26 @@
     }
     return out;
   }
-  function graph(n, m) {
-    const narrow = window.innerWidth < 640;
-    const hi = [];
-    for (let i = 0; i <= m.length; i++) hi.push(n === 0 ? i > 0 : n === 1 ? i === 0 : i > 0 && i < n);
-    const step = narrow ? 24 : 30, W = step * (m.length + 1), H = narrow ? 44 : 50, y0 = 10, y1 = narrow ? 26 : 30;
-    const pts = hi.map((h, i) => [step * i + step / 2, h ? y0 : y1]);
-    let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${n}"><polyline points="${pts.map((q) => q.join(',')).join(' ')}"/>`;
-    pts.forEach((q, i) => { svg += `<circle class="${i === pts.length - 1 ? 'part' : ''}" cx="${q[0]}" cy="${q[1]}" r="${narrow ? 4 : 4.5}"/>`; });
-    m.forEach((k, i) => { svg += `<text x="${step * i + step / 2}" y="${H - 2}">${k}</text>`; });
+  function pitchHtml(n, m) {
+    const high = (i) => (n === 0 ? i > 0 : n === 1 ? i === 0 : i > 0 && i < n);
     const type = n === 0 ? '平板' : n === 1 ? '頭高' : n === m.length ? '尾高' : '中高';
-    return `<span class="pg">${svg}</svg><span class="pg-n">${type} [${n}]</span></span>`;
+    const spans = m.map((k, i) => {
+      const cls = ['mora', high(i) ? 'hi' : 'lo'];
+      if (i < m.length - 1 ? high(i) !== high(i + 1) : n === m.length) cls.push('turn');
+      return `<span class="${cls.join(' ')}">${k}</span>`;
+    }).join('');
+    return `<span class="pitch-word" title="${type} [${n}]">${spans}</span><span class="pitch-type">${type} ${n}</span>`;
   }
   for (const host of $$('.pitch')) {
     const SEP = /[・、,，\/／;；\s]+/;
     const ns = (host.dataset.pitch || '').split(SEP).filter(Boolean);
     const rs = (host.dataset.reading || '').split(SEP).filter(Boolean);
-    let html = '';
-    for (let i = 0; i < ns.length && i < rs.length; i++) {
-      const n = parseInt(ns[i], 10), m = moras(rs[i]);
-      if (!isNaN(n) && m.length && n <= m.length) html += graph(n, m);
-    }
-    if (html) host.innerHTML = html; else host.remove();
-  }
-
-  // ---- anime clips: one at a time ---------------------------------------
-  for (const film of $$('.film')) {
-    const clips = $$('.clip', film);
-    if (clips.length < 2) continue;
-    film.classList.add('film-js');
-    let at = 0;
-    const count = $('.film-count', film);
-    const show = (i) => {
-      at = (i + clips.length) % clips.length;
-      clips.forEach((c, n) => { c.hidden = n !== at; });
-      count.textContent = (at + 1) + ' / ' + clips.length;
-    };
-    $('.film-prev', film).addEventListener('click', () => show(at - 1));
-    $('.film-next', film).addEventListener('click', () => show(at + 1));
-    show(0);
+    if (!ns.length) continue;
+    const parts = rs.map((r, i) => {
+      const n = parseInt(ns[i], 10), m = moras(r);
+      return !isNaN(n) && m.length && n <= m.length ? pitchHtml(n, m) : `<span class="pitch-word">${r}</span>`;
+    });
+    host.innerHTML = parts.join('<span class="pitch-sep">・</span>');
   }
 
   // ---- study: one card at a time ---------------------------------------
@@ -97,40 +93,39 @@
   if (cards.length) {
     document.body.classList.add('study-js');
     const count = $('#study-count');
+    const meter = $('#study-meter');
     let at = 0;
     const fromHash = Number((location.hash.match(/^#card-(\d+)$/) || [])[1]);
     if (fromHash >= 1 && fromHash <= cards.length) at = fromHash - 1;
-    function show(i, focus) {
+    function show(i, scroll) {
       at = Math.max(0, Math.min(cards.length - 1, i));
       cards.forEach((c, n) => { c.hidden = n !== at; });
       count.textContent = (at + 1) + ' / ' + cards.length;
-      const meterBar = $('#study-meter');
-      if (meterBar) meterBar.style.width = (100 * (at + 1) / cards.length) + '%';
+      if (meter) meter.style.width = (100 * (at + 1) / cards.length) + '%';
       $('#study-prev').disabled = at === 0;
       $('#study-next').disabled = at === cards.length - 1;
-      $('.study-end').hidden = at !== cards.length - 1;
       history.replaceState(null, '', '#card-' + (at + 1));
-      if (focus) cards[at].scrollIntoView({ block: 'start' });
+      if (scroll) window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     }
     $('#study-prev').addEventListener('click', () => show(at - 1, true));
     $('#study-next').addEventListener('click', () => show(at + 1, true));
     document.addEventListener('keydown', (e) => {
-      if (e.target.closest('input, textarea, select, details[open]')) return;
+      if (e.target.closest('input, textarea, select, details[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight') show(at + 1, true);
       else if (e.key === 'ArrowLeft') show(at - 1, true);
-      else if (e.key === ' ' || e.key === 'Enter') {
-        const b = $('.study-under .play', cards[at]);
-        if (b && e.key === ' ') { e.preventDefault(); play(b.dataset.audio); }
+      else if (e.key === ' ' && !e.target.closest('button, a')) {
+        const b = $('.word-actions [data-audio]', cards[at]);
+        if (b) { e.preventDefault(); play(b.dataset.audio, b); }
       }
     });
-    // Swipe on touch screens.
+    // Swipe between cards on touch screens (not on the clip row, which scrolls).
     let x0 = null;
-    document.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchstart', (e) => { x0 = e.target.closest('.clips') ? null : e.touches[0].clientX; }, { passive: true });
     document.addEventListener('touchend', (e) => {
       if (x0 === null) return;
       const dx = e.changedTouches[0].clientX - x0;
       x0 = null;
-      if (Math.abs(dx) > 70 && !e.target.closest('.film')) show(at + (dx < 0 ? 1 : -1), true);
+      if (Math.abs(dx) > 70) show(at + (dx < 0 ? 1 : -1), true);
     }, { passive: true });
     show(at, false);
   }
@@ -160,9 +155,10 @@
       else if (k === 'class') n.className = v;
       else n.setAttribute(k, v);
     }
-    for (const c of children) if (c) n.append(c);
+    for (const c of children) if (c !== null && c !== undefined && c !== false) n.append(c);
     return n;
   }
+  const audioButton = (src) => el('button', { type: 'button', class: 'icon-btn', 'data-audio': src, 'aria-label': T('play'), html: ICONS.audio });
 
   function record(note, ok) {
     fetch('/api/latihan/answer', {
@@ -173,90 +169,96 @@
     }).catch(() => {});
   }
 
-  function prompts(q) {
-    const deck = data.deck;
+  function ask(q) {
     switch (q.kind) {
       case 'meaning': return T('ask_meaning');
-      case 'reverse': return T(deck === 'bunpou' ? 'ask_reverse_bunpou' : 'ask_reverse');
+      case 'reverse': return T(data.deck === 'bunpou' ? 'ask_reverse_bunpou' : 'ask_reverse');
       case 'reading': return T('ask_reading');
       case 'listen': return T('ask_listen');
       default: return T('ask_blank');
     }
   }
 
-  function next() {
-    current = queue.shift();
-    answered = false;
+  function updateProgress() {
     const done = firstTry.size;
-    counter.textContent = done < total ? T('progress', { i: Math.min(done + 1, total), n: total }) : T('progress', { i: total, n: total });
-    meter.style.width = (100 * done / Math.max(1, total)) + '%';
+    counter.textContent = T('progress', { i: Math.min(Math.max(done + (current && !firstTry.has(current.note) ? 1 : 0), 1), total), n: total });
+    const pct = Math.round(100 * done / Math.max(1, total));
+    meter.style.width = pct + '%';
+    meter.parentElement.setAttribute('aria-valuenow', String(pct));
+  }
+
+  function next() {
+    current = queue.shift() || null;
+    answered = false;
+    updateProgress();
     if (!current) return finish();
     render(current);
   }
 
-  const ayumuBase = root.dataset.ayumu;
-  function ayumu(mood) {
-    const img = $('.quiz-card .ayumu', root);
-    if (img) img.src = ayumuBase + mood + '.webp';
-  }
-  const SKY = document.getElementById('sky-template');
-
   function render(q) {
     root.replaceChildren();
-    const card = el('div', { class: 'quiz-card quiz-' + q.kind });
-    const sky = el('div', { class: 'sky quiz-sky' });
-    if (SKY) sky.append(SKY.content.cloneNode(true));
-    const inner = el('div', { class: 'quiz-sky-text' });
-    inner.append(el('p', { class: 'quiz-ask' }, prompts(q)));
-    if (q.tries > 0) inner.append(el('p', { class: 'quiz-again' }, T('again')));
+    const card = el('article', { class: 'quiz-card kind-' + q.kind });
+    card.append(el('header', { class: 'quiz-head' },
+      el('p', { class: 'eyebrow' }, el('span', {}, T('kind_' + q.kind)), q.tries > 0 ? el('span', { class: 'again' }, T('again')) : null),
+      el('p', { class: 'quiz-ask' }, ask(q))));
+    const stage = el('div', { class: 'quiz-stage' });
     if (q.kind === 'listen') {
-      const b = el('button', { type: 'button', class: 'play huge', 'aria-label': T('play') });
-      b.addEventListener('click', () => play(q.audio));
-      inner.append(b);
-      setTimeout(() => play(q.audio), 150);
+      const b = el('button', { type: 'button', class: 'listen-btn', 'data-audio': q.audio, 'aria-label': T('play'), html: ICONS.audio });
+      stage.append(b);
+      setTimeout(() => play(q.audio, b), 200);
     } else {
-      inner.append(el('div', { class: 'quiz-prompt' + (q.kind === 'reverse' ? ' is-meaning' : ''), lang: q.kind === 'reverse' ? 'id' : 'ja', html: q.prompt }));
-      if (q.hint) inner.append(el('p', { class: 'quiz-hint tr', html: q.hint }));
+      const plainLength = q.prompt.replace(/<rt>.*?<\/rt>|<[^>]*>/g, '').length;
+      const size = q.kind === 'reverse' ? ' is-text' : q.kind !== 'blank' && plainLength > 5 ? ' is-long' : '';
+      stage.append(el('div', { class: 'quiz-prompt' + size, lang: q.kind === 'reverse' ? 'id' : 'ja', html: q.prompt }));
+      if (q.hint) stage.append(el('p', { class: 'tr quiz-hint', html: q.hint }));
     }
-    sky.append(inner, el('img', { class: 'ayumu', src: ayumuBase + 'think.webp', alt: '' }));
-    card.append(sky);
+    card.append(stage);
+    const body = el('div', { class: 'quiz-body' });
+    card.append(body);
+
     if (q.kind === 'reading') {
-      const form = el('form', { class: 'quiz-type', autocomplete: 'off' });
-      const input = el('input', { type: 'text', lang: 'ja', 'aria-label': T('ask_reading'), autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done' });
-      const preview = el('p', { class: 'quiz-preview', 'aria-live': 'polite' });
-      const submit = el('button', { type: 'submit', class: 'pill-button' }, T('check'));
+      const id = 'answer-' + Math.random().toString(36).slice(2, 8);
+      const form = el('form', { class: 'typed', autocomplete: 'off' });
+      const input = el('input', { id, type: 'text', lang: 'ja', autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done' });
+      const preview = el('output', { class: 'typed-preview', for: id, 'aria-live': 'polite' });
+      const submit = el('button', { type: 'submit', class: 'btn primary' }, T('check'));
       input.addEventListener('input', () => { preview.textContent = toKana(input.value, true); });
       form.addEventListener('submit', (e) => {
         e.preventDefault();
-        if (answered) return nextAfter();
+        if (answered) return next();
         const typed = normalize(toKana(input.value, false));
-        if (!typed) return;
+        if (!typed) { input.focus(); return; }
         input.readOnly = true;
+        submit.disabled = true;
         judge(q, q.accept.includes(typed), q.accept[0]);
       });
-      form.append(input, submit, preview);
-      card.append(el('div', { class: 'quiz-body' }, form));
+      form.append(el('label', { for: id, class: 'field-label' }, T('type_label')), el('div', { class: 'typed-row' }, input, submit), preview);
+      body.append(form);
       root.append(card);
-      input.focus();
+      input.focus({ preventScroll: true });
       return;
     }
-    const list = el('ol', { class: 'quiz-choices' + (q.kind === 'meaning' || q.kind === 'reverse' && data.deck === 'kotoba' ? '' : '') });
+    const list = el('ol', { class: 'choices' });
     q.choices.forEach((c, i) => {
-      const b = el('button', { type: 'button', class: 'quiz-choice', 'data-i': String(i), lang: q.kind === 'meaning' ? 'id' : 'ja' },
-        el('span', { class: 'quiz-n' }, String(i + 1)), el('span', { class: 'quiz-text', html: c }));
+      const b = el('button', { type: 'button', class: 'choice', lang: q.kind === 'meaning' ? 'id' : 'ja' },
+        el('kbd', {}, String(i + 1)), el('span', { class: 'choice-text', html: c }), el('span', { class: 'choice-mark' }));
       b.addEventListener('click', () => choose(i));
       list.append(el('li', {}, b));
     });
-    card.append(el('div', { class: 'quiz-body' }, list));
+    body.append(list, el('p', { class: 'hint' }, T('key_hint')));
     root.append(card);
   }
 
   function choose(i) {
     if (answered || !current) return;
-    const buttons = $$('.quiz-choice', root);
+    const buttons = $$('.choice', root);
     buttons.forEach((b) => { b.disabled = true; });
     buttons[current.answer].classList.add('is-right');
-    if (i !== current.answer) buttons[i].classList.add('is-wrong');
+    $('.choice-mark', buttons[current.answer]).innerHTML = ICONS.check;
+    if (i !== current.answer) {
+      buttons[i].classList.add('is-wrong');
+      $('.choice-mark', buttons[i]).innerHTML = ICONS.x;
+    }
     judge(current, i === current.answer, null);
   }
 
@@ -267,80 +269,69 @@
       record(q.note, ok);
     }
     if (!ok) queue.push({ ...q, tries: q.tries + 1 }); // asked again at the end
+    updateProgress();
     const info = data.cards[q.note] || {};
-    ayumu(ok ? 'happy' : 'pleasant');
-    $('.quiz-card', root).classList.add(ok ? 'was-right' : 'was-wrong');
-    const box = el('div', { class: 'quiz-feedback ' + (ok ? 'is-right' : 'is-wrong') });
-    box.append(el('p', { class: 'quiz-verdict' }, ok ? T('right') : T('wrong')));
-    if (!ok && expected) box.append(el('p', { class: 'quiz-expected', lang: 'ja' }, T('answer_was', { a: expected })));
-    const head = el('p', { class: 'quiz-word', lang: 'ja', html: info.head || '' });
-    if (info.audio) {
-      const b = el('button', { type: 'button', class: 'play', 'data-audio': info.audio, 'aria-label': T('play') });
-      head.append(' ', b);
-    }
-    box.append(head);
-    if (info.reading) box.append(el('p', { class: 'quiz-reading', lang: 'ja' }, info.reading));
-    if (info.meaning) box.append(el('p', { class: 'quiz-meaning', html: info.meaning }));
+    const box = el('section', { class: 'feedback ' + (ok ? 'is-right' : 'is-wrong') });
+    const verdict = el('p', { class: 'verdict', html: ok ? ICONS.check : ICONS.x });
+    verdict.append(el('span', {}, ok ? T('right') : T('wrong')));
+    box.append(verdict);
+    if (!ok && expected) box.append(el('p', { class: 'expected', lang: 'ja' }, T('answer_was', { a: expected })));
+    box.append(el('div', { class: 'fb-word' }, el('p', { class: 'fb-head', lang: 'ja', html: info.head || '' }), info.audio ? audioButton(info.audio) : null));
+    if (info.reading) box.append(el('p', { class: 'fb-reading', lang: 'ja' }, info.reading));
+    if (info.meaning) box.append(el('p', { class: 'fb-meaning', html: info.meaning }));
     if (info.example) {
-      const ex = el('div', { class: 'quiz-example' });
-      const jp = el('p', { class: 'jp', lang: 'ja', html: info.example.jp });
-      if (info.example.audio) jp.append(' ', el('button', { type: 'button', class: 'play', 'data-audio': info.example.audio, 'aria-label': T('play') }));
-      ex.append(jp, el('p', { class: 'tr', html: info.example.tr }));
-      box.append(ex);
+      box.append(el('div', { class: 'fb-example' },
+        info.example.audio ? audioButton(info.example.audio) : el('span', { class: 'icon-btn-space' }),
+        el('div', {}, el('p', { class: 'jp', lang: 'ja', html: info.example.jp }), el('p', { class: 'tr', html: info.example.tr }))));
     }
-    if (!ok) box.append(el('p', { class: 'quiz-later' }, T('later')));
-    const go = el('button', { type: 'button', class: 'pill-button quiz-next' }, queue.length ? T('next') : T('finish'));
-    go.addEventListener('click', nextAfter);
-    box.append(go);
+    if (!ok) box.append(el('p', { class: 'later' }, T('later')));
+    const go = el('button', { type: 'button', class: 'btn primary', html: ICONS.next });
+    go.prepend(el('span', {}, queue.length ? T('next') : T('finish')));
+    go.addEventListener('click', () => { if (answered) next(); });
+    box.append(el('div', { class: 'fb-actions' }, go));
     $('.quiz-body', root).append(box);
-    if (q.kind !== 'listen' && info.audio && data.deck === 'kotoba') play(info.audio);
+    if (data.deck === 'kotoba' && q.kind !== 'listen' && info.audio) play(info.audio, $('.fb-word [data-audio]', box));
     go.focus({ preventScroll: true });
-    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
-
-  function nextAfter() {
-    if (answered) next();
+    box.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
   }
 
   function finish() {
     root.replaceChildren();
     const right = [...firstTry.values()].filter(Boolean).length;
     const missed = [...firstTry.entries()].filter(([, ok]) => !ok).map(([n]) => n);
-    const box = el('div', { class: 'quiz-card quiz-done' });
-    const sky = el('div', { class: 'sky quiz-sky' });
-    if (SKY) sky.append(SKY.content.cloneNode(true));
     const pct = Math.round(100 * right / Math.max(1, total));
-    sky.append(el('div', { class: 'quiz-sky-text' },
-      el('h2', {}, T('done')),
-      el('p', { class: 'quiz-big' }, el('b', {}, String(right)), ' / ' + total),
-      el('p', { class: 'quiz-score' }, T('score', { c: right, n: total }))),
-      el('img', { class: 'ayumu', src: ayumuBase + (pct >= 70 ? 'happy' : 'pleasant') + '.webp', alt: '' }));
-    box.append(sky);
+    const card = el('article', { class: 'quiz-card summary' });
+    card.append(el('header', { class: 'quiz-head' }, el('p', { class: 'eyebrow' }, T('done'))));
+    card.append(el('div', { class: 'score' },
+      el('p', { class: 'score-main' }, el('b', {}, String(right)), el('span', {}, ' / ' + total)),
+      el('p', { class: 'score-pct' }, el('b', {}, pct + '%'), ' ' + T('accuracy')),
+      el('p', { class: 'muted' }, T('score', { c: right, n: total }))));
     const body = el('div', { class: 'quiz-body' });
-    box.append(body);
     if (missed.length) {
-      body.append(el('h3', { class: 'label' }, T('missed')));
-      const ul = el('ul', { class: 'quiz-missed' });
+      body.append(el('h3', { class: 'section-title' }, T('missed'), el('span', { class: 'count' }, String(missed.length))));
+      const ul = el('ul', { class: 'missed' });
       for (const n of missed) {
         const c = data.cards[n] || {};
-        ul.append(el('li', {}, el('span', { lang: 'ja', html: c.head || '' }), ' ', el('span', { class: 'm', html: c.meaning || '' })));
+        ul.append(el('li', {}, el('span', { lang: 'ja', class: 'missed-head', html: c.head || '' }), el('span', { class: 'muted', html: c.meaning || '' })));
       }
       body.append(ul);
     }
-    const actions = el('p', { class: 'quiz-actions' });
-    const again = el('a', { class: 'pill-button', href: location.pathname }, T('retry'));
-    actions.append(again, el('a', { class: 'practice-toggle', href: data.studyHref }, T('study')), el('a', { class: 'practice-toggle', href: data.listHref }, T('list')));
-    body.append(actions);
-    root.append(box);
+    body.append(el('div', { class: 'fb-actions' },
+      el('a', { class: 'btn primary', href: location.pathname }, T('retry')),
+      el('a', { class: 'btn', href: data.studyHref }, T('study')),
+      el('a', { class: 'btn', href: data.listHref }, T('list'))));
+    card.append(body);
+    root.append(card);
     meter.style.width = '100%';
+    $('.btn.primary', card).focus({ preventScroll: true });
   }
 
   document.addEventListener('keydown', (e) => {
-    if (!current) return;
+    if (!current || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest('input, details[open]')) return;
     if (!answered && /^[1-4]$/.test(e.key) && current.choices.length) choose(Number(e.key) - 1);
-    else if (answered && e.key === 'Enter') { e.preventDefault(); next(); }
-    else if (e.key === ' ' && current.kind === 'listen' && !answered) { e.preventDefault(); play(current.audio); }
+    else if (answered && e.key === 'Enter' && !e.target.closest('button, a')) { e.preventDefault(); next(); }
+    else if (e.key === ' ' && current.kind === 'listen' && !answered && !e.target.closest('button')) { e.preventDefault(); play(current.audio, $('.listen-btn', root)); }
   });
 
   // ---- romaji → kana ------------------------------------------------
@@ -364,16 +355,14 @@
     xa: 'ぁ', xi: 'ぃ', xu: 'ぅ', xe: 'ぇ', xo: 'ぉ', xya: 'ゃ', xyu: 'ゅ', xyo: 'ょ', xtu: 'っ', xtsu: 'っ', ltu: 'っ',
     '-': 'ー',
   };
-  /** Converts romaji to hiragana; kana already typed stays. `live`: keep a trailing `n` (the next letter may make な…). */
+  /** Romaji to hiragana; kana already typed stays. `live`: keep a trailing `n` (the next letter may make な…). */
   function toKana(input, live) {
     const s = input.toLowerCase();
     let out = '';
     let i = 0;
     while (i < s.length) {
       const c = s[i];
-      // double consonant → っ
-      if (/[bcdfghjklmpqrstvwxyz]/.test(c) && c !== 'n' && s[i + 1] === c) { out += 'っ'; i++; continue; }
-      // n before a consonant (not y) → ん
+      if (/[bcdfghjklmpqrstvwxyz]/.test(c) && s[i + 1] === c) { out += 'っ'; i++; continue; }
       if (c === 'n' && i + 1 < s.length && /[bcdfghjklmpqrstvwxz]/.test(s[i + 1])) { out += 'ん'; i++; continue; }
       let hit = false;
       for (const len of [4, 3, 2, 1]) {

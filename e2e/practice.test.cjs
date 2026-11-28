@@ -18,12 +18,12 @@ test('practice: hub, lessons, study, quiz, progress', async (t) => {
     assert.equal(await page.locator('.astra-menu-card.is-soon').count(), 1, 'kanji comes later');
 
     await page.goto(BASE + '/latihan/kotoba');
-    if (!(await page.locator('.practice-lesson').count())) {
+    if (!(await page.locator('.lesson').count())) {
       t.skip('Philia Space decks not imported');
       return;
     }
-    assert.deepEqual(await page.locator('.practice-levels a').allInnerTexts(), ['N5', 'N4', 'N3']);
-    await page.locator('.practice-lesson').first().click();
+    assert.deepEqual(await page.locator('.tabs a').allInnerTexts(), ['N5', 'N4', 'N3']);
+    await page.locator('.lesson').first().click();
     await page.waitForLoadState('load');
     const total = await page.locator('.study-card').count();
     assert.ok(total > 5);
@@ -31,50 +31,53 @@ test('practice: hub, lessons, study, quiz, progress', async (t) => {
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#study-count').innerText(), `2 / ${total}`);
 
-    await page.locator('.practice-quiz-link').click();
+    await page.locator('.bar-actions .btn.primary').click();
     await page.waitForLoadState('load');
     const questions = JSON.parse(await page.locator('#quiz-data').textContent()).questions;
     assert.equal(questions.length, Math.min(20, total));
     // Answer the first question wrong: it comes back at the end.
     const first = questions[0];
     if (first.kind === 'reading') {
-      await page.fill('.quiz-type input', 'zzz');
+      await page.fill('.typed input', 'zzz');
       await page.keyboard.press('Enter');
     } else {
-      await page.locator('.quiz-choice').nth((first.answer + 1) % 4).click();
+      await page.locator('.choice').nth((first.answer + 1) % 4).click();
     }
-    assert.match(await page.locator('.quiz-verdict').innerText(), /Belum tepat/);
+    assert.match(await page.locator('.verdict').innerText(), /Belum tepat/);
     // Then answer everything right, typing romaji for readings.
     const romaji = { 'がくせい': 'gakusei' };
-    for (let i = 0; i < 40 && !(await page.locator('.quiz-done').count()); i++) {
-      await page.locator('.quiz-next').click();
-      if (await page.locator('.quiz-done').count()) break;
+    for (let i = 0; i < 40 && !(await page.locator('.summary').count()); i++) {
+      await page.locator('.fb-actions .btn.primary').click();
+      if (await page.locator('.summary').count()) break;
       const q = await page.evaluate(() => {
         const data = JSON.parse(document.getElementById('quiz-data').textContent);
-        const prompt = document.querySelector('.quiz-prompt, .quiz-listen');
-        return { data, html: prompt && prompt.innerHTML, typed: !!document.querySelector('.quiz-type') };
+        const prompt = document.querySelector('.quiz-prompt, .listen-btn');
+        return { data, html: prompt && prompt.innerHTML, typed: !!document.querySelector('.typed') };
       });
       if (q.typed) {
         const match = q.data.questions.find((x) => x.kind === 'reading' && x.prompt === q.html);
-        await page.fill('.quiz-type input', romaji[match.accept[0]] || match.accept[0]);
+        await page.fill('.typed input', romaji[match.accept[0]] || match.accept[0]);
         await page.keyboard.press('Enter');
       } else {
-        const texts = await page.locator('.quiz-choice .quiz-text').evaluateAll((b) => b.map((x) => x.innerHTML));
+        const texts = await page.locator('.choice .choice-text').evaluateAll((b) => b.map((x) => x.innerHTML));
         const match = q.data.questions.find((x) => x.choices.length && JSON.stringify(x.choices) === JSON.stringify(texts));
-        await page.locator('.quiz-choice').nth(match.answer).click();
+        await page.locator('.choice').nth(match.answer).click();
       }
-      assert.match(await page.locator('.quiz-verdict').innerText(), /Benar/);
+      assert.match(await page.locator('.verdict').innerText(), /Benar/);
     }
-    assert.match(await page.locator('.quiz-score').innerText(), new RegExp(`${questions.length - 1} dari ${questions.length}`));
-    assert.equal(await page.locator('.quiz-missed li').count(), 1);
+    assert.match(await page.locator('.summary .score').innerText(), new RegExp(`${questions.length - 1} dari ${questions.length}`));
+    assert.equal(await page.locator('.missed li').count(), 1);
 
     await page.goto(BASE + '/latihan/kotoba');
-    const stats = await page.locator('.practice-lesson').first().locator('.practice-lesson-stats').innerText();
+    const stats = await page.locator('.lesson').first().locator('.lesson-stats').innerText();
     assert.match(stats, new RegExp(`${questions.length - 1} hafal`));
     assert.match(stats, /1 perlu diulang/);
 
     await page.goto(BASE + '/latihan/bunpou?level=N3');
-    assert.deepEqual(await page.locator('.practice-group h2').allInnerTexts(), ['SOUMATOME', '日本語の森']);
+    const groups = await page.locator('.lesson-group .section-title').allInnerTexts();
+    assert.equal(groups.length, 2);
+    assert.match(groups[0], /SOUMATOME/);
+    assert.match(groups[1], /日本語の森/);
   } finally {
     await browser.close();
   }

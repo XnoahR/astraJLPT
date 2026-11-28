@@ -1015,10 +1015,6 @@
     "id": "Daftar bab",
     "en": "Lessons"
   },
-  "latihan.level_stats": {
-    "id": "{k} dari {n} kartu {level} sudah hafal",
-    "en": "{k} of {n} {level} cards known"
-  },
   "latihan.meaning": {
     "id": "Arti",
     "en": "Meaning"
@@ -1031,12 +1027,56 @@
     "id": "Antonim",
     "en": "Antonyms"
   },
-  "latihan.clip_prev": {
-    "id": "Klip sebelumnya",
-    "en": "Previous clip"
+  "latihan.stat_cards": {
+    "id": "kartu",
+    "en": "cards"
   },
-  "latihan.clip_next": {
-    "id": "Klip berikutnya",
-    "en": "Next clip"
+  "latihan.stat_known": {
+    "id": "hafal",
+    "en": "known"
+  },
+  "latihan.stat_weak": {
+    "id": "perlu diulang",
+    "en": "to review"
+  },
+  "latihan.reading": {
+    "id": "Cara baca",
+    "en": "Reading"
+  },
+  "latihan.lessons": {
+    "id": "{n} bab",
+    "en": "{n} lessons"
+  },
+  "quiz.kind_meaning": {
+    "id": "Arti",
+    "en": "Meaning"
+  },
+  "quiz.kind_reverse": {
+    "id": "Dari arti",
+    "en": "From meaning"
+  },
+  "quiz.kind_reading": {
+    "id": "Cara baca",
+    "en": "Reading"
+  },
+  "quiz.kind_listen": {
+    "id": "Dengar",
+    "en": "Listening"
+  },
+  "quiz.kind_blank": {
+    "id": "Isi kalimat",
+    "en": "Fill the blank"
+  },
+  "quiz.accuracy": {
+    "id": "akurasi",
+    "en": "accuracy"
+  },
+  "quiz.key_hint": {
+    "id": "Tekan 1–4 untuk memilih, Enter untuk lanjut.",
+    "en": "Press 1–4 to choose, Enter to continue."
+  },
+  "quiz.type_label": {
+    "id": "Jawabanmu",
+    "en": "Your answer"
   }
 }
