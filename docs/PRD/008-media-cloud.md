@@ -8,7 +8,7 @@ Audio, gambar, dan klip (deck latihan ±1,2 GB, bank soal JLPT ±260 MB) tidak l
 ## Keputusan
 | Hal | Keputusan |
 |---|---|
-| Layanan | **S3** (AWS secara default; layanan kompatibel S3 lain bisa lewat `ASTRA_S3_ENDPOINT`). Sempat dipilih Cloudflare R2, lalu diganti ke S3 |
+| Layanan | **Neo Object Storage (Biznet Gio)**, kompatibel S3: endpoint `https://nos.wjv-1.neo.id`, path style, bucket `astrajlpt-media`. Kode mendukung S3 apa pun (AWS secara default). Sempat dipilih Cloudflare R2, lalu diganti ke S3 |
 | Akses | **Bucket publik** (baca saja). Media bisa dibuka tanpa login oleh siapa pun yang tahu URL-nya (dipilih sadar; lisensi klip anime dan audio japanesetest4you belum diputuskan) |
 | Dipakai di | **Selalu cloud** begitu bucket dikonfigurasi, di lokal maupun VPS. Tanpa konfigurasi, media disajikan dari `data/` (cadangan) |
 
@@ -23,8 +23,11 @@ Audio, gambar, dan klip (deck latihan ±1,2 GB, bank soal JLPT ±260 MB) tidak l
 ## Cara kerja
 - `astra-import media-sync [deck|bank]` mengunggah folder ke bucket (16 file sekaligus, dicoba ulang 3 kali). File yang sudah ada dengan ukuran sama dilewati.
 - `astra-import philia` dan `astra-import lyraphi` otomatis menjalankan sync untuk foldernya kalau `ASTRA_S3_*` sudah diisi.
-- Halaman memakai `site::media_url(prefix, path)`: URL bucket (`ASTRA_MEDIA_URL`, atau `https://<bucket>.s3.<region>.amazonaws.com` untuk AWS). Route lama `/latihan/media/…` dan `/jlpt/media/…` mengalihkan (307) ke bucket.
+- Halaman memakai `site::media_url(prefix, path)`: URL bucket (`ASTRA_MEDIA_URL`; kalau kosong, otomatis `https://<bucket>.s3.<region>.amazonaws.com` untuk AWS atau `<endpoint>/<bucket>` untuk endpoint path style seperti NOS). Route lama `/latihan/media/…` dan `/jlpt/media/…` mengalihkan (307) ke bucket.
 - Objek diunggah dengan `Content-Type` sesuai ekstensi dan `Cache-Control: public, max-age=604800`.
+
+## Akses publik di NOS
+Baca publik diatur pemilik akun dari panel Biznet Gio (bucket policy `s3:GetObject` untuk `astrajlpt-media/*`). Sebelum diatur, browser mendapat 403 untuk semua media.
 
 ## Biaya (AWS)
 Penyimpanan ±1,5 GB sekitar $0,04/bulan. Yang perlu diawasi adalah **transfer keluar**: 100 GB/bulan gratis, setelah itu sekitar $0,09–0,12/GB tergantung region. CloudFront di depan bucket (`ASTRA_MEDIA_URL`) bisa menekan biaya dan mempercepat akses.
@@ -40,3 +43,4 @@ Penyimpanan ±1,5 GB sekitar $0,04/bulan. Yang perlu diawasi adalah **transfer k
 | Tanggal | Perubahan |
 |---|---|
 | 2026-11-28 | Dibuat: konfigurasi S3 (AWS atau kompatibel), `media-sync`, sync otomatis setelah import, URL media dari bucket |
+| 2026-11-28 | Memakai Neo Object Storage; URL publik otomatis untuk endpoint path style |

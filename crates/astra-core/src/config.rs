@@ -27,9 +27,18 @@ impl S3 {
         self.endpoint.clone().unwrap_or_else(|| format!("https://s3.{}.amazonaws.com", self.region))
     }
 
-    /// Public URL of the bucket on AWS (with public read allowed).
+    /// Public URL of the bucket (with public read allowed): AWS
+    /// `https://bucket.s3.region.amazonaws.com`, or for a custom endpoint
+    /// `endpoint/bucket` (path style) / `https://bucket.host` (virtual host).
     pub fn public_url(&self) -> Option<String> {
-        self.endpoint.is_none().then(|| format!("https://{}.s3.{}.amazonaws.com", self.bucket, self.region))
+        match &self.endpoint {
+            None => Some(format!("https://{}.s3.{}.amazonaws.com", self.bucket, self.region)),
+            Some(e) if self.path_style => Some(format!("{e}/{}", self.bucket)),
+            Some(e) => {
+                let (scheme, host) = e.split_once("://")?;
+                Some(format!("{scheme}://{}.{host}", self.bucket))
+            }
+        }
     }
 }
 
@@ -160,6 +169,9 @@ mod tests {
     fn s3_urls() {
         assert_eq!(s3(None).endpoint(), "https://s3.ap-southeast-1.amazonaws.com");
         assert_eq!(s3(None).public_url().as_deref(), Some("https://astra-media.s3.ap-southeast-1.amazonaws.com"));
-        assert_eq!(s3(Some("https://x.r2.cloudflarestorage.com")).public_url(), None);
+        assert_eq!(s3(Some("https://nos.wjv-1.neo.id")).public_url().as_deref(), Some("https://nos.wjv-1.neo.id/astra-media"));
+        let mut vhost = s3(Some("https://obj.example.id"));
+        vhost.path_style = false;
+        assert_eq!(vhost.public_url().as_deref(), Some("https://astra-media.obj.example.id"));
     }
 }
