@@ -1,6 +1,6 @@
 # Deploy ke VPS
 
-Server: Ubuntu 22.04, user `philia`. astraJLPT berjalan sebagai service systemd di `127.0.0.1:8787`, Caddy (Docker, host network) menangani HTTPS untuk `astra.philia.id`. Media dan backup database ada di bucket S3 (Neo Object Storage).
+Server: Ubuntu 22.04, user `philia`. astraJLPT berjalan sebagai service systemd di `127.0.0.1:8787`, Caddy (Docker, host network) menangani HTTPS untuk `astra.philiaspace.my.id`. Media dan backup database ada di bucket S3 (Neo Object Storage).
 
 ## Susunan di VPS
 | Path | Isi |
@@ -16,7 +16,7 @@ Server: Ubuntu 22.04, user `philia`. astraJLPT berjalan sebagai service systemd 
 3. `cargo build --release -p astra-web -p astra-import`.
 4. Salin `astrajlpt.service`, `astrajlpt-backup.service`, `astrajlpt-backup.timer` ke `/etc/systemd/system/`, lalu `sudo systemctl daemon-reload && sudo systemctl enable --now astrajlpt astrajlpt-backup.timer`.
 5. Caddy: perintah `docker run` di kepala `Caddyfile`.
-6. DNS `astra.philia.id` → IP VPS (Cloudflare: DNS only). Discord OAuth2 redirect `https://astra.philia.id/auth/discord/callback`.
+6. DNS `astra.philiaspace.my.id` → IP VPS (Cloudflare: DNS only). Discord OAuth2 redirect `https://astra.philiaspace.my.id/auth/discord/callback`.
 
 ## Update
 `~/astrajlpt/deploy/update.sh` (pull `main`, build, restart).

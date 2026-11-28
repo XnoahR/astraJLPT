@@ -3,7 +3,7 @@
 #     -v /home/philia/astrajlpt/deploy/Caddyfile:/etc/caddy/Caddyfile:ro \
 #     -v astrajlpt_caddy_data:/data -v astrajlpt_caddy_config:/config caddy:2-alpine
 # The DNS record must be "DNS only" in Cloudflare for the Let's Encrypt certificate.
-astra.philia.id {
+astra.philiaspace.my.id {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:8787
 	log {
