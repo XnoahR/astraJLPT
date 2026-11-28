@@ -1,23 +1,32 @@
 {% extends "study_base.html" %}
 {% block title %}{{ title }} {{ level }} · {% endblock %}
+{% block body_class %}practice-deck{% endblock %}
 {% block nav %}<div class="paper-nav"><a href="/latihan">← {{ chrome.tr.t("latihan.title") }}</a></div>{% endblock %}
 {% block content %}
 <main id="content" class="practice-page" translate="no">
-  <header class="practice-head">
-    <h1>{{ title }}</h1>
-    <p class="practice-intro">{{ intro }}</p>
-    <nav class="practice-levels" aria-label="Level">
-      {% for l in levels %}<a href="{{ l.href }}"{% if l.active %} aria-current="page"{% endif %}>{{ l.level }}</a>{% endfor %}
-    </nav>
+  <header class="sky deck-hero">
+    {% include "_sky.html" %}
+    <div class="deck-hero-text">
+      <p class="brand-line">愛間 <em>Philia Space</em></p>
+      <h1><span class="deck-kanji" lang="ja">{{ kanji }}</span> {{ title }}</h1>
+      <p class="practice-intro">{{ intro }}</p>
+      <nav class="practice-levels" aria-label="Level">
+        {% for l in levels %}<a href="{{ l.href }}"{% if l.active %} aria-current="page"{% endif %}>{{ l.level }}</a>{% endfor %}
+      </nav>
+      {% if let Some(s) = level_stats %}
+      <p class="deck-stats"><span class="practice-meter"><span style="width: {{ level_pct }}%"></span></span> {{ s }}</p>
+      {% endif %}
+    </div>
+    <img class="ayumu" src="/_astra/img/ayumu-pleasant.webp" alt="">
   </header>
   {% if !logged_in %}<p class="practice-notice">{{ chrome.tr.t("latihan.login_needed") }}</p>{% endif %}
   {% if groups.is_empty() %}<p class="practice-notice">{{ chrome.tr.t("latihan.no_data") }}</p>{% endif %}
   {% for g in groups %}
   <section class="practice-group">
-    <h2>{{ g.title }}</h2>
+    <h2 class="label">{% include "_spark.html" %}{{ g.title }}</h2>
     <div class="practice-lessons">
       {% for t in g.tiles %}
-      <a class="practice-lesson" href="{{ t.href }}">
+      <a class="practice-lesson{% if t.pct == 100 %} is-done{% endif %}" href="{{ t.href }}">
         <span class="practice-lesson-label" lang="ja">{{ t.label }}</span>
         {% if let Some(s) = t.sub %}<span class="practice-lesson-sub">{{ s }}</span>{% endif %}
         <span class="practice-meter" aria-hidden="true"><span style="width: {{ t.pct }}%"></span></span>
@@ -26,6 +35,7 @@
           {% if let Some(k) = t.known_text %}<span class="ok">{{ k }}</span>{% endif %}
           {% if let Some(w) = t.weak_text %}<span class="weak">{{ w }}</span>{% endif %}
         </span>
+        {% if t.pct == 100 %}<span class="done-mark" aria-hidden="true">{% include "_spark.html" %}</span>{% endif %}
       </a>
       {% endfor %}
     </div>

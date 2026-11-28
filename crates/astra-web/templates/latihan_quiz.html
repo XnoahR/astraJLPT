@@ -12,10 +12,11 @@
   </span>
 </div>
 <main id="content" class="practice-page" translate="no">
-  <section class="quiz" id="quiz" aria-live="polite">
+  <section class="quiz" id="quiz" aria-live="polite" data-ayumu="/_astra/img/ayumu-">
     <noscript><p class="practice-notice">{{ chrome.tr.t("latihan.needs_js") }}</p></noscript>
   </section>
 </main>
+<template id="sky-template">{% include "_sky.html" %}</template>
 <script id="quiz-data" type="application/json">{{ data_json|safe }}</script>
 <script src="/_astra/practice.js?v={{ asset_version }}" defer></script>
 {% endblock %}

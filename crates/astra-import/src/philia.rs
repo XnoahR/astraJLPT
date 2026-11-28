@@ -41,6 +41,8 @@ static DROP_BLOCKS: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?is)<svg\b.*?</svg>|<script\b.*?</script>|<style\b.*?</style>|<audio\b.*?</audio>|<video\b.*?</video>").unwrap()
 });
 static SOUND: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[sound:([^\]]+)\]").unwrap());
+/// Some note types keep audio as `<audio src="…">` instead of `[sound:…]` (N3 words, 日本語の森 clips).
+static AUDIO_SRC: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?i)<audio[^>]*\bsrc\s*=\s*["']([^"']+)["']"#).unwrap());
 static IMG_SRC: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?i)<img[^>]*\bsrc\s*=\s*["']([^"']+)["']"#).unwrap());
 static ANY_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<(/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(/?)>").unwrap());
 /// Anki furigana: `漢字[かんじ]`, the base runs back to a space or a tag.
@@ -81,7 +83,7 @@ pub fn rich(html: &str) -> String {
 }
 
 fn sound(field: &str) -> Option<String> {
-    SOUND.captures(field).map(|c| c[1].trim().to_owned())
+    SOUND.captures(field).or_else(|| AUDIO_SRC.captures(field)).map(|c| c[1].trim().to_owned()).filter(|s| !s.is_empty())
 }
 
 fn picture(field: &str) -> Option<String> {
@@ -447,6 +449,8 @@ mod tests {
         assert_eq!(rich("先生[せんせい]に 相談[そうだん]しました。"), "<ruby>先生<rt>せんせい</rt></ruby>に<ruby>相談<rt>そうだん</rt></ruby>しました。");
         assert_eq!(rich("作文[さくぶん]を<b>書[か]かせた</b>"), "<ruby>作文<rt>さくぶん</rt></ruby>を<b><ruby>書<rt>か</rt></ruby>かせた</b>");
         assert_eq!(sound("[sound:x_1.mp3]"), Some("x_1.mp3".into()));
+        assert_eq!(sound(r#"<audio src="w.mp3" preload="none"></audio>"#), Some("w.mp3".into()));
+        assert_eq!(sound(r##"<a class="replay-button" href="#"><svg></svg></a><audio class="mo-au" hidden preload="none" src="nade_x.mp3"></audio>"##), Some("nade_x.mp3".into()));
         assert_eq!(picture(r#"<img src="nade_1.webp">"#), Some("nade_1.webp".into()));
         assert_eq!(kanji_number("十二"), 12);
         assert_eq!(kanji_number("三"), 3);

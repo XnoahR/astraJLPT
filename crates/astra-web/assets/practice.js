@@ -41,6 +41,57 @@
     if (tr) tr.classList.toggle('revealed');
   });
 
+  // ---- pitch accent graph (number + kana reading), as on the Anki cards ----
+  function moras(k) {
+    const out = [];
+    const small = 'ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ';
+    for (const c of [...k.replace(/[^ぁ-ゖァ-ヺー]/g, '')]) {
+      if (out.length && small.includes(c)) out[out.length - 1] += c;
+      else out.push(c);
+    }
+    return out;
+  }
+  function graph(n, m) {
+    const narrow = window.innerWidth < 640;
+    const hi = [];
+    for (let i = 0; i <= m.length; i++) hi.push(n === 0 ? i > 0 : n === 1 ? i === 0 : i > 0 && i < n);
+    const step = narrow ? 24 : 30, W = step * (m.length + 1), H = narrow ? 44 : 50, y0 = 10, y1 = narrow ? 26 : 30;
+    const pts = hi.map((h, i) => [step * i + step / 2, h ? y0 : y1]);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${n}"><polyline points="${pts.map((q) => q.join(',')).join(' ')}"/>`;
+    pts.forEach((q, i) => { svg += `<circle class="${i === pts.length - 1 ? 'part' : ''}" cx="${q[0]}" cy="${q[1]}" r="${narrow ? 4 : 4.5}"/>`; });
+    m.forEach((k, i) => { svg += `<text x="${step * i + step / 2}" y="${H - 2}">${k}</text>`; });
+    const type = n === 0 ? '平板' : n === 1 ? '頭高' : n === m.length ? '尾高' : '中高';
+    return `<span class="pg">${svg}</svg><span class="pg-n">${type} [${n}]</span></span>`;
+  }
+  for (const host of $$('.pitch')) {
+    const SEP = /[・、,，\/／;；\s]+/;
+    const ns = (host.dataset.pitch || '').split(SEP).filter(Boolean);
+    const rs = (host.dataset.reading || '').split(SEP).filter(Boolean);
+    let html = '';
+    for (let i = 0; i < ns.length && i < rs.length; i++) {
+      const n = parseInt(ns[i], 10), m = moras(rs[i]);
+      if (!isNaN(n) && m.length && n <= m.length) html += graph(n, m);
+    }
+    if (html) host.innerHTML = html; else host.remove();
+  }
+
+  // ---- anime clips: one at a time ---------------------------------------
+  for (const film of $$('.film')) {
+    const clips = $$('.clip', film);
+    if (clips.length < 2) continue;
+    film.classList.add('film-js');
+    let at = 0;
+    const count = $('.film-count', film);
+    const show = (i) => {
+      at = (i + clips.length) % clips.length;
+      clips.forEach((c, n) => { c.hidden = n !== at; });
+      count.textContent = (at + 1) + ' / ' + clips.length;
+    };
+    $('.film-prev', film).addEventListener('click', () => show(at - 1));
+    $('.film-next', film).addEventListener('click', () => show(at + 1));
+    show(0);
+  }
+
   // ---- study: one card at a time ---------------------------------------
   const cards = $$('.study-card');
   if (cards.length) {
@@ -53,6 +104,8 @@
       at = Math.max(0, Math.min(cards.length - 1, i));
       cards.forEach((c, n) => { c.hidden = n !== at; });
       count.textContent = (at + 1) + ' / ' + cards.length;
+      const meterBar = $('#study-meter');
+      if (meterBar) meterBar.style.width = (100 * (at + 1) / cards.length) + '%';
       $('#study-prev').disabled = at === 0;
       $('#study-next').disabled = at === cards.length - 1;
       $('.study-end').hidden = at !== cards.length - 1;
@@ -66,7 +119,7 @@
       if (e.key === 'ArrowRight') show(at + 1, true);
       else if (e.key === 'ArrowLeft') show(at - 1, true);
       else if (e.key === ' ' || e.key === 'Enter') {
-        const b = $('.study-reading .play', cards[at]);
+        const b = $('.study-under .play', cards[at]);
         if (b && e.key === ' ') { e.preventDefault(); play(b.dataset.audio); }
       }
     });
@@ -77,7 +130,7 @@
       if (x0 === null) return;
       const dx = e.changedTouches[0].clientX - x0;
       x0 = null;
-      if (Math.abs(dx) > 70 && !e.target.closest('.study-clips')) show(at + (dx < 0 ? 1 : -1), true);
+      if (Math.abs(dx) > 70 && !e.target.closest('.film')) show(at + (dx < 0 ? 1 : -1), true);
     }, { passive: true });
     show(at, false);
   }
@@ -141,25 +194,37 @@
     render(current);
   }
 
+  const ayumuBase = root.dataset.ayumu;
+  function ayumu(mood) {
+    const img = $('.quiz-card .ayumu', root);
+    if (img) img.src = ayumuBase + mood + '.webp';
+  }
+  const SKY = document.getElementById('sky-template');
+
   function render(q) {
     root.replaceChildren();
     const card = el('div', { class: 'quiz-card quiz-' + q.kind });
-    card.append(el('p', { class: 'quiz-ask' }, prompts(q)));
-    if (q.tries > 0) card.append(el('p', { class: 'quiz-again' }, T('again')));
+    const sky = el('div', { class: 'sky quiz-sky' });
+    if (SKY) sky.append(SKY.content.cloneNode(true));
+    const inner = el('div', { class: 'quiz-sky-text' });
+    inner.append(el('p', { class: 'quiz-ask' }, prompts(q)));
+    if (q.tries > 0) inner.append(el('p', { class: 'quiz-again' }, T('again')));
     if (q.kind === 'listen') {
-      const b = el('button', { type: 'button', class: 'quiz-listen', 'aria-label': T('play') }, '▶');
+      const b = el('button', { type: 'button', class: 'play huge', 'aria-label': T('play') });
       b.addEventListener('click', () => play(q.audio));
-      card.append(b);
+      inner.append(b);
       setTimeout(() => play(q.audio), 150);
     } else {
-      card.append(el('div', { class: 'quiz-prompt' + (q.kind === 'reverse' ? ' is-meaning' : ''), lang: q.kind === 'reverse' ? 'id' : 'ja', html: q.prompt }));
-      if (q.hint) card.append(el('p', { class: 'quiz-hint tr', html: q.hint }));
+      inner.append(el('div', { class: 'quiz-prompt' + (q.kind === 'reverse' ? ' is-meaning' : ''), lang: q.kind === 'reverse' ? 'id' : 'ja', html: q.prompt }));
+      if (q.hint) inner.append(el('p', { class: 'quiz-hint tr', html: q.hint }));
     }
+    sky.append(inner, el('img', { class: 'ayumu', src: ayumuBase + 'think.webp', alt: '' }));
+    card.append(sky);
     if (q.kind === 'reading') {
       const form = el('form', { class: 'quiz-type', autocomplete: 'off' });
       const input = el('input', { type: 'text', lang: 'ja', 'aria-label': T('ask_reading'), autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done' });
       const preview = el('p', { class: 'quiz-preview', 'aria-live': 'polite' });
-      const submit = el('button', { type: 'submit', class: 'grade-button' }, T('check'));
+      const submit = el('button', { type: 'submit', class: 'pill-button' }, T('check'));
       input.addEventListener('input', () => { preview.textContent = toKana(input.value, true); });
       form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -170,7 +235,7 @@
         judge(q, q.accept.includes(typed), q.accept[0]);
       });
       form.append(input, submit, preview);
-      card.append(form);
+      card.append(el('div', { class: 'quiz-body' }, form));
       root.append(card);
       input.focus();
       return;
@@ -182,7 +247,7 @@
       b.addEventListener('click', () => choose(i));
       list.append(el('li', {}, b));
     });
-    card.append(list);
+    card.append(el('div', { class: 'quiz-body' }, list));
     root.append(card);
   }
 
@@ -203,12 +268,14 @@
     }
     if (!ok) queue.push({ ...q, tries: q.tries + 1 }); // asked again at the end
     const info = data.cards[q.note] || {};
+    ayumu(ok ? 'happy' : 'pleasant');
+    $('.quiz-card', root).classList.add(ok ? 'was-right' : 'was-wrong');
     const box = el('div', { class: 'quiz-feedback ' + (ok ? 'is-right' : 'is-wrong') });
     box.append(el('p', { class: 'quiz-verdict' }, ok ? T('right') : T('wrong')));
     if (!ok && expected) box.append(el('p', { class: 'quiz-expected', lang: 'ja' }, T('answer_was', { a: expected })));
     const head = el('p', { class: 'quiz-word', lang: 'ja', html: info.head || '' });
     if (info.audio) {
-      const b = el('button', { type: 'button', class: 'play', 'data-audio': info.audio, 'aria-label': T('play') }, '▶');
+      const b = el('button', { type: 'button', class: 'play', 'data-audio': info.audio, 'aria-label': T('play') });
       head.append(' ', b);
     }
     box.append(head);
@@ -217,15 +284,15 @@
     if (info.example) {
       const ex = el('div', { class: 'quiz-example' });
       const jp = el('p', { class: 'jp', lang: 'ja', html: info.example.jp });
-      if (info.example.audio) jp.append(' ', el('button', { type: 'button', class: 'play', 'data-audio': info.example.audio, 'aria-label': T('play') }, '▶'));
+      if (info.example.audio) jp.append(' ', el('button', { type: 'button', class: 'play', 'data-audio': info.example.audio, 'aria-label': T('play') }));
       ex.append(jp, el('p', { class: 'tr', html: info.example.tr }));
       box.append(ex);
     }
     if (!ok) box.append(el('p', { class: 'quiz-later' }, T('later')));
-    const go = el('button', { type: 'button', class: 'grade-button quiz-next' }, queue.length ? T('next') : T('finish'));
+    const go = el('button', { type: 'button', class: 'pill-button quiz-next' }, queue.length ? T('next') : T('finish'));
     go.addEventListener('click', nextAfter);
     box.append(go);
-    $('.quiz-card', root).append(box);
+    $('.quiz-body', root).append(box);
     if (q.kind !== 'listen' && info.audio && data.deck === 'kotoba') play(info.audio);
     go.focus({ preventScroll: true });
     box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -240,21 +307,30 @@
     const right = [...firstTry.values()].filter(Boolean).length;
     const missed = [...firstTry.entries()].filter(([, ok]) => !ok).map(([n]) => n);
     const box = el('div', { class: 'quiz-card quiz-done' });
-    box.append(el('h2', {}, T('done')));
-    box.append(el('p', { class: 'quiz-score' }, T('score', { c: right, n: total })));
+    const sky = el('div', { class: 'sky quiz-sky' });
+    if (SKY) sky.append(SKY.content.cloneNode(true));
+    const pct = Math.round(100 * right / Math.max(1, total));
+    sky.append(el('div', { class: 'quiz-sky-text' },
+      el('h2', {}, T('done')),
+      el('p', { class: 'quiz-big' }, el('b', {}, String(right)), ' / ' + total),
+      el('p', { class: 'quiz-score' }, T('score', { c: right, n: total }))),
+      el('img', { class: 'ayumu', src: ayumuBase + (pct >= 70 ? 'happy' : 'pleasant') + '.webp', alt: '' }));
+    box.append(sky);
+    const body = el('div', { class: 'quiz-body' });
+    box.append(body);
     if (missed.length) {
-      box.append(el('h3', {}, T('missed')));
+      body.append(el('h3', { class: 'label' }, T('missed')));
       const ul = el('ul', { class: 'quiz-missed' });
       for (const n of missed) {
         const c = data.cards[n] || {};
         ul.append(el('li', {}, el('span', { lang: 'ja', html: c.head || '' }), ' ', el('span', { class: 'm', html: c.meaning || '' })));
       }
-      box.append(ul);
+      body.append(ul);
     }
     const actions = el('p', { class: 'quiz-actions' });
-    const again = el('a', { class: 'grade-button', href: location.pathname }, T('retry'));
+    const again = el('a', { class: 'pill-button', href: location.pathname }, T('retry'));
     actions.append(again, el('a', { class: 'practice-toggle', href: data.studyHref }, T('study')), el('a', { class: 'practice-toggle', href: data.listHref }, T('list')));
-    box.append(actions);
+    body.append(actions);
     root.append(box);
     meter.style.width = '100%';
   }

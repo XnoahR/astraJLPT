@@ -53,6 +53,7 @@ pub fn router(state: AppState) -> Router {
         .route("/latihan/{deck}/{level}/{lesson}/kuis", get(latihan::quiz))
         .route("/api/latihan/answer", post(latihan::answer))
         .route("/_astra/practice.js", get(|| asset("text/javascript", site::PRACTICE_JS.to_owned())))
+        .route("/_astra/img/{name}", get(image))
         .route("/admin", get(admin::page))
         .route("/admin/llm", post(admin::save))
         .route("/admin/llm/test", post(admin::test))
@@ -61,6 +62,17 @@ pub fn router(state: AppState) -> Router {
         .layer(middleware::from_fn(i18n::middleware))
         .layer(TraceLayer::new_for_http())
         .with_state(state)
+}
+
+/// Ayumu, the Philia Space mascot, in the practice pages.
+async fn image(axum::extract::Path(name): axum::extract::Path<String>) -> Response {
+    let bytes: &'static [u8] = match name.as_str() {
+        "ayumu-think.webp" => include_bytes!("../../assets/img/ayumu-think.webp"),
+        "ayumu-happy.webp" => include_bytes!("../../assets/img/ayumu-happy.webp"),
+        "ayumu-pleasant.webp" => include_bytes!("../../assets/img/ayumu-pleasant.webp"),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    ([(header::CONTENT_TYPE, "image/webp"), (header::CACHE_CONTROL, "public, max-age=604800")], bytes).into_response()
 }
 
 /// Embedded assets are versioned with `?v=`, so they can be cached for long.

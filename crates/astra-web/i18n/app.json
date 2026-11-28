@@ -1014,5 +1014,29 @@
   "quiz.list": {
     "id": "Daftar bab",
     "en": "Lessons"
+  },
+  "latihan.level_stats": {
+    "id": "{k} dari {n} kartu {level} sudah hafal",
+    "en": "{k} of {n} {level} cards known"
+  },
+  "latihan.meaning": {
+    "id": "Arti",
+    "en": "Meaning"
+  },
+  "latihan.synonym": {
+    "id": "Sinonim",
+    "en": "Synonyms"
+  },
+  "latihan.antonym": {
+    "id": "Antonim",
+    "en": "Antonyms"
+  },
+  "latihan.clip_prev": {
+    "id": "Klip sebelumnya",
+    "en": "Previous clip"
+  },
+  "latihan.clip_next": {
+    "id": "Klip berikutnya",
+    "en": "Next clip"
   }
 }

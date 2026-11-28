@@ -15,7 +15,8 @@ Latihan untuk mempelajari kosakata dan tata bahasa, terpisah dari paper. Bahanny
 | Jawaban salah | Diulang di akhir sesi sampai benar; jawaban pertama per kartu dicatat di akun (`deck_progress`) untuk Review/Flashcard nanti |
 | Sumber deck | Ekspor `.apkg` di `~/Immersion/Anki` (`astra-import philia`), bisa diulang setiap deck diekspor lagi |
 | Kanji | Nanti, menunggu deck Kanji lebih lengkap (sekarang baru N5) |
-| Klip anime | Disimpan lokal di `data/deck/` (±620 MB), hanya untuk user login. Akses lewat `/latihan/media/`, jadi bisa dipindah ke object storage (mis. Cloudflare R2) nanti tanpa mengubah halaman |
+| Tampilan | Gaya kartu Anki Philia Space (愛間): panel langit dengan gelombang dan kilau, Ayumu, kata di kotak 原稿用紙, grafik pitch, contoh kalimat bernomor, strip film untuk klip anime. Warnanya mengikuti tema reader yang dipilih (aksen, kertas, panel), jadi semua tema tetap cocok |
+| Klip anime | Disimpan lokal di `data/deck/` (±1,2 GB), hanya untuk user login. Akses lewat `/latihan/media/`, jadi bisa dipindah ke object storage (mis. Cloudflare R2) nanti tanpa mengubah halaman |
 
 ## Data
 | Deck (.apkg) | Note type | Bab |
@@ -38,3 +39,4 @@ Isi kartu dibersihkan saat import: hanya tag format sederhana yang disimpan, fur
 | Tanggal | Perubahan |
 |---|---|
 | 2026-11-28 | Dibuat: import deck, hub Latihan, daftar bab dengan progres, halaman Pelajari, kuis, progres per kartu |
+| 2026-11-28 | Diperbaiki: audio N3 dan klip 日本語の森 yang memakai `<audio src>` ikut di-import. Tampilan ditata ulang dengan gaya kartu Philia Space dan Ayumu (ekspresi berubah di kuis) |

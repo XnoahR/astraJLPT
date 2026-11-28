@@ -64,6 +64,10 @@ fn check_deck(deck: &str) -> AppResult<()> {
     }
 }
 
+fn deck_kanji(deck: &str) -> &'static str {
+    if deck == "kotoba" { "語彙" } else { "文法" }
+}
+
 fn deck_title(deck: &str) -> String {
     tr(&format!("latihan.{deck}"))
 }
@@ -116,9 +120,13 @@ pub async fn deck_page(
             weak_text: (l.weak > 0).then(|| tr_with("latihan.weak", &[("n", &n(l.weak))])),
         });
     }
+    let (total, known) = lessons.iter().filter(|l| l.level == level).fold((0, 0), |(t, k), l| (t + l.notes, k + l.known));
     let page = DeckPage {
         chrome: Chrome::paper(&state, &user, &format!("/latihan/{deck}")),
         title: deck_title(&deck),
+        kanji: if deck == "kotoba" { "言葉" } else { "文法" },
+        level_stats: user.0.is_some().then(|| tr_with("latihan.level_stats", &[("k", &known.to_string()), ("n", &total.to_string()), ("level", &level)])),
+        level_pct: if total > 0 { known * 100 / total } else { 0 },
         intro: tr(&format!("latihan.intro.{deck}")),
         levels: levels
             .iter()
@@ -154,11 +162,28 @@ fn related_label(kind: &str) -> String {
     })
 }
 
-fn study_card(number: usize, note: &db::Note) -> AppResult<StudyCard> {
+/// Squares per row: everything on one row up to `max`, otherwise even rows.
+fn per_row(n: usize, max: usize) -> usize {
+    if n <= max {
+        n.max(1)
+    } else {
+        n.div_ceil(n.div_ceil(max))
+    }
+}
+
+fn study_card(deck: &str, number: usize, note: &db::Note) -> AppResult<StudyCard> {
     let c: Card = serde_json::from_str(&note.card).map_err(|e| AppError::Internal(e.into()))?;
+    let tiles: Vec<String> = if deck == "kotoba" {
+        deck::plain(&c.head).chars().filter(|ch| !ch.is_whitespace()).map(String::from).collect()
+    } else {
+        vec![]
+    };
     Ok(StudyCard {
         id: note.id.clone(),
         number,
+        cols: per_row(tiles.len(), 7),
+        cols_narrow: per_row(tiles.len(), 4),
+        tiles,
         head: c.head,
         reading: c.reading,
         pitch: c.pitch,
@@ -209,9 +234,10 @@ pub async fn study(State(state): State<AppState>, user: MaybeUser, Path((deck, l
         Ok(n) => n,
         Err(login) => return Ok(login),
     };
-    let cards = notes.iter().enumerate().map(|(i, n)| study_card(i + 1, n)).collect::<AppResult<Vec<_>>>()?;
+    let cards = notes.iter().enumerate().map(|(i, n)| study_card(&deck, i + 1, n)).collect::<AppResult<Vec<_>>>()?;
     let page = StudyPage {
         chrome: Chrome::paper(&state, &user, &here),
+        meta: format!("{} {level} · {}", deck_kanji(&deck), notes[0].lesson_label),
         title: deck_title(&deck),
         level: level.clone(),
         lesson: notes[0].lesson_label.clone(),
@@ -322,6 +348,11 @@ pub async fn media_file(State(state): State<AppState>, RequireUser(_): RequireUs
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn squares_per_row() {
+        assert_eq!((per_row(2, 7), per_row(9, 7), per_row(13, 4), per_row(0, 4)), (2, 5, 4, 1));
+    }
 
     #[test]
     fn media_urls_are_escaped() {

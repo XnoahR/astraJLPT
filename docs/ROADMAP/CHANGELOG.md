@@ -13,6 +13,8 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 007] Diperbaiki:** media Kotoba N3 (audio kata, contoh, klip) dan audio klip 日本語の森 tidak ter-import karena disimpan sebagai `<audio src>`.
+- **[PRD 007] Diubah:** tampilan latihan memakai gaya kartu Philia Space: panel langit, Ayumu, kotak 原稿用紙, grafik pitch, contoh bernomor, strip film klip anime dengan carousel; kuis dengan Ayumu yang bereaksi. Warna mengikuti tema reader.
 - **[PRD 007] Ditambah:** Latihan Kotoba dan Bunpou dari deck Anki Philia Space (`astra-import philia`): hub `/latihan` (Paper, Kotoba, Bunpou, Kanji segera), daftar bab per level dengan progres, halaman Pelajari (kartu satu per satu: arti, audio, pitch, contoh, klip anime, rumus, nuansa; furigana dan terjemahan bisa disembunyikan), kuis 20 soal (pilihan ganda dan ketik cara baca dengan romaji), soal salah diulang, progres per kartu di akun.
 - **[PRD 006] Ditambah:** menu awal di `/` untuk memilih Latihan atau Ujian; Flashcard dan Review tampil sebagai "segera". Katalog level reader pindah ke `/index.html`, logo astraJLPT kembali ke menu.
 - **[PRD 005] Diubah:** mode JLPT sekarang memakai tampilan dan panel pengaturan yang sama dengan mode latihan (tema, ukuran teks, zoom paper, spasi, garis tepi, penanda jawaban), tersimpan bersama pengaturan reader. Kolom pilihan jawaban menyesuaikan lebar layar seperti di reader.
