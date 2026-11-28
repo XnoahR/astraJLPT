@@ -64,6 +64,16 @@ Buka `/admin`, pilih provider, isi API key, lalu tekan **Tes koneksi**.
 - Penjelasan pertama untuk soal + pilihan + model yang sama di-cache dan dipakai bersama, tanpa mengurangi kuota.
 - Batas harian per user diatur di admin; admin tidak kena batas.
 
+## Bank soal (mode JLPT)
+
+Import sekali dari LyraPhi (butuh folder `../Philia-Space/tools/migrate-ayumu/output` dan `../LyraPhi/public/assets`):
+
+```sh
+cargo run -p astra-import -- lyraphi
+```
+
+Aset disalin ke `data/bank/`, dan laporan kualitas ditulis ke `data/bank/import-report.json`. Aman dijalankan ulang.
+
 ## Tes
 
 ```sh

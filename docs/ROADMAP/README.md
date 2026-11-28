@@ -2,7 +2,7 @@
 
 Fase yang sedang dikerjakan dan statusnya. Detail tiap fitur ada di `docs/PRD/`; riwayat perubahan ada di [CHANGELOG.md](CHANGELOG.md).
 
-**Fase aktif: belum ada.** Fase 2 menunggu keputusan di PRD 003 (field note type Kiku/Lapis/Senren, cara impor deck). Deploy ke VPS bisa dikerjakan lebih dulu.
+**Fase aktif: 4, Mode JLPT.** Tahap 1 (import data LyraPhi) selesai; tahap 2 (halaman ujian) menunggu tinjauan hasil import. Fase 2 menunggu keputusan di PRD 003.
 
 | Fase | Isi | PRD | Status |
 |---|---|---|---|
@@ -11,6 +11,7 @@ Fase yang sedang dikerjakan dan statusnya. Detail tiap fitur ada di `docs/PRD/`;
 | 1 | Progres JLPT tersimpan dan halaman Progres | [002](../PRD/002-progres.md) | selesai |
 | 2 | Flashcard FSRS, deck dummy, mining via AnkiConnect | [003](../PRD/003-flashcard-anki.md) | menunggu keputusan PRD |
 | 3 | AI: penjelasan dari reader, tutor, analisis | [004](../PRD/004-ai.md) | belum mulai |
+| 4 | Mode JLPT dari bank soal LyraPhi, UI astraJLPT, MVC, listening | [005](../PRD/005-mode-jlpt.md) | dikerjakan (tahap 1 selesai) |
 | — | Deploy ke VPS (Caddy + systemd) | — | bisa dimulai |
 
 ## Disiapkan, belum dikerjakan

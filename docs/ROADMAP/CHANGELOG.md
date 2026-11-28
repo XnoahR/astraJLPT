@@ -13,6 +13,8 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 005] Ditambah:** crate `astra-import` dan tabel `bank_passages`/`bank_questions`/`bank_options` (migrasi 0004). Bank soal LyraPhi (5.531 soal, 381 bacaan, 2.089 file aset) di-import ke database AstraRust dengan pembersihan: penanda kata dipulihkan dari catatan jawaban, karakter rusak dibersihkan, kotak kosong dan ★ dinormalkan, jenis soal dikenali, transkrip ditautkan ke audio.
+- **[PRD 005] Keputusan:** data LyraPhi dipindah sekali ke AstraRust; mode JLPT memakai UI astraJLPT dan dibangun MVC dari database; listening hanya di mode JLPT; LyraPhi dipensiunkan; lisensi konten japanesetest4you ditunda.
 - **[PRD 002] Ditambah:** Fase 1 selesai. Progres reader (jawaban, posisi, timer) tersimpan di akun dan mengikuti user antarperangkat. Server memuat indeks reader untuk menilai dengan kunci dan binding yang sama dengan reader. Halaman `/me/progress` menampilkan progres per level, akurasi per bagian (kosakata, tata bahasa, membaca), dan waktu. Menu akun punya link Progres dan indikator sinkronisasi.
 - **[PRD 002] Keputusan:** konflik dinilai dari jawaban saja; versi yang tercakup versi pemenang tidak diarsip; server menolak kiriman dari versi usang (409) dan browser langsung memakai salinan server.
 - **[PRD 002] Diperbaiki (saat pengembangan):** posisi scroll yang ditulis reader saat menutup halaman sempat dianggap perubahan terbaru dan membuat versi lama menang; kiriman posisi saja dari perangkat usang sempat menimpa jawaban perangkat lain; menu akun tertutup subbar reader di halaman paper.

@@ -6,6 +6,7 @@ use anyhow::Context;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
 
 pub mod attempts;
+pub mod bank;
 pub mod llm_log;
 pub mod progress;
 pub mod sessions;

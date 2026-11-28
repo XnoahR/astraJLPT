@@ -18,11 +18,12 @@ AstraRust/
 │   ├── PRD/                  kebutuhan produk per fitur
 │   └── ROADMAP/              fase, status, dan catatan perubahan
 ├── e2e/                      tes browser (Playwright): reader, sinkronisasi progres
-├── data/                     (dibuat saat jalan, diabaikan git) astra.db, secret.key
+├── data/                     (dibuat saat jalan, diabaikan git) astra.db, secret.key, bank/ (aset bank soal)
 └── crates/
     ├── astra-core/           config, indeks reader, loader editorial-json, html→teks; tanpa I/O jaringan
     ├── astra-db/             SQLite: semua query dan migrasi (migrations/)
     ├── astra-llm/            provider AI, enkripsi API key, prompt
+    ├── astra-import/         import satu kali ke database (binary): bank soal LyraPhi
     ├── astra-web/            server HTTP (binary)
     │   ├── src/              Rust: routes/, site.rs, i18n.rs, session.rs, views.rs, ...
     │   ├── assets/           JS/CSS yang disuntikkan ke reader, disajikan di /_astra/
@@ -92,6 +93,14 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Halaman Progres (`/me/progress`) | `crates/astra-web/src/routes/me.rs`, `templates/progress.html` | aktif |
 | Nama level/paper/bagian yang dilokalkan | `crates/astra-web/src/labels.rs` | aktif |
 | Attempt dan statistik eksperimen | `crates/astra-db/src/attempts.rs`, `stats.rs` | tidak dipakai web; `stats` dipakai bot |
+
+### Bank soal dan mode JLPT
+| Fitur | Letak | Status |
+|---|---|---|
+| Import bank soal LyraPhi + pembersihan + laporan | `crates/astra-import/src/lyraphi.rs`, `sqldump.rs` | aktif (`cargo run -p astra-import -- lyraphi`) |
+| Tabel bank soal | `crates/astra-db/src/bank.rs`, migrasi `0004_bank.sql` | aktif |
+| Aset (audio, gambar, transkrip) | `data/bank/` | aktif |
+| Halaman mode JLPT (MVC), sesi ujian, hasil, listening | — | rencana (Fase 4 tahap 2–3) |
 
 ### Flashcard dan Anki
 | Fitur | Letak | Status |

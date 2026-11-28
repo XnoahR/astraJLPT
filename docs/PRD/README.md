@@ -11,6 +11,7 @@ Satu file per fitur atau area produk. PRD menjelaskan **apa** yang dibangun dan 
 | 002 | [Progres JLPT tersimpan](002-progres.md) | 1 | selesai |
 | 003 | [Flashcard & mining ke Anki](003-flashcard-anki.md) | 2 | draf |
 | 004 | [AI: penjelasan, tutor, analisis](004-ai.md) | 3 | disepakati |
+| 005 | [Mode JLPT (bank soal dari LyraPhi)](005-mode-jlpt.md) | 4 | dikerjakan |
 
 Status: **draf** (masih ada pertanyaan terbuka) · **disepakati** (siap dikerjakan) · **dikerjakan** · **selesai** · **ditunda**.
 

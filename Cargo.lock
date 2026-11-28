@@ -140,6 +140,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "astra-import"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "astra-core",
+ "astra-db",
+ "dotenvy",
+ "regex",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "astra-llm"
 version = "0.1.0"
 dependencies = [
