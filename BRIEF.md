@@ -49,6 +49,7 @@ Sumber data di luar folder ini: `../astraJLPT-Editorial/` (`editorial-json/` unt
 | `/` | menu awal (MVC); katalog reader ada di `/index.html` |
 | `/me/*` | halaman milik user yang login (`/me/progress`) |
 | `/jlpt`, `/jlpt/*` | mode JLPT (MVC); `/api/jlpt/*` untuk simpan jawaban |
+| `/latihan`, `/latihan/*` | latihan: hub, Kotoba dan Bunpou (MVC); `/api/latihan/answer` untuk progres kuis |
 | `/admin` | pengaturan AI |
 
 Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok dengan file reader.
@@ -104,7 +105,15 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Tabel bank soal, pemilihan kandidat (tanpa soal bermasalah) | `crates/astra-db/src/bank.rs`, migrasi `0004_bank.sql` | aktif |
 | Template ujian, pemilihan soal per unit, penilaian | `crates/astra-core/src/exam.rs` | aktif |
 | Sesi ujian | `crates/astra-db/src/exam.rs`, migrasi `0005_exam.sql` | aktif |
-| Menu awal (Latihan, Ujian; Flashcard dan Review segera) | `crates/astra-web/src/routes/home.rs`, `templates/home.html` | aktif |
+| Menu awal (Latihan, Ujian; Flashcard dan Review segera) | `crates/astra-web/src/routes/home.rs`, `templates/menu.html` | aktif |
+| Import deck Anki Philia Space (Kotoba, Bunpou) | `crates/astra-import/src/philia.rs` | aktif (`cargo run -p astra-import -- philia`) |
+| Kartu belajar dan pembuat soal kuis | `crates/astra-core/src/deck.rs` | aktif |
+| Tabel kartu dan progres per kartu | `crates/astra-db/src/deck.rs`, migrasi `0006_deck.sql` | aktif |
+| Controller latihan (hub, bab, pelajari, kuis) | `crates/astra-web/src/routes/latihan.rs` | aktif |
+| View latihan | `crates/astra-web/templates/latihan_*.html`, `study_base.html`, `menu.html` | aktif |
+| Script pelajari dan kuis (romaji → kana) | `crates/astra-web/assets/practice.js` | aktif |
+| Media deck (audio, klip anime) | `data/deck/`, disajikan di `/latihan/media/` untuk user login | aktif |
+| Latihan Kanji | — | rencana (menunggu deck) |
 | Controller mode JLPT (MVC) | `crates/astra-web/src/routes/jlpt.rs` | aktif |
 | View mode JLPT | `crates/astra-web/templates/jlpt_*.html`, `reader_base.html` | aktif |
 | Perabot reader (CSS, panel pengaturan, `app.js`) untuk halaman berbentuk paper | `crates/astra-web/src/reader_chrome.rs` | aktif |

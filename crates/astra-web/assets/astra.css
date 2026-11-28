@@ -336,3 +336,120 @@
   .astra-review { margin-left: 0; }
   .astra-media, .astra-bank-paper .options-grid { margin-left: 0; }
 }
+
+/* ---- Practice: Kotoba and Bunpou (study cards, quiz) ---- */
+.practice-page { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; color: var(--text); }
+.practice-head h1 { font: 400 36px/1.2 Georgia, serif; margin: 0 0 8px; }
+.practice-intro { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0 0 18px; max-width: 640px; }
+.practice-levels { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 26px; }
+.practice-levels a { padding: 6px 14px; border: 1px solid var(--edge-strong); border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 13px; }
+.practice-levels a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.practice-notice { padding: 12px 14px; border-left: 2px solid var(--accent); background: var(--raised); font-size: 13px; color: var(--muted); }
+.practice-group h2 { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 26px 0 10px; font-weight: 600; }
+.practice-lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.practice-lesson { display: flex; flex-direction: column; gap: 5px; padding: 12px 14px; border: 1px solid var(--edge-soft); border-radius: 8px; background: var(--raised); color: var(--text); text-decoration: none; transition: border-color .2s, transform .2s; }
+.practice-lesson:hover { border-color: var(--accent); transform: translateY(-2px); }
+.practice-lesson-label { font: 400 19px/1.3 Body, Georgia, serif; }
+.practice-lesson-sub { font-size: 12px; color: var(--muted); }
+.practice-meter, .practice-progress { display: block; height: 3px; background: var(--edge-soft); border-radius: 3px; overflow: hidden; }
+.practice-meter > span, .practice-progress > span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.practice-lesson-stats { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.practice-lesson-stats .ok, .study-state.ok { color: var(--correct); }
+.practice-lesson-stats .weak, .study-state.weak { color: var(--wrong); }
+
+.practice-bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 16px; min-height: 44px; padding: 4px 4vw; background: var(--bg); border-bottom: 1px solid var(--edge-soft); font-size: 12px; color: var(--muted); }
+.practice-bar .practice-progress { flex: 1; max-width: 320px; }
+.practice-bar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.practice-toggle { padding: 4px 10px; border: 1px solid var(--edge-strong); border-radius: 6px; background: none; color: var(--muted); font-size: 12px; text-decoration: none; cursor: pointer; }
+.practice-toggle[aria-pressed="false"] { opacity: .55; text-decoration: line-through; }
+.hide-furigana .practice-page rt { visibility: hidden; }
+.hide-translation .practice-page .tr:not(.revealed) { filter: blur(5px); cursor: pointer; user-select: none; }
+
+.study-card { background: var(--raised); border: 1px solid var(--edge-soft); border-radius: 12px; padding: 26px 28px; margin: 0 0 22px; scroll-margin-top: 60px; }
+.study-js .study-card { margin-bottom: 14px; }
+.study-head { text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--edge-soft); }
+.study-number { font-size: 11px; color: var(--muted); letter-spacing: .1em; }
+.study-word { font: 400 clamp(38px, 7vw, 60px)/1.5 Body, "Noto Serif JP", Georgia, serif; margin: 8px 0 0; }
+.study-word small { display: block; font-size: .38em; color: var(--muted); }
+.study-word rt { font-size: .32em; }
+.study-reading { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 2px 0 8px; color: var(--muted); font-size: 15px; }
+.study-pitch { border: 1px solid var(--edge-strong); border-radius: 4px; padding: 0 6px; font-size: 12px; }
+.study-pos { font-size: 12px; }
+.study-meaning { font-size: 18px; margin: 4px 0 0; line-height: 1.5; }
+.study-state { font-size: 12px; margin: 8px 0 0; }
+.study-block { margin-top: 18px; }
+.study-block h3 { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; font-weight: 600; }
+.study-block > div { font-size: 14px; line-height: 1.7; }
+.study-block ol, .study-block ul { margin: 0; padding-left: 1.3em; }
+.study-related { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.study-related small { color: var(--muted); font-size: 11px; }
+.study-examples li { margin-bottom: 10px; }
+.practice-page .jp { font: 400 19px/1.9 Body, "Noto Serif JP", serif; margin: 0; }
+.practice-page .jp rt { font-size: .5em; }
+.practice-page .tr { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+.practice-page b { color: var(--accent); font-weight: inherit; }
+.study-clips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 300px); gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+.study-clip { margin: 0; scroll-snap-align: start; background: var(--bg); border-radius: 8px; overflow: hidden; border: 1px solid var(--edge-soft); }
+.study-clip img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+.study-clip figcaption { padding: 8px 10px 10px; }
+.study-clip .jp { font-size: 16px; }
+.study-clip .src { font-size: 11px; color: var(--muted); margin: 4px 0 0; }
+button.play { border: 1px solid var(--edge-strong); background: none; color: var(--accent); border-radius: 50%; width: 26px; height: 26px; font-size: 10px; cursor: pointer; vertical-align: middle; padding: 0; }
+button.play:hover { background: var(--accent-wash); }
+.study-nav { display: flex; justify-content: space-between; gap: 10px; margin: 6px 0 18px; }
+.study-nav button { padding: 9px 16px; border: 1px solid var(--edge-strong); background: var(--raised); color: var(--text); border-radius: 8px; cursor: pointer; }
+.study-nav button:disabled { opacity: .35; cursor: default; }
+.study-end { text-align: center; }
+.study-end .grade-button, .practice-quiz-link, .quiz .grade-button { text-decoration: none; display: inline-block; }
+body:not(.study-js) .study-nav { display: none; }
+
+.quiz { max-width: 680px; margin: 0 auto; }
+.quiz-card { background: var(--raised); border: 1px solid var(--edge-soft); border-radius: 12px; padding: 24px 26px; }
+.quiz-ask { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.quiz-again { font-size: 12px; color: var(--wrong); margin: -6px 0 10px; }
+.quiz-prompt { font: 400 clamp(30px, 6vw, 46px)/1.5 Body, "Noto Serif JP", serif; text-align: center; margin: 10px 0 18px; }
+.quiz-blank .quiz-prompt { font-size: 22px; text-align: left; line-height: 1.9; }
+.quiz-prompt.is-meaning { font: 400 22px/1.5 Georgia, serif; }
+.quiz-prompt rt { font-size: .45em; }
+.practice-blank { color: var(--accent); white-space: nowrap; }
+.quiz-hint { text-align: left; margin: -8px 0 16px !important; }
+.quiz-listen { display: block; margin: 10px auto 22px; width: 74px; height: 74px; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent-wash); color: var(--accent); font-size: 24px; cursor: pointer; }
+.quiz-choices { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quiz-meaning .quiz-choices, .quiz-blank .quiz-choices { grid-template-columns: 1fr; }
+.quiz-choice { width: 100%; display: flex; align-items: baseline; gap: 10px; text-align: left; padding: 11px 14px; border: 1px solid var(--edge-strong); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; line-height: 1.5; }
+.quiz-choice[lang="ja"] .quiz-text { font: 400 20px/1.6 Body, "Noto Serif JP", serif; }
+.quiz-choice:hover:not(:disabled) { border-color: var(--accent); }
+.quiz-choice:disabled { cursor: default; }
+.quiz-choice.is-right { border-color: var(--correct); background: color-mix(in srgb, var(--correct) 14%, transparent); }
+.quiz-choice.is-wrong { border-color: var(--wrong); background: color-mix(in srgb, var(--wrong) 14%, transparent); }
+.quiz-n { font-size: 12px; color: var(--muted); min-width: 1em; }
+.quiz-type { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.quiz-type input { min-width: 0; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--edge-strong); border-radius: 8px; background: var(--bg); color: var(--text); font: 400 22px/1.4 Body, "Noto Serif JP", serif; }
+.quiz-type input:focus { outline: 2px solid var(--accent); }
+.quiz-preview { grid-column: 1 / -1; margin: 0; min-height: 1.4em; color: var(--muted); font-size: 16px; }
+.quiz-feedback { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--edge-soft); }
+.quiz-verdict { font-weight: 600; margin: 0 0 6px; }
+.quiz-feedback.is-right .quiz-verdict { color: var(--correct); }
+.quiz-feedback.is-wrong .quiz-verdict { color: var(--wrong); }
+.quiz-expected { font-size: 18px; margin: 0 0 6px; }
+.quiz-word { font: 400 26px/1.6 Body, "Noto Serif JP", serif; margin: 0; }
+.quiz-word rt { font-size: .45em; }
+.quiz-reading { color: var(--muted); margin: 0; }
+.quiz-meaning { margin: 4px 0 10px; }
+.quiz-example { margin: 8px 0; }
+.quiz-later { font-size: 12px; color: var(--muted); }
+.quiz-next { margin-top: 10px; }
+.quiz-done h2 { font: 400 30px/1.2 Georgia, serif; margin: 0 0 8px; }
+.quiz-score { font-size: 16px; }
+.quiz-missed { padding-left: 1.2em; line-height: 2; }
+.quiz-missed .m { color: var(--muted); font-size: 13px; }
+.quiz-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+@media (max-width: 650px) {
+  .astra-study .topbar .paper-nav > span { display: none; }
+  .astra-study .topbar .paper-nav { flex: 0 1 auto; }
+  .practice-page { padding: 20px 14px 70px; }
+  .practice-head h1 { font-size: 30px; }
+  .study-card, .quiz-card { padding: 18px 16px; }
+  .quiz-choices { grid-template-columns: 1fr; }
+  .practice-bar { padding: 4px 12px; gap: 10px; }
+}

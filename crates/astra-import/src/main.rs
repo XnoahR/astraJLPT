@@ -4,6 +4,13 @@
 //! its audio/images/transcripts to `<data dir>/bank/`. Safe to re-run: the
 //! previous LyraPhi import is replaced in one transaction. Writes a quality
 //! report to `<data dir>/bank/import-report.json`.
+//!
+//! `astra-import philia [--dir DIR] [FILE.apkg …]`
+//!
+//! Imports the Philia Space Anki decks (Kotoba, Bunpou) as study cards and
+//! copies the media they use to `<data dir>/deck/`. Without files, reads the
+//! usual exports in DIR (default `$ASTRA_PHILIA_DIR` or `~/Immersion/Anki`).
+//! Safe to re-run after exporting the decks again.
 
 use std::path::PathBuf;
 
@@ -12,6 +19,7 @@ use astra_core::config::Config;
 
 mod cards;
 mod lyraphi;
+mod philia;
 mod sqldump;
 
 const DEFAULT_EXPORT: &str = "../Philia-Space/tools/migrate-ayumu/output";
@@ -19,6 +27,7 @@ const DEFAULT_ASSETS: &str = "../LyraPhi/public/assets";
 
 fn usage() -> ! {
     eprintln!("usage: astra-import lyraphi [--export DIR] [--assets DIR]");
+    eprintln!("       astra-import philia [--dir DIR] [--no-media] [FILE.apkg …]");
     eprintln!("  --export  folder with mondaiPhi_*.sql (default {DEFAULT_EXPORT})");
     eprintln!("  --assets  LyraPhi public/assets folder (default {DEFAULT_ASSETS})");
     std::process::exit(2);
@@ -28,8 +37,10 @@ fn usage() -> ! {
 async fn main() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
     let mut args = std::env::args().skip(1);
-    if args.next().as_deref() != Some("lyraphi") {
-        usage();
+    match args.next().as_deref() {
+        Some("lyraphi") => {}
+        Some("philia") => return import_philia(args.collect()).await,
+        _ => usage(),
     }
     let (mut export, mut assets) = (PathBuf::from(DEFAULT_EXPORT), PathBuf::from(DEFAULT_ASSETS));
     while let Some(flag) = args.next() {
@@ -76,5 +87,54 @@ async fn main() -> anyhow::Result<()> {
     for (issue, v) in report["issues"].as_object().into_iter().flatten() {
         println!("  {issue}: {}", v["count"]);
     }
+    Ok(())
+}
+
+async fn import_philia(args: Vec<String>) -> anyhow::Result<()> {
+    let mut dir = std::env::var("ASTRA_PHILIA_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from(std::env::var("HOME").unwrap_or_default()).join("Immersion/Anki"));
+    let mut files = Vec::new();
+    let mut with_media = true;
+    let mut it = args.into_iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--dir" => dir = it.next().unwrap_or_else(|| usage()).into(),
+            "--no-media" => with_media = false,
+            f if f.ends_with(".apkg") => files.push(PathBuf::from(f)),
+            _ => usage(),
+        }
+    }
+    if files.is_empty() {
+        files = philia::DEFAULT_FILES.iter().map(|f| dir.join(f)).filter(|p| p.is_file()).collect();
+        anyhow::ensure!(!files.is_empty(), "no Philia Space .apkg exports in {}", dir.display());
+    }
+
+    let config = Config::from_env()?;
+    let db = astra_db::connect(&config.database_url).await?;
+    let media_dir = config.data_dir.join("deck");
+    let scratch = std::env::temp_dir().join(format!("astra-import-{}", std::process::id()));
+    std::fs::create_dir_all(&scratch)?;
+    for file in &files {
+        let name = file.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_owned();
+        let imported = philia::load(file, &scratch).await?;
+        let (copied, present) = if with_media { philia::copy_media(file, &imported.media, &media_dir)? } else { (0, 0) };
+        astra_db::deck::replace_source(&db, &name, &imported.notes).await?;
+        let mut per: std::collections::BTreeMap<(String, String), (usize, std::collections::BTreeSet<String>)> = Default::default();
+        for n in &imported.notes {
+            let e = per.entry((n.deck.clone(), n.level.clone())).or_default();
+            e.0 += 1;
+            e.1.insert(n.lesson_key.clone());
+        }
+        println!("{name}");
+        for ((deck, level), (cards, lessons)) in &per {
+            println!("  {deck} {level}: {cards} cards in {} lessons", lessons.len());
+        }
+        println!("  media: {copied} copied, {present} already in {}", media_dir.display());
+        if !imported.skipped_types.is_empty() {
+            println!("  skipped note types: {:?}", imported.skipped_types);
+        }
+    }
+    let _ = std::fs::remove_dir_all(&scratch);
     Ok(())
 }

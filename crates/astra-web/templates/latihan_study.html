@@ -1,0 +1,71 @@
+{% extends "study_base.html" %}
+{% block title %}{{ lesson }} · {{ title }} · {% endblock %}
+{% block body_class %}practice-study{% endblock %}
+{% block nav %}<div class="paper-nav"><a href="{{ back_href }}">← {{ title }} {{ level }}</a><span lang="ja">{{ lesson }}{% if let Some(s) = lesson_sub %} · {{ s }}{% endif %}</span></div>{% endblock %}
+{% block content %}
+<div class="practice-bar">
+  <span class="practice-count" id="study-count">{{ cards.len() }}</span>
+  <span class="practice-bar-actions">
+    <button type="button" class="practice-toggle" id="toggle-furigana" aria-pressed="true">ふりがな</button>
+    <button type="button" class="practice-toggle" id="toggle-translation" aria-pressed="true">{{ chrome.tr.t("latihan.translation") }}</button>
+    <a class="grade-button practice-quiz-link" href="{{ quiz_href }}">{{ chrome.tr.t("latihan.start_quiz") }}</a>
+  </span>
+</div>
+<main id="content" class="practice-page practice-cards" data-deck="{{ deck }}" translate="no">
+  {% for c in cards %}
+  <article class="study-card{% if !c.state.is_empty() %} is-{{ c.state }}{% endif %}" id="card-{{ c.number }}" data-number="{{ c.number }}" data-note="{{ c.id }}">
+    <header class="study-head">
+      <span class="study-number">{{ c.number }} / {{ cards.len() }}</span>
+      <h2 class="study-word" lang="ja">{{ c.head|safe }}</h2>
+      <p class="study-reading">
+        {% if !c.reading.is_empty() %}<span lang="ja">{{ c.reading }}</span>{% endif %}
+        {% if !c.pitch.is_empty() %}<span class="study-pitch" title="{{ chrome.tr.t("latihan.pitch") }}">{{ c.pitch }}</span>{% endif %}
+        {% if !c.pos.is_empty() %}<span class="study-pos">{{ c.pos }}</span>{% endif %}
+        {% if let Some(a) = c.audio %}<button type="button" class="play" data-audio="{{ a }}" aria-label="{{ chrome.tr.t("latihan.play") }}">▶</button>{% endif %}
+      </p>
+      <p class="study-meaning">{{ c.meaning|safe }}</p>
+      {% if c.state == "weak" %}<p class="study-state weak">{{ chrome.tr.t("latihan.state_weak") }}</p>{% else if c.state == "known" %}<p class="study-state ok">{{ chrome.tr.t("latihan.state_known") }}</p>{% endif %}
+    </header>
+    {% if !c.formula.is_empty() %}<section class="study-block"><h3>{{ chrome.tr.t("latihan.formula") }}</h3><div lang="ja">{{ c.formula|safe }}</div></section>{% endif %}
+    {% if !c.notes.is_empty() %}<section class="study-block"><h3>{{ chrome.tr.t("latihan.notes") }}</h3><div>{{ c.notes|safe }}</div></section>{% endif %}
+    {% if !c.nuance.is_empty() %}<section class="study-block"><h3>{{ chrome.tr.t("latihan.nuance") }}</h3><div>{{ c.nuance|safe }}</div></section>{% endif %}
+    {% if !c.related.is_empty() %}
+    <section class="study-block"><h3>{{ chrome.tr.t("latihan.related") }}</h3>
+      <ul class="study-related">{% for r in c.related %}<li><small>{{ r.label }}</small> <span lang="ja">{{ r.word|safe }}</span> {{ r.meaning }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    {% if !c.examples.is_empty() %}
+    <section class="study-block"><h3>{{ chrome.tr.t("latihan.examples") }}</h3>
+      <ol class="study-examples">
+        {% for e in c.examples %}
+        <li><p class="jp" lang="ja">{{ e.jp|safe }}{% if let Some(a) = e.audio %} <button type="button" class="play" data-audio="{{ a }}" aria-label="{{ chrome.tr.t("latihan.play") }}">▶</button>{% endif %}</p><p class="tr">{{ e.tr|safe }}</p></li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+    {% if !c.clips.is_empty() %}
+    <section class="study-block"><h3>{{ chrome.tr.t("latihan.clips") }}</h3>
+      <div class="study-clips">
+        {% for k in c.clips %}
+        <figure class="study-clip">
+          {% if let Some(p) = k.picture %}<img src="{{ p }}" alt="" loading="lazy">{% endif %}
+          <figcaption>
+            <p class="jp" lang="ja">{{ k.jp|safe }}{% if let Some(a) = k.audio %} <button type="button" class="play" data-audio="{{ a }}" aria-label="{{ chrome.tr.t("latihan.play") }}">▶</button>{% endif %}</p>
+            <p class="tr">{{ k.tr|safe }}</p>
+            {% if !k.source.is_empty() %}<p class="src" lang="ja">{{ k.source }}</p>{% endif %}
+          </figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </article>
+  {% endfor %}
+  <nav class="study-nav js-only" aria-label="{{ chrome.tr.t("latihan.cards_nav") }}">
+    <button type="button" id="study-prev">← {{ chrome.tr.t("latihan.prev") }}</button>
+    <button type="button" id="study-next">{{ chrome.tr.t("latihan.next") }} →</button>
+  </nav>
+  <p class="study-end"><a class="grade-button" href="{{ quiz_href }}">{{ chrome.tr.t("latihan.start_quiz") }}</a></p>
+</main>
+<script src="/_astra/practice.js?v={{ asset_version }}" defer></script>
+{% endblock %}

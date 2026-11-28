@@ -249,10 +249,10 @@ pub struct MessagePage {
     pub message: String,
 }
 
-/// One choice on the home menu (a hanafuda card like the reader's level cards).
+/// One choice on a menu page (home, practice hub): a card with a vertical word.
 pub struct MenuCard {
     /// `None`: not available yet.
-    pub href: Option<&'static str>,
+    pub href: Option<String>,
     /// Large label drawn on the card.
     pub kanji: &'static str,
     pub label: String,
@@ -260,8 +260,117 @@ pub struct MenuCard {
 }
 
 #[derive(Template)]
-#[template(path = "home.html")]
-pub struct HomePage {
+#[template(path = "menu.html")]
+pub struct MenuPage {
     pub chrome: Chrome,
+    pub title: String,
+    pub subtitle: String,
+    pub foot: String,
+    /// Link back up, `(href, label)`.
+    pub back: Option<(String, String)>,
     pub cards: Vec<MenuCard>,
+}
+
+// ---------------------------------------------------------------- practice (Kotoba, Bunpou)
+
+pub struct LevelTab {
+    pub level: String,
+    pub href: String,
+    pub active: bool,
+}
+
+pub struct LessonTile {
+    pub href: String,
+    pub label: String,
+    pub sub: Option<String>,
+    /// Known share, 0–100.
+    pub pct: i64,
+    pub cards_text: String,
+    pub known_text: Option<String>,
+    pub weak_text: Option<String>,
+}
+
+pub struct LessonGroup {
+    pub title: String,
+    pub tiles: Vec<LessonTile>,
+}
+
+#[derive(Template)]
+#[template(path = "latihan_deck.html")]
+pub struct DeckPage {
+    pub chrome: Chrome,
+    pub title: String,
+    pub intro: String,
+    pub levels: Vec<LevelTab>,
+    pub level: String,
+    pub groups: Vec<LessonGroup>,
+    pub logged_in: bool,
+}
+
+pub struct ExampleView {
+    pub jp: String,
+    pub tr: String,
+    pub audio: Option<String>,
+}
+
+pub struct ClipView {
+    pub jp: String,
+    pub tr: String,
+    pub picture: Option<String>,
+    pub audio: Option<String>,
+    pub source: String,
+}
+
+pub struct RelatedView {
+    pub label: String,
+    pub word: String,
+    pub meaning: String,
+}
+
+pub struct StudyCard {
+    pub id: String,
+    pub number: usize,
+    pub head: String,
+    pub reading: String,
+    pub pitch: String,
+    pub audio: Option<String>,
+    pub pos: String,
+    pub meaning: String,
+    pub notes: String,
+    pub formula: String,
+    pub nuance: String,
+    pub related: Vec<RelatedView>,
+    pub examples: Vec<ExampleView>,
+    pub clips: Vec<ClipView>,
+    /// `known`, `weak` or empty.
+    pub state: &'static str,
+}
+
+#[derive(Template)]
+#[template(path = "latihan_study.html")]
+pub struct StudyPage {
+    pub chrome: Chrome,
+    pub deck: String,
+    pub title: String,
+    pub level: String,
+    pub lesson: String,
+    pub lesson_sub: Option<String>,
+    pub back_href: String,
+    pub quiz_href: String,
+    pub cards: Vec<StudyCard>,
+    pub asset_version: String,
+}
+
+#[derive(Template)]
+#[template(path = "latihan_quiz.html")]
+pub struct QuizPage {
+    pub chrome: Chrome,
+    pub title: String,
+    pub level: String,
+    pub lesson: String,
+    pub back_href: String,
+    pub study_href: String,
+    /// Questions and answer cards for practice.js (already safe inside `<script>`).
+    pub data_json: String,
+    pub asset_version: String,
 }

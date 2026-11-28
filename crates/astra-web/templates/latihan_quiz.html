@@ -1,0 +1,21 @@
+{% extends "study_base.html" %}
+{% block title %}{{ chrome.tr.t("latihan.quiz") }} {{ lesson }} · {{ title }} · {% endblock %}
+{% block body_class %}practice-quiz{% endblock %}
+{% block nav %}<div class="paper-nav"><a href="{{ back_href }}">← {{ title }} {{ level }}</a><span lang="ja">{{ chrome.tr.t("latihan.quiz") }} · {{ lesson }}</span></div>{% endblock %}
+{% block content %}
+<div class="practice-bar">
+  <span class="practice-count" id="quiz-count"></span>
+  <span class="practice-progress" aria-hidden="true"><span id="quiz-meter"></span></span>
+  <span class="practice-bar-actions">
+    <button type="button" class="practice-toggle" id="toggle-furigana" aria-pressed="true">ふりがな</button>
+    <a class="practice-toggle" href="{{ study_href }}">{{ chrome.tr.t("latihan.study") }}</a>
+  </span>
+</div>
+<main id="content" class="practice-page" translate="no">
+  <section class="quiz" id="quiz" aria-live="polite">
+    <noscript><p class="practice-notice">{{ chrome.tr.t("latihan.needs_js") }}</p></noscript>
+  </section>
+</main>
+<script id="quiz-data" type="application/json">{{ data_json|safe }}</script>
+<script src="/_astra/practice.js?v={{ asset_version }}" defer></script>
+{% endblock %}

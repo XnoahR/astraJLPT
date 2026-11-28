@@ -67,6 +67,7 @@ async fn main() -> anyhow::Result<()> {
         reader_chrome: Arc::new(reader_chrome),
         site: ServeDir::new(site_dir),
         bank_media: ServeDir::new(config.data_dir.join("bank")),
+        deck_media: ServeDir::new(config.data_dir.join("deck")),
         reader: Arc::new(reader),
         config: Arc::new(config),
         catalog: Arc::new(catalog),

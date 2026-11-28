@@ -1,0 +1,35 @@
+{% extends "study_base.html" %}
+{% block title %}{{ title }} {{ level }} · {% endblock %}
+{% block nav %}<div class="paper-nav"><a href="/latihan">← {{ chrome.tr.t("latihan.title") }}</a></div>{% endblock %}
+{% block content %}
+<main id="content" class="practice-page" translate="no">
+  <header class="practice-head">
+    <h1>{{ title }}</h1>
+    <p class="practice-intro">{{ intro }}</p>
+    <nav class="practice-levels" aria-label="Level">
+      {% for l in levels %}<a href="{{ l.href }}"{% if l.active %} aria-current="page"{% endif %}>{{ l.level }}</a>{% endfor %}
+    </nav>
+  </header>
+  {% if !logged_in %}<p class="practice-notice">{{ chrome.tr.t("latihan.login_needed") }}</p>{% endif %}
+  {% if groups.is_empty() %}<p class="practice-notice">{{ chrome.tr.t("latihan.no_data") }}</p>{% endif %}
+  {% for g in groups %}
+  <section class="practice-group">
+    <h2>{{ g.title }}</h2>
+    <div class="practice-lessons">
+      {% for t in g.tiles %}
+      <a class="practice-lesson" href="{{ t.href }}">
+        <span class="practice-lesson-label" lang="ja">{{ t.label }}</span>
+        {% if let Some(s) = t.sub %}<span class="practice-lesson-sub">{{ s }}</span>{% endif %}
+        <span class="practice-meter" aria-hidden="true"><span style="width: {{ t.pct }}%"></span></span>
+        <span class="practice-lesson-stats">
+          <span>{{ t.cards_text }}</span>
+          {% if let Some(k) = t.known_text %}<span class="ok">{{ k }}</span>{% endif %}
+          {% if let Some(w) = t.weak_text %}<span class="weak">{{ w }}</span>{% endif %}
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</main>
+{% endblock %}

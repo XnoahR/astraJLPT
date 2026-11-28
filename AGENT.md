@@ -33,7 +33,7 @@ Kerjakan hanya fase yang sedang aktif di roadmap. Fitur yang berstatus ditunda j
 - Error di `astra-web` memakai `AppError` (`src/error.rs`); pesan untuk user ditulis dalam bahasa user lewat i18n.
 - Kode, nama, dan komentar ditulis dalam bahasa Inggris. Dokumen di `docs/`, `BRIEF.md`, dan `AGENT.md` ditulis dalam bahasa Indonesia.
 - Setiap perubahan perilaku disertai tes. Tes DB memakai `astra_db::connect_memory()`.
-- Path HTTP baru harus berada di bawah `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt`, atau `/admin`. Path lain jatuh ke reader (`src/site.rs`). Pengecualian: `/` adalah menu awal AstraRust; katalog reader tetap di `/index.html`.
+- Path HTTP baru harus berada di bawah `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt`, `/latihan`, atau `/admin`. Path lain jatuh ke reader (`src/site.rs`). Pengecualian: `/` adalah menu awal AstraRust; katalog reader tetap di `/index.html`.
 - Mode belajar baru masuk ke menu awal lewat `MENU` di `src/routes/home.rs` (lihat PRD 006).
 - Fitur baru dibuat MVC: model di `astra-db`/`astra-core`, controller di `src/routes/`, view Askama di `templates/`. Halaman berbentuk paper memakai `reader_base.html` dan kelas CSS reader (`.paper`, `.question`, `.options-grid`, ...).
 
@@ -70,6 +70,12 @@ Catatan lingkungan: folder ini ada di drive NTFS (`fuseblk`). Mode file Unix (mi
 - Bank soal di-import sekali dari LyraPhi (`astra-import lyraphi`); perbaikan data dilakukan di importer, lalu import dijalankan ulang (aman diulang).
 - Kunci jawaban tidak boleh ada di halaman ujian sebelum dikumpulkan; tes `e2e/jlpt.test.cjs` memeriksanya.
 - Halaman berbentuk paper memakai perabot reader (`src/reader_chrome.rs`: stylesheet, panel pengaturan, `app.js`) yang diambil dari halaman paper reader saat server mulai. Jangan menyalin markup reader ke template; `app.js` berjalan tanpa data paper, dan `exam.js` mencegat event jawaban di `window` supaya `app.js` tidak menilainya.
+
+## Latihan Kotoba dan Bunpou
+
+- Deck Philia Space diimpor dari ekspor `.apkg` (`astra-import philia`, default `~/Immersion/Anki`). Data dirapikan di importer (`philia.rs`), bukan di database; import aman diulang.
+- Kartu disimpan sebagai JSON `astra_core::deck::Card`; soal kuis dibuat di `astra_core::deck::quiz`. Jenis soal baru ditambahkan di sana.
+- Kuis latihan boleh mengirim kunci jawaban ke browser (bukan ujian); yang dicatat hanya jawaban pertama per kartu.
 
 ## Tes browser
 

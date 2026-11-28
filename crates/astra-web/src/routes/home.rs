@@ -7,11 +7,11 @@ use crate::error::AppResult;
 use crate::i18n::tr;
 use crate::session::MaybeUser;
 use crate::state::AppState;
-use crate::views::{render, Chrome, HomePage, MenuCard};
+use crate::views::{render, Chrome, MenuCard, MenuPage};
 
 /// (link, word on the card, i18n key); no link: coming later.
 const MENU: [(Option<&str>, &str, &str); 4] = [
-    (Some("/index.html"), "練習", "practice"),
+    (Some("/latihan"), "練習", "practice"),
     (Some("/jlpt"), "試験", "exam"),
     (None, "単語", "flashcard"),
     (None, "復習", "review"),
@@ -23,11 +23,11 @@ pub async fn page(State(state): State<AppState>, user: MaybeUser) -> AppResult<H
     let cards = MENU
         .iter()
         .map(|&(href, kanji, key)| MenuCard {
-            href,
+            href: href.map(str::to_owned),
             kanji,
             label: tr(&format!("home.{key}")),
             description: tr(&format!("home.{key}_desc")),
         })
         .collect();
-    render(&HomePage { chrome, cards })
+    render(&MenuPage { chrome, title: tr("home.title"), subtitle: tr("home.subtitle"), foot: tr("home.foot"), back: None, cards })
 }

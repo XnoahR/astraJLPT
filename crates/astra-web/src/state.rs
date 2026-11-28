@@ -22,6 +22,8 @@ pub struct AppState {
     pub reader: Arc<ReaderIndex>,
     /// The reader's page furniture for JLPT mode pages.
     pub reader_chrome: Arc<crate::reader_chrome::ReaderChrome>,
+    /// Practice deck media (`<data dir>/deck/`).
+    pub deck_media: ServeDir,
     /// JLPT mode media (`<data dir>/bank/`).
     pub bank_media: ServeDir,
 }

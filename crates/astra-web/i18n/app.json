@@ -724,8 +724,8 @@
     "en": "Practice"
   },
   "home.practice_desc": {
-    "id": "Kerjakan paper JLPT per level dan tahun, dengan pembahasan langsung.",
-    "en": "Work through JLPT papers by level and year, with instant feedback."
+    "id": "Paper JLPT, kosakata, dan tata bahasa: pelajari, lalu uji dirimu.",
+    "en": "JLPT papers, vocabulary and grammar: study, then test yourself."
   },
   "home.exam": {
     "id": "Ujian",
@@ -754,5 +754,265 @@
   "home.foot": {
     "id": "Latihan memakai paper astraJLPT; ujian memakai bank soal. Progres tersimpan di akunmu.",
     "en": "Practice uses the astraJLPT papers; exams use the question bank. Progress is saved to your account."
+  },
+  "latihan.title": {
+    "id": "Latihan",
+    "en": "Practice"
+  },
+  "latihan.subtitle": {
+    "id": "Pilih bahan latihannya.",
+    "en": "Choose what to practise."
+  },
+  "latihan.foot": {
+    "id": "Kotoba dan Bunpou memakai deck Anki Philia Space; progresnya tersimpan di akunmu.",
+    "en": "Kotoba and Bunpou use the Philia Space Anki decks; progress is saved to your account."
+  },
+  "latihan.paper": {
+    "id": "Paper",
+    "en": "Papers"
+  },
+  "latihan.paper_desc": {
+    "id": "Paper JLPT per level dan tahun, dengan pembahasan langsung.",
+    "en": "JLPT papers by level and year, with instant feedback."
+  },
+  "latihan.kotoba": {
+    "id": "Kotoba",
+    "en": "Kotoba"
+  },
+  "latihan.kotoba_desc": {
+    "id": "Kosakata N5–N3 per bab: arti, audio, contoh kalimat, dan klip anime, lalu kuis.",
+    "en": "N5–N3 vocabulary by lesson: meaning, audio, examples and anime clips, then a quiz."
+  },
+  "latihan.bunpou": {
+    "id": "Bunpou",
+    "en": "Bunpou"
+  },
+  "latihan.bunpou_desc": {
+    "id": "Pola tata bahasa N5–N1 dengan rumus, nuansa, dan contoh, lalu kuis.",
+    "en": "N5–N1 grammar patterns with formation, nuance and examples, then a quiz."
+  },
+  "latihan.kanji": {
+    "id": "Kanji",
+    "en": "Kanji"
+  },
+  "latihan.kanji_desc": {
+    "id": "Bacaan dan arti kanji per level.",
+    "en": "Kanji readings and meanings by level."
+  },
+  "latihan.intro.kotoba": {
+    "id": "Kosakata dari deck Philia Space Kotoba: Minna no Nihongo untuk N5–N4, Soumatome per tema untuk N3. Pilih bab, pelajari kartunya, lalu kerjakan kuisnya.",
+    "en": "Vocabulary from the Philia Space Kotoba deck: Minna no Nihongo for N5–N4, Soumatome themes for N3. Pick a lesson, study its cards, then take the quiz."
+  },
+  "latihan.intro.bunpou": {
+    "id": "Pola tata bahasa dari deck Philia Space Bunpou: Minna no Nihongo, Soumatome, dan 日本語の森. Pilih bagian, pelajari polanya, lalu kerjakan kuisnya.",
+    "en": "Grammar patterns from the Philia Space Bunpou deck: Minna no Nihongo, Soumatome and 日本語の森. Pick a part, study its patterns, then take the quiz."
+  },
+  "latihan.group.minna": {
+    "id": "Minna no Nihongo",
+    "en": "Minna no Nihongo"
+  },
+  "latihan.group.soumatome": {
+    "id": "Soumatome",
+    "en": "Soumatome"
+  },
+  "latihan.group.mori": {
+    "id": "日本語の森",
+    "en": "日本語の森"
+  },
+  "latihan.group.other": {
+    "id": "Lainnya",
+    "en": "Other"
+  },
+  "latihan.cards": {
+    "id": "{n} kartu",
+    "en": "{n} cards"
+  },
+  "latihan.known": {
+    "id": "{n} hafal",
+    "en": "{n} known"
+  },
+  "latihan.weak": {
+    "id": "{n} perlu diulang",
+    "en": "{n} to review"
+  },
+  "latihan.login_needed": {
+    "id": "Masuk dulu untuk belajar dan mengerjakan kuis; progresmu disimpan di akun.",
+    "en": "Log in to study and take quizzes; your progress is saved to your account."
+  },
+  "latihan.no_data": {
+    "id": "Deck belum di-import. Jalankan astra-import philia.",
+    "en": "The decks are not imported yet. Run astra-import philia."
+  },
+  "latihan.study": {
+    "id": "Pelajari",
+    "en": "Study"
+  },
+  "latihan.quiz": {
+    "id": "Kuis",
+    "en": "Quiz"
+  },
+  "latihan.start_quiz": {
+    "id": "Mulai kuis",
+    "en": "Start quiz"
+  },
+  "latihan.prev": {
+    "id": "Sebelumnya",
+    "en": "Previous"
+  },
+  "latihan.next": {
+    "id": "Berikutnya",
+    "en": "Next"
+  },
+  "latihan.cards_nav": {
+    "id": "Kartu",
+    "en": "Cards"
+  },
+  "latihan.translation": {
+    "id": "Terjemahan",
+    "en": "Translation"
+  },
+  "latihan.pitch": {
+    "id": "Aksen nada",
+    "en": "Pitch accent"
+  },
+  "latihan.play": {
+    "id": "Putar audio",
+    "en": "Play audio"
+  },
+  "latihan.formula": {
+    "id": "Rumus",
+    "en": "Formation"
+  },
+  "latihan.notes": {
+    "id": "Catatan",
+    "en": "Notes"
+  },
+  "latihan.nuance": {
+    "id": "Nuansa",
+    "en": "Nuance"
+  },
+  "latihan.related": {
+    "id": "Kata terkait",
+    "en": "Related words"
+  },
+  "latihan.examples": {
+    "id": "Contoh kalimat",
+    "en": "Examples"
+  },
+  "latihan.clips": {
+    "id": "Dari anime",
+    "en": "From anime"
+  },
+  "latihan.rel.sin": {
+    "id": "sinonim",
+    "en": "synonym"
+  },
+  "latihan.rel.ant": {
+    "id": "antonim",
+    "en": "antonym"
+  },
+  "latihan.rel.rel": {
+    "id": "terkait",
+    "en": "related"
+  },
+  "latihan.state_known": {
+    "id": "Terakhir dijawab benar",
+    "en": "Last answered right"
+  },
+  "latihan.state_weak": {
+    "id": "Terakhir dijawab salah, ulangi ya",
+    "en": "Last answered wrong, review it"
+  },
+  "latihan.needs_js": {
+    "id": "Kuis butuh JavaScript.",
+    "en": "The quiz needs JavaScript."
+  },
+  "quiz.ask_meaning": {
+    "id": "Apa artinya?",
+    "en": "What does it mean?"
+  },
+  "quiz.ask_reverse": {
+    "id": "Kata mana yang artinya ini?",
+    "en": "Which word means this?"
+  },
+  "quiz.ask_reverse_bunpou": {
+    "id": "Pola mana yang artinya ini?",
+    "en": "Which pattern means this?"
+  },
+  "quiz.ask_reading": {
+    "id": "Bagaimana cara bacanya? Ketik dengan romaji atau kana.",
+    "en": "How is it read? Type in romaji or kana."
+  },
+  "quiz.ask_listen": {
+    "id": "Kata mana yang kamu dengar?",
+    "en": "Which word do you hear?"
+  },
+  "quiz.ask_blank": {
+    "id": "Pilih yang paling tepat untuk mengisi kalimat ini.",
+    "en": "Choose what best fills the blank."
+  },
+  "quiz.again": {
+    "id": "Coba lagi soal ini.",
+    "en": "Try this one again."
+  },
+  "quiz.check": {
+    "id": "Periksa",
+    "en": "Check"
+  },
+  "quiz.right": {
+    "id": "Benar!",
+    "en": "Correct!"
+  },
+  "quiz.wrong": {
+    "id": "Belum tepat.",
+    "en": "Not quite."
+  },
+  "quiz.answer_was": {
+    "id": "Jawaban: {a}",
+    "en": "Answer: {a}"
+  },
+  "quiz.later": {
+    "id": "Soal ini akan muncul lagi di akhir.",
+    "en": "This one comes back at the end."
+  },
+  "quiz.next": {
+    "id": "Lanjut",
+    "en": "Next"
+  },
+  "quiz.finish": {
+    "id": "Selesai",
+    "en": "Finish"
+  },
+  "quiz.play": {
+    "id": "Putar audio",
+    "en": "Play audio"
+  },
+  "quiz.progress": {
+    "id": "{i} / {n}",
+    "en": "{i} / {n}"
+  },
+  "quiz.done": {
+    "id": "Kuis selesai",
+    "en": "Quiz finished"
+  },
+  "quiz.score": {
+    "id": "Benar di percobaan pertama: {c} dari {n}",
+    "en": "Right on the first try: {c} of {n}"
+  },
+  "quiz.missed": {
+    "id": "Perlu diulang",
+    "en": "To review"
+  },
+  "quiz.retry": {
+    "id": "Kuis lagi",
+    "en": "Quiz again"
+  },
+  "quiz.study": {
+    "id": "Pelajari lagi",
+    "en": "Study again"
+  },
+  "quiz.list": {
+    "id": "Daftar bab",
+    "en": "Lessons"
   }
 }

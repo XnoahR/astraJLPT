@@ -1,0 +1,31 @@
+{% extends "study_base.html" %}
+{% block title %}{% if back.is_some() %}{{ title }} · {% endif %}{% endblock %}
+{% block body_class %}astra-home{% endblock %}
+{% block nav %}{% if let Some((href, label)) = back %}<div class="paper-nav"><a href="{{ href }}">← {{ label }}</a></div>{% endif %}{% endblock %}
+{% block content %}
+<main id="content" class="entrance" translate="no">
+  <div class="entrance-title">
+    <span class="ornament" aria-hidden="true">✧</span>
+    <h1>{{ title }}</h1>
+    <p>{{ subtitle }}</p>
+  </div>
+  <nav class="level-grid astra-menu-grid" aria-label="{{ title }}">
+    {% for c in cards %}
+    {% if let Some(href) = c.href %}
+    <a class="level-card astra-menu-card" href="{{ href }}">
+    {% else %}
+    <div class="level-card astra-menu-card is-soon" aria-disabled="true">
+    {% endif %}
+      <span class="astra-menu-art" aria-hidden="true">
+        <span class="astra-menu-ornament">✧</span>
+        <span class="astra-menu-kanji" lang="ja">{{ c.kanji }}</span>
+        <span class="astra-menu-ornament">✧</span>
+      </span>
+      <span class="level-card-caption">{{ c.label }} {% if c.href.is_some() %}<span aria-hidden="true">↗</span>{% else %}<span>{{ chrome.tr.t("home.soon") }}</span>{% endif %}</span>
+      <span class="astra-menu-desc">{{ c.description }}</span>
+    {% if c.href.is_some() %}</a>{% else %}</div>{% endif %}
+    {% endfor %}
+  </nav>
+  <div class="entrance-foot"><span>ASTRAJLPT</span><p>{{ foot }}</p></div>
+</main>
+{% endblock %}

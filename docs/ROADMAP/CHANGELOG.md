@@ -13,6 +13,7 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **[PRD 007] Ditambah:** Latihan Kotoba dan Bunpou dari deck Anki Philia Space (`astra-import philia`): hub `/latihan` (Paper, Kotoba, Bunpou, Kanji segera), daftar bab per level dengan progres, halaman Pelajari (kartu satu per satu: arti, audio, pitch, contoh, klip anime, rumus, nuansa; furigana dan terjemahan bisa disembunyikan), kuis 20 soal (pilihan ganda dan ketik cara baca dengan romaji), soal salah diulang, progres per kartu di akun.
 - **[PRD 006] Ditambah:** menu awal di `/` untuk memilih Latihan atau Ujian; Flashcard dan Review tampil sebagai "segera". Katalog level reader pindah ke `/index.html`, logo astraJLPT kembali ke menu.
 - **[PRD 005] Diubah:** mode JLPT sekarang memakai tampilan dan panel pengaturan yang sama dengan mode latihan (tema, ukuran teks, zoom paper, spasi, garis tepi, penanda jawaban), tersimpan bersama pengaturan reader. Kolom pilihan jawaban menyesuaikan lebar layar seperti di reader.
 - **[PRD 005] Diperbaiki:** tampilan mode JLPT yang berantakan. Teks bacaan tidak lagi diulang di setiap soal; kotak kosong bernomor tampil benar; pilihan jawaban tidak terpotong di tengah kata (kolom menurut lebar teks, maksimal 2 di HP); 文章の文法 tanpa teks lengkap dikecualikan; 言い換え kalimat masuk もんだい yang benar; pilihan jenis ujian dan header HP dirapikan.

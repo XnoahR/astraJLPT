@@ -14,12 +14,13 @@ mod admin;
 mod api;
 mod auth;
 mod home;
+mod latihan;
 pub mod jlpt;
 mod me;
 
 /// AstraRust routes. Everything else falls through to the astraJLPT reader
 /// (`site::handler`), so AstraRust paths must not collide with reader files:
-/// they live under `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt` and `/admin`,
+/// they live under `/_astra/`, `/auth/`, `/api/`, `/me/`, `/jlpt`, `/latihan` and `/admin`,
 /// plus `/` itself (the home menu; the reader's catalog stays at `/index.html`).
 pub fn router(state: AppState) -> Router {
     Router::new()
@@ -45,6 +46,13 @@ pub fn router(state: AppState) -> Router {
         .route("/jlpt/r/{id}", get(jlpt::result))
         .route("/jlpt/media/{*path}", get(jlpt::media_file))
         .route("/api/jlpt/{id}/answer", post(jlpt::answer))
+        .route("/latihan", get(latihan::hub))
+        .route("/latihan/media/{file}", get(latihan::media_file))
+        .route("/latihan/{deck}", get(latihan::deck_page))
+        .route("/latihan/{deck}/{level}/{lesson}", get(latihan::study))
+        .route("/latihan/{deck}/{level}/{lesson}/kuis", get(latihan::quiz))
+        .route("/api/latihan/answer", post(latihan::answer))
+        .route("/_astra/practice.js", get(|| asset("text/javascript", site::PRACTICE_JS.to_owned())))
         .route("/admin", get(admin::page))
         .route("/admin/llm", post(admin::save))
         .route("/admin/llm/test", post(admin::test))

@@ -2,11 +2,13 @@
 //!
 //! - [`config`]: environment configuration shared by the web server and the bot.
 //! - [`content`]: loads `editorial-json/` from the astraJLPT-Editorial checkout.
+//! - [`deck`]: study cards from the Philia Space Anki decks and the practice quiz.
 //! - [`grading`]: server-side scoring against the answer keys.
 //! - [`text`]: HTML escaping and HTML-to-plain-text for LLM prompts.
 
 pub mod config;
 pub mod content;
+pub mod deck;
 pub mod exam;
 pub mod grading;
 pub mod reader;

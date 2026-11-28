@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="{{ chrome.tr.code() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}{% endblock %}astraJLPT</title>
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  {# The reader's stylesheets and its catalog settings panel (theme, browser). #}
+  {{ chrome.reader.styles|safe }}
+  {{ chrome.head|safe }}
+</head>
+<body data-theme="astraJLPT_dark" class="catalog-page astra-study {% block body_class %}{% endblock %}">
+  <script>
+    /* Saved theme before the first paint; app.js keeps it in sync afterwards. */
+    try {
+      const p = JSON.parse(localStorage.getItem('astraJLPT:web:v1:preferences'));
+      const v = p && p.remember === true && p.values ? p.values : {};
+      if (typeof v.theme === 'string') document.body.dataset.theme = v.theme;
+      if (localStorage.getItem('astra:practice:furigana') === 'hide') document.body.classList.add('hide-furigana');
+    } catch (e) {}
+  </script>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="topbar" id="page-top" tabindex="-1">
+    <a class="wordmark" id="brand" href="/">astra<span>JLPT</span></a>
+    {% block nav %}{% endblock %}
+    {{ chrome.reader.catalog_settings|safe }}
+  </header>
+  {% block content %}{% endblock %}
+  <div class="toast" hidden id="toast" role="status"></div>
+  <script id="page-data" type="application/json">{}</script>
+  {{ chrome.reader.scripts|safe }}
+</body>
+</html>

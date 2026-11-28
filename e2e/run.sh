@@ -9,6 +9,11 @@ port="${ASTRA_E2E_PORT:-8790}"
 data="$(mktemp -d)"
 trap 'kill "$server" 2>/dev/null || true; rm -rf "$data"' EXIT
 
+# The practice test needs the Philia Space decks (cards only, no media).
+if [ -d "${ASTRA_PHILIA_DIR:-$HOME/Immersion/Anki}" ]; then
+  (cd "$root" && ASTRA_DATA_DIR="$data" ./target/debug/astra-import philia --no-media >/dev/null)
+fi
+
 # The JLPT mode test needs the question bank; import it when the source is here.
 if [ -f "$root/../Philia-Space/tools/migrate-ayumu/output/mondaiPhi_questions.sql" ]; then
   (cd "$root" && ASTRA_DATA_DIR="$data" ./target/debug/astra-import lyraphi >/dev/null)

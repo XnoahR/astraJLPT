@@ -25,12 +25,13 @@ pub const ASTRA_CSS: &str = include_str!("../assets/astra.css");
 pub const I18N_JS: &str = include_str!("../assets/i18n.js");
 pub const PROGRESS_JS: &str = include_str!("../assets/progress.js");
 pub const EXAM_JS: &str = include_str!("../assets/exam.js");
+pub const PRACTICE_JS: &str = include_str!("../assets/practice.js");
 
 /// Cache-busting token for the embedded assets.
 /// Version token for `?v=` on embedded assets.
 pub static ASSET_VERSION: LazyLock<String> = LazyLock::new(|| {
     let mut h = DefaultHasher::new();
-    (ASTRA_JS, ASTRA_CSS, I18N_JS, PROGRESS_JS, EXAM_JS, i18n::READER_ID).hash(&mut h);
+    (ASTRA_JS, ASTRA_CSS, I18N_JS, PROGRESS_JS, EXAM_JS, PRACTICE_JS, i18n::READER_ID).hash(&mut h);
     format!("{:012x}", h.finish() & 0xffff_ffff_ffff)
 });
 
