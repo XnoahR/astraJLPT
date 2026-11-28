@@ -6,15 +6,13 @@
   <meta name="color-scheme" content="dark light">
   <title>{% block title %}{% endblock %} · astraJLPT</title>
   <link rel="icon" href="/assets/favicon.png" type="image/png">
-  <link rel="stylesheet" href="/assets/fonts.css">
-  <link rel="stylesheet" href="/assets/themes.css">
-  <link rel="stylesheet" href="/assets/answer-marking.css">
-  <link rel="stylesheet" href="/assets/site.css">
+  {# The reader's own stylesheets, as linked by its paper pages. #}
+  {{ chrome.reader.styles|safe }}
   {{ chrome.head|safe }}
 </head>
 <body data-theme="astraJLPT_dark" data-marking="cell" class="reader-page astra-paper-page">
   <script>
-    /* Theme and answer marking chosen in the reader settings. */
+    /* Saved theme and answer marking before the first paint; app.js keeps them in sync afterwards. */
     try {
       const p = JSON.parse(localStorage.getItem('astraJLPT:web:v1:preferences'));
       const v = p && p.remember === true && p.values ? p.values : {};
@@ -22,10 +20,15 @@
       if (typeof v.marking === 'string') document.body.dataset.marking = v.marking;
     } catch (e) {}
   </script>
-  <header class="topbar">
-    <a class="wordmark" href="/">astra<span>JLPT</span></a>
-    <div class="paper-nav"><a href="/jlpt">{{ chrome.tr.t("jlpt.title") }}</a></div>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="topbar" id="page-top" tabindex="-1">
+    <a class="wordmark" href="/" id="brand">astra<span>JLPT</span></a>
+    <div class="paper-nav"><a href="/jlpt">← {{ chrome.tr.t("jlpt.title") }}</a><span>{% block crumb %}{% endblock %}</span></div>
   </header>
   {% block content %}{% endblock %}
+  <div class="toast" hidden id="toast" role="status"></div>
+  {# No paper data: app.js runs its settings (theme, text size, zoom, spacing, marking) without practice grading. #}
+  <script id="page-data" type="application/json">{}</script>
+  {{ chrome.reader.scripts|safe }}
 </body>
 </html>

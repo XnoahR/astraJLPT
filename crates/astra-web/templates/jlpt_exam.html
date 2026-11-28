@@ -1,16 +1,20 @@
 {% extends "reader_base.html" %}
 {% block title %}{{ title }}{% endblock %}
+{% block crumb %}{{ title }}{% endblock %}
 {% block content %}
 <div class="reader-subbar astra-exam-bar">
-  <div class="reader-start"><span class="astra-exam-name">{{ title }}</span></div>
-  <nav class="section-nav">
+  <div class="reader-start">
+    <a aria-label="Return to top" class="return-top" href="#page-top" title="Return to top">↑<span class="return-top-label">top</span></a>
+    <span class="timer-banner"><span id="exam-timer" class="astra-exam-timer" role="timer" aria-live="off"></span></span>
+  </div>
+  <nav aria-label="Jump to subject" class="section-nav">
     {% for s in sections %}<a href="#{{ s.anchor }}">{{ s.short }}</a>{% endfor %}
   </nav>
   <div class="reader-actions">
     <output id="exam-progress" class="astra-exam-progress" aria-live="polite">0/{{ total }}</output>
-    <span id="exam-timer" class="astra-exam-timer" role="timer"></span>
     <span id="exam-save" class="astra-exam-save" aria-live="polite"></span>
-    <button id="exam-submit" type="button" class="astra-btn primary">{{ chrome.tr.t("jlpt.submit") }}</button>
+    <button id="exam-submit" type="button" class="grade-button">{{ chrome.tr.t("jlpt.submit") }}</button>
+    {{ chrome.reader.settings|safe }}
   </div>
 </div>
 <main class="paper-stage" id="content">
@@ -21,7 +25,7 @@
         data-text-no-limit="{{ chrome.tr.t("jlpt.no_limit") }}" data-text-timeup="{{ chrome.tr.t("jlpt.time_up") }}">
     {% include "jlpt_paper.html" %}
     <div class="astra-exam-end">
-      <button type="submit" class="astra-btn primary" id="exam-submit-end">{{ chrome.tr.t("jlpt.submit") }}</button>
+      <button type="submit" class="grade-button" id="exam-submit-end">{{ chrome.tr.t("jlpt.submit") }}</button>
     </div>
   </form>
 </main>

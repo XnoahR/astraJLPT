@@ -105,6 +105,7 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Sesi ujian | `crates/astra-db/src/exam.rs`, migrasi `0005_exam.sql` | aktif |
 | Controller mode JLPT (MVC) | `crates/astra-web/src/routes/jlpt.rs` | aktif |
 | View mode JLPT | `crates/astra-web/templates/jlpt_*.html`, `reader_base.html` | aktif |
+| Perabot reader (CSS, panel pengaturan, `app.js`) untuk halaman berbentuk paper | `crates/astra-web/src/reader_chrome.rs` | aktif |
 | Script halaman ujian (simpan jawaban, timer, kumpulkan) | `crates/astra-web/assets/exam.js` | aktif |
 | Aset (audio, gambar, transkrip) | `data/bank/`, disajikan di `/jlpt/media/` untuk user login | aktif |
 

@@ -20,6 +20,8 @@ pub struct AppState {
     pub site: ServeDir,
     /// Units, storage keys and answer keys as the reader uses them (progress).
     pub reader: Arc<ReaderIndex>,
+    /// The reader's page furniture for JLPT mode pages.
+    pub reader_chrome: Arc<crate::reader_chrome::ReaderChrome>,
     /// JLPT mode media (`<data dir>/bank/`).
     pub bank_media: ServeDir,
 }

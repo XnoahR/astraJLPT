@@ -75,12 +75,7 @@ fn instruction(kind: &str) -> &'static str {
     }
 }
 
-/// Options per row on a phone: two only for short options.
-fn option_columns_narrow(options: &[BankOption]) -> u8 {
-    if option_columns(options) == 4 { 2 } else { 1 }
-}
-
-/// Options per row, from the longest option text (like the reader's 4/2/1 layouts).
+/// Options per row wanted (`data-native-cols`), from the longest option text.
 fn option_columns(options: &[BankOption]) -> u8 {
     let longest = options
         .iter()
@@ -101,10 +96,11 @@ fn option_columns(options: &[BankOption]) -> u8 {
         })
         .max()
         .unwrap_or(0);
-    // A 4-column cell holds about 4 characters at the paper's width, a 2-column cell about 12.
+    // The layout the text asks for; the reader's app.js measures the options
+    // and lowers it (4 → 2 → 1) until nothing wraps at the current width.
     match longest {
-        0..=4 => 4,
-        5..=12 => 2,
+        0..=8 => 4,
+        9..=20 => 2,
         _ => 1,
     }
 }
@@ -187,7 +183,6 @@ fn build_paper(
                 audio,
                 images: q.images().iter().map(|i| media(i)).collect(),
                 columns: option_columns(opts),
-                columns_narrow: option_columns_narrow(opts),
                 answered: chosen.is_some(),
                 reveal,
                 correct: reveal && chosen == Some(q.answer),
@@ -345,7 +340,7 @@ pub async fn take(State(state): State<AppState>, user: MaybeUser, Path(id): Path
     let (questions, options, passages) = load_exam(&state, &ids).await?;
     let sections = build_paper(&questions, &options, &passages, &s.answers(), false);
     let page = ExamPage {
-        chrome: Chrome::new(&state, &user, &format!("/jlpt/s/{id}")),
+        chrome: Chrome::paper(&state, &user, &format!("/jlpt/s/{id}")),
         id,
         title: format!("{} · {}", s.level, Template::parse(&s.template).map(template_label).unwrap_or_default()),
         total: questions.len(),
@@ -425,7 +420,7 @@ pub async fn result(State(state): State<AppState>, user: MaybeUser, Path(id): Pa
     let scores: Vec<SectionScore> = s.sections.as_deref().and_then(|j| serde_json::from_str(j).ok()).unwrap_or_default();
     let row = result_row(&s);
     render(&ResultPage {
-        chrome: Chrome::new(&state, &user, &format!("/jlpt/r/{id}")),
+        chrome: Chrome::paper(&state, &user, &format!("/jlpt/r/{id}")),
         title: row.title.clone(),
         score: row.score,
         pct: row.pct,
@@ -471,7 +466,8 @@ mod tests {
     #[test]
     fn columns_follow_option_length() {
         assert_eq!(option_columns(&[opt("山"), opt("<u>川</u>")]), 4);
+        assert_eq!(option_columns(&[opt("にわたって"), opt("abcdefghijklmnop")]), 4);
         assert_eq!(option_columns(&[opt("聞いてもらうことで")]), 2);
-        assert_eq!(option_columns(&[opt("今では携帯電話にはいろいろな用事がある。")]), 1);
+        assert_eq!(option_columns(&[opt("今では携帯電話にはいろいろな用事があるそうです。")]), 1);
     }
 }

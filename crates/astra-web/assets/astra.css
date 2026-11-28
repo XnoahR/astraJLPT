@@ -233,7 +233,6 @@
 
 /* ---- JLPT mode (paper built from the question bank) ---- */
 .astra-paper-page .paper-stage { padding-bottom: 80px; }
-.astra-bank-paper { --body-pt: 12; }
 .astra-section-title {
   font-family: Heading, sans-serif;
   font-size: calc(var(--point) * 14);
@@ -242,14 +241,16 @@
   padding-bottom: .4em;
   border-bottom: 1px solid currentColor;
 }
-.astra-bank-paper .exam-section + .exam-section { margin-top: calc(var(--point) * 46); }
-.astra-bank-paper .section-heading { margin-top: calc(var(--point) * 26); margin-bottom: calc(var(--point) * 12); }
-.astra-bank-paper .question { margin: calc(var(--point) * 16) 0; }
-.astra-bank-paper .q-stem { gap: .8em; }
+.astra-bank-paper .exam-section + .exam-section { margin-top: calc(var(--point) * 40 * var(--block-preset, 1) * var(--block-adjust, 1)); }
+.astra-bank-paper .section-heading { margin-top: calc(var(--point) * 22 * var(--block-preset, 1) * var(--block-adjust, 1)); }
 .astra-bank-paper .question-content:empty { min-height: 1.2em; }
-.astra-bank-paper .options-grid { margin: .35em 0 0 2.6em; row-gap: .1em; }
 .astra-bank-paper .option-text:empty { display: none; }
-.astra-media { margin: 0 0 .5em 2.6em; }
+.astra-media { margin: 0 0 .5em 2.2em; }
+/* Settings that only make sense for the reader's own papers. */
+.astra-paper-page .settings-tabs label:has(input[value="timer"]),
+.astra-paper-page section[data-settings="timer"],
+.astra-paper-page section[data-settings="marking"] > .setting-row,
+.astra-paper-page .rubi-setting { display: none; }
 .bank-blank::before { content: "（　　　）"; }
 .bank-slot {
   display: inline-block;
@@ -270,14 +271,12 @@
 .astra-figure { display: block; max-width: min(100%, 520px); height: auto; margin: .5em 0; border-radius: 4px; background: #fff; }
 .astra-audio { display: block; width: min(420px, 100%); margin: .2em 0 .6em; }
 .astra-context { margin-bottom: .4em; }
-.astra-exam-bar { justify-content: space-between; }
-.astra-exam-name { color: var(--text); font-weight: 600; }
-.astra-exam-timer { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--text); min-width: 5.5em; text-align: right; }
+.astra-exam-timer { font-variant-numeric: tabular-nums; }
 .astra-exam-timer.low { color: var(--wrong); }
-.astra-exam-save { font-size: 11px; min-width: 6em; }
+.astra-exam-save { min-width: 5em; }
+.astra-exam-progress { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .astra-exam-save.saved { color: var(--correct); }
 .astra-exam-save.error { color: var(--wrong); }
-.astra-exam-bar .astra-btn { padding: 5px 14px; }
 .astra-exam-end { display: flex; justify-content: center; margin: 40px 0 0; }
 .astra-dialog { max-width: 440px; }
 .astra-dialog h2 { margin-top: 0; }
@@ -297,13 +296,15 @@
 .astra-jlpt-link { color: var(--text); text-decoration: none; }
 .astra-jlpt-link:hover { color: var(--accent); }
 @media (max-width: 650px) {
-  /* one-row header on exam pages: the widget already links to Mode JLPT */
-  .astra-paper-page .topbar { flex-wrap: nowrap; min-height: 0; height: 60px; padding-top: 0; padding-bottom: 0; }
-  .astra-paper-page .topbar .paper-nav { display: none; }
-  .astra-bank-paper .options-grid { grid-template-columns: repeat(var(--option-columns-narrow, 2), minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  /* Room for the timer, progress, submit and settings on a phone. */
+  .astra-exam-bar .section-nav,
+  .astra-exam-bar .astra-exam-save,
+  .astra-exam-bar .return-top-label { display: none; }
+  .astra-exam-bar .grade-button { padding: 4px 10px; }
 }
 @media (max-width: 760px) {
-  .astra-exam-bar .section-nav { display: none; }
   .astra-review { margin-left: 0; }
   .astra-media, .astra-bank-paper .options-grid { margin-left: 0; }
 }

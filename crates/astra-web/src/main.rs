@@ -12,6 +12,7 @@ use tracing_subscriber::EnvFilter;
 mod error;
 mod i18n;
 mod labels;
+mod reader_chrome;
 pub mod routes;
 mod session;
 mod site;
@@ -61,7 +62,9 @@ async fn main() -> anyhow::Result<()> {
     anyhow::ensure!(site_dir.join("index.html").is_file(), "no astraJLPT reader at {}", site_dir.display());
     let reader = ReaderIndex::load(&site_dir)?;
     tracing::info!("reader index: {} papers", reader.units().len());
+    let reader_chrome = reader_chrome::ReaderChrome::load(&site_dir, &reader)?;
     let state = AppState {
+        reader_chrome: Arc::new(reader_chrome),
         site: ServeDir::new(site_dir),
         bank_media: ServeDir::new(config.data_dir.join("bank")),
         reader: Arc::new(reader),

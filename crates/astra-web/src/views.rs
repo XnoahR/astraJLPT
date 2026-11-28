@@ -19,12 +19,21 @@ pub struct Chrome {
     pub tr: Tr,
     /// `<head>` additions: config for the account widget, styles, scripts.
     pub head: String,
+    /// The reader's stylesheets, settings panel and scripts (paper-shaped pages).
+    pub reader: std::sync::Arc<crate::reader_chrome::ReaderChrome>,
 }
 
 impl Chrome {
     pub fn new(state: &AppState, user: &MaybeUser, next: &str) -> Self {
         let lang = i18n::current();
-        Self { tr: Tr(lang), head: site::snippet(state, user, lang, next, false, None) }
+        Self { tr: Tr(lang), head: site::snippet(state, user, lang, next, false, None), reader: state.reader_chrome.clone() }
+    }
+
+    /// For pages shaped like a reader paper: the reader's settings panel is
+    /// translated like on the reader itself.
+    pub fn paper(state: &AppState, user: &MaybeUser, next: &str) -> Self {
+        let lang = i18n::current();
+        Self { tr: Tr(lang), head: site::snippet(state, user, lang, next, true, None), reader: state.reader_chrome.clone() }
     }
 }
 
@@ -156,9 +165,8 @@ pub struct QuestionView {
     pub context_html: Option<String>,
     pub audio: Option<String>,
     pub images: Vec<String>,
+    /// Options per row the text wants; the reader's app.js lowers it to what fits.
     pub columns: u8,
-    /// Columns on a phone (at most 2).
-    pub columns_narrow: u8,
     pub answered: bool,
     pub reveal: bool,
     pub correct: bool,

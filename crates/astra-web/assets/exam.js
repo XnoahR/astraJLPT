@@ -64,13 +64,21 @@
     return flushing;
   }
 
-  form.addEventListener('change', (e) => {
+  // The reader's app.js also runs on this page (for its settings panel) and
+  // would treat a choice as a practice answer. Answers belong to the exam:
+  // take them first, at the window, and keep them from reaching app.js.
+  const ours = (e) => e.target instanceof HTMLInputElement && e.target.classList.contains('answer-radio') && form.contains(e.target);
+  window.addEventListener('change', (e) => {
+    if (!ours(e)) return;
+    e.stopPropagation();
     const input = e.target;
-    if (!input.classList.contains('answer-radio')) return;
     pending.set(input.name, Number(input.value));
     updateProgress();
     flush();
-  });
+  }, true);
+  for (const type of ['click', 'keydown', 'keyup']) {
+    window.addEventListener(type, (e) => { if (ours(e)) e.stopPropagation(); }, true);
+  }
 
   // ---- timer ----------------------------------------------------------
   const fmt = (ms) => {

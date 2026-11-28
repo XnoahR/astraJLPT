@@ -1,4 +1,4 @@
-<div class="paper astra-bank-paper">
+<div class="paper astra-bank-paper" lang="ja" style="{{ chrome.reader.paper_style }}">
   {% for s in sections %}
   <section class="exam-section" id="{{ s.anchor }}">
     <h2 class="astra-section-title" lang="ja">{{ s.heading }}</h2>
@@ -15,7 +15,7 @@
       </div>
       {% endif %}
       {% if let Some(q) = it.question %}
-      <article class="question{% if q.reveal %} astra-reviewed{% if q.correct %} is-correct{% else %} is-wrong{% endif %}{% endif %}" id="q-{{ q.id }}" data-question-id="{{ q.id }}" lang="ja">
+      <article data-native-cols="{{ q.columns }}" class="question{% if q.reveal %} astra-reviewed{% if q.correct %} is-correct{% else %} is-wrong{% endif %}{% endif %}" id="q-{{ q.id }}" data-question-id="{{ q.id }}" lang="ja">
         <span aria-hidden="true" class="margin-answer"></span>
         {% if q.audio.is_some() || !q.images.is_empty() %}
         <div class="astra-media">
@@ -30,7 +30,7 @@
             {{ q.prompt_html|safe }}
           </div>
         </div>
-        <div class="options-grid" role="radiogroup" aria-labelledby="stem-{{ q.id }}" style="--option-columns: {{ q.columns }}; --option-columns-narrow: {{ q.columns_narrow }}">
+        <div class="options-grid" role="radiogroup" aria-labelledby="stem-{{ q.id }}" style="--option-columns: {{ q.columns }}">
           {% for o in q.options %}
           <div class="option-item">
             <input class="answer-radio" type="radio" id="{{ q.id }}-{{ o.value }}" name="{{ q.id }}" value="{{ o.value }}"{% if o.checked %} checked{% endif %}{% if q.reveal %} disabled data-correct="{% if o.is_key %}true{% else %}false{% endif %}"{% if o.show_key %} data-spoiled{% endif %}{% endif %}>

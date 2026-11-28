@@ -68,6 +68,7 @@ Catatan lingkungan: folder ini ada di drive NTFS (`fuseblk`). Mode file Unix (mi
 
 - Bank soal di-import sekali dari LyraPhi (`astra-import lyraphi`); perbaikan data dilakukan di importer, lalu import dijalankan ulang (aman diulang).
 - Kunci jawaban tidak boleh ada di halaman ujian sebelum dikumpulkan; tes `e2e/jlpt.test.cjs` memeriksanya.
+- Halaman berbentuk paper memakai perabot reader (`src/reader_chrome.rs`: stylesheet, panel pengaturan, `app.js`) yang diambil dari halaman paper reader saat server mulai. Jangan menyalin markup reader ke template; `app.js` berjalan tanpa data paper, dan `exam.js` mencegat event jawaban di `window` supaya `app.js` tidak menilainya.
 
 ## Tes browser
 

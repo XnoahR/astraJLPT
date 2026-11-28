@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+regex.workspace = true
 astra-core.workspace = true
 astra-db.workspace = true
 astra-llm.workspace = true

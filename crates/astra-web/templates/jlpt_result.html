@@ -1,6 +1,19 @@
 {% extends "reader_base.html" %}
 {% block title %}{{ title }}{% endblock %}
+{% block crumb %}{{ chrome.tr.t("jlpt.result.title") }} · {{ title }}{% endblock %}
 {% block content %}
+<div class="reader-subbar astra-exam-bar">
+  <div class="reader-start">
+    <a aria-label="Return to top" class="return-top" href="#page-top" title="Return to top">↑<span class="return-top-label">top</span></a>
+  </div>
+  <nav aria-label="Jump to subject" class="section-nav">
+    {% for s in sections %}<a href="#{{ s.anchor }}">{{ s.short }}</a>{% endfor %}
+  </nav>
+  <div class="reader-actions">
+    <output class="astra-exam-progress">{{ score }} · {{ pct }}</output>
+    {{ chrome.reader.settings|safe }}
+  </div>
+</div>
 <main class="paper-stage" id="content">
   <div class="astra-result">
     <p class="astra-muted">{{ chrome.tr.t("jlpt.result.title") }} · {{ title }}</p>

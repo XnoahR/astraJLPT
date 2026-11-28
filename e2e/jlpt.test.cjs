@@ -23,7 +23,10 @@ test('JLPT mode: start, answer, resume, submit, review', async (t) => {
     await page.click('#jlpt-start button.astra-btn.primary');
     await page.waitForURL(/\/jlpt\/s\/\d+/);
 
-    assert.ok(!(await page.content()).includes('data-correct'), 'no answer keys before submitting');
+    // (the reader's settings panel has sample answer markings; only the paper matters)
+    const paperHtml = await page.locator('.paper').evaluate((p) => p.outerHTML);
+    assert.ok(!/data-correct|data-key=/.test(paperHtml), 'no answer keys before submitting');
+    assert.equal(await page.locator('#settings').count(), 1, 'the reader settings panel is on the page');
     const total = await page.locator('article.question').count();
     assert.ok(total >= 30, 'about 30 questions');
     assert.match(await page.locator('#exam-timer').innerText(), /^0:(19|20):\d\d$/);
@@ -34,6 +37,7 @@ test('JLPT mode: start, answer, resume, submit, review', async (t) => {
     for (let i = 0; i < 4; i++) await qs.nth(i).locator('input[value="2"]').check({ force: true });
     await page.waitForTimeout(1200);
     assert.equal(await page.locator('#exam-progress').innerText(), `4/${total}`);
+    assert.equal(await page.locator('.question .option-feedback:visible').evaluateAll((f) => f.filter((x) => getComputedStyle(x, '::after').content.match(/[✓×]/)).length), 0, 'answers are not graded during the exam');
     await page.reload();
     assert.equal(await page.locator('.answer-radio:checked').count(), 4, 'answers survive a reload');
 
