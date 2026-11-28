@@ -13,6 +13,7 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-28
 
+- **Rilis:** astraJLPT online di https://astra.philiaspace.my.id (VPS, systemd + Caddy, backup database tiap 6 jam ke bucket). LyraPhi dihentikan; container dan volume datanya disimpan (restart policy `no`).
 - **[PRD 008] Ditambah:** backup database ke bucket (`backups/`, privat): `astra-import db-backup`, `db-backups`, `db-restore`; timer systemd tiap 6 jam, simpan 14 hari.
 - **Ditambah:** berkas deploy di `deploy/` (systemd, timer backup, Caddy untuk `astra.philiaspace.my.id`, skrip update). Repo GitHub `XnoahR/astraJLPT`: `dev` untuk kerja, `main` untuk rilis.
 - **[PRD 004] Diubah:** pengaturan LLM di `/admin` menjadi beberapa profil provider berurutan dengan cadangan otomatis. Preset Anthropic, OpenAI, OpenRouter, OpenCode Zen, OpenCode Go, Command Code, Gemini, Ollama, plus Custom (format, base URL, header bebas). Format baru OpenAI Responses. Tombol "Muat daftar" mengambil model dari provider. Tes per profil dan tes urutan.
