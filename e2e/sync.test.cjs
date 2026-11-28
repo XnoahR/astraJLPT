@@ -59,3 +59,40 @@ test('two devices, conflicts, live update, progress page', async () => {
   }
   assert.deepEqual(errors, []);
 });
+
+test('settings → browser → forget all saved data keeps the account progress', async () => {
+  const errors = [];
+  const browser = await launch();
+  try {
+    const page = await device(browser, 'forget', errors);
+    await login(page, 'e2e-forget-' + Date.now());
+    await page.waitForTimeout(1000);
+    await answer(page, 0, 3); await answer(page, 1, 2); await page.waitForTimeout(300); await flush(page);
+
+    // The reader's own buttons: open settings, Browser tab, forget, confirm.
+    await page.click('#settings > summary');
+    await page.locator('input[name=settings-view][value=browser]').check({ force: true });
+    await page.click('#forget');
+    await page.click('#forget-dialog .warning-confirm');
+    await page.waitForTimeout(300);
+    await reload(page);
+    assert.equal(await answered(page), '', 'this browser is empty and saving is off');
+
+    // Saving back on: the account's answers come back, nothing is overwritten.
+    await page.click('#settings > summary');
+    await page.locator('input[name=settings-view][value=browser]').check({ force: true });
+    await page.locator('#remember').check();
+    await page.keyboard.press('Escape');
+    await reload(page);
+    assert.equal(await answered(page), 'q001,q002', 'answers restored from the account');
+    await answer(page, 4, 1); await page.waitForTimeout(300); await flush(page);
+
+    const other = await device(browser, 'forget-2', errors);
+    await other.context().addCookies(await page.context().cookies());
+    await reload(other);
+    assert.equal(await answered(other), 'q001,q002,q005', 'the account kept every answer');
+  } finally {
+    await browser.close();
+  }
+  assert.deepEqual(errors, []);
+});

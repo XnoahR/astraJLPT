@@ -57,6 +57,10 @@
     return hash(JSON.stringify(paper && paper.answers ? paper.answers : null));
   };
   const isEmpty = (r) => r.paper === null && r.timer === null;
+  const hasAnswers = (r) => {
+    const paper = parse(r.paper);
+    return !!(paper && paper.answers && Object.keys(paper.answers).length);
+  };
   const writeLocal = (r) => {
     for (const k of ['paper', 'timer']) {
       if (r[k] === null) store.removeItem(KEYS[k]);
@@ -90,6 +94,10 @@
     if (state && state.user !== cfg.user.id) {
       writeLocal(server ? server.raw : { paper: null, timer: null });
       state = null;
+    } else if (server !== null && !hasAnswers(local) && hasAnswers(server.raw)) {
+      // This browser holds no answers (new device, or "forget all saved data")
+      // while the account does: restore them instead of saving an empty record.
+      writeLocal(server.raw);
     } else {
       // Identical answers on the server are not a conflict: the previous page's
       // last save (sent while closing) arrived, only its response was lost.

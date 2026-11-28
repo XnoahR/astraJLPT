@@ -52,6 +52,12 @@ fn contained(old: Option<&str>, new: Option<&str>) -> bool {
     old.iter().all(|(id, a)| new.get(id).is_some_and(|b| b.get("selected") == a.get("selected")))
 }
 
+/// `new` no longer answers a question `old` answered (a changed choice is not a drop).
+fn drops_answers(old: Option<&str>, new: Option<&str>) -> bool {
+    let (old, new) = (answers(old), answers(new));
+    old.iter().any(|(id, _)| new.get(id).is_none())
+}
+
 pub struct Snapshot<'a> {
     pub paper_json: Option<&'a str>,
     pub timer_json: Option<&'a str>,
@@ -134,6 +140,10 @@ pub async fn save(
             if !contained(e.paper_json.as_deref(), snapshot.paper_json) {
                 archive_tx(&mut tx, user_id, unit, e.paper_json.as_deref(), e.timer_json.as_deref(), Some(e.updated_at), "conflict", now).await?;
             }
+        } else if drops_answers(e.paper_json.as_deref(), snapshot.paper_json) {
+            // Answers disappear (cleared on purpose, or a wiped browser saving an
+            // empty record): keep the replaced version so it can be recovered.
+            archive_tx(&mut tx, user_id, unit, e.paper_json.as_deref(), e.timer_json.as_deref(), Some(e.updated_at), "replaced", now).await?;
         }
     }
 
@@ -255,5 +265,23 @@ mod tests {
         archive(&db, u.id, "N5_x", &snap("{\"local\":true}"), "import").await.unwrap();
         assert_eq!(history_count(&db, u.id, "N5_x").await.unwrap(), 2);
         assert_eq!(list(&db, u.id).await.unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn dropping_answers_keeps_the_old_version() {
+        let db = crate::connect_memory().await.unwrap();
+        let u = users::upsert(&db, "dev:b", "b", None).await.unwrap();
+        let change = |base| Change { base, answers_changed: true, changed_at: None };
+        let at = |o: SaveOutcome| match o {
+            SaveOutcome::Saved { updated_at } => updated_at,
+            SaveOutcome::ServerNewer(_) => panic!("expected Saved"),
+        };
+        let t1 = at(save(&db, u.id, "u", &snap("{\"answers\":{\"q\":{\"selected\":1},\"r\":{\"selected\":2}}}"), Counts::default(), change(None)).await.unwrap());
+        // Changing a choice is not a drop: no history.
+        let t2 = at(save(&db, u.id, "u", &snap("{\"answers\":{\"q\":{\"selected\":3},\"r\":{\"selected\":2}}}"), Counts::default(), change(Some(t1))).await.unwrap());
+        assert_eq!(history_count(&db, u.id, "u").await.unwrap(), 0);
+        // A wiped browser saving an empty record: the answers are archived first.
+        at(save(&db, u.id, "u", &snap("{\"answers\":{},\"position\":120}"), Counts::default(), change(Some(t2))).await.unwrap());
+        assert_eq!(history_count(&db, u.id, "u").await.unwrap(), 1);
     }
 }

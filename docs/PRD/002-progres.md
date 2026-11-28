@@ -45,3 +45,4 @@ Reader lama menyimpan jawaban, timer, dan posisi baca di `localStorage`. Datanya
 |---|---|
 | 2026-11-28 | Dibuat |
 | 2026-11-28 | Selesai. Indeks reader (`page-data` + `assets/questions/*.js`) dipakai untuk menilai, sama seperti reader. Progres server disisipkan ke halaman paper dan dicocokkan oleh `progress.js` sebelum `app.js` berjalan. Aturan konflik dipertajam: hanya jawaban yang dihitung, versi yang tercakup tidak diarsip, server menolak kiriman usang (409). Halaman `/me/progress`. Diuji dengan tes unit dan tes browser dua perangkat (`e2e/`) |
+| 2026-11-28 | Diperbaiki: setelah "forget all saved data" lalu "remember this browser" diaktifkan lagi, browser kosong menimpa jawaban di akun. Sekarang browser tanpa jawaban memuat jawaban dari akun, dan server mengarsipkan (`replaced`) versi yang jawabannya hilang |
