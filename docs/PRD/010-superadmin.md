@@ -37,3 +37,4 @@ Setelah situs dibuka untuk komunitas Philia Space, pemilik perlu melihat siapa s
 | Tanggal | Perubahan |
 |---|---|
 | 2026-11-29 | Dibuat dan selesai: daftar dan detail user, role admin/user, blokir |
+| 2026-11-29 | Detail user ditambah riwayat per soal, kartu, dan log aktivitas (PRD 011) |

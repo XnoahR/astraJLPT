@@ -49,7 +49,8 @@ Sumber data di luar folder ini: `../astraJLPT-Editorial/` (`editorial-json/` unt
 | `/` | menu awal (MVC); katalog reader ada di `/index.html` |
 | `/me/*` | halaman milik user yang login (`/me/progress`) |
 | `/admin`, `/admin/llm/*` | admin: profil provider LLM, pengaturan umum, pemakaian |
-| `/admin/raychi`, `/admin/raychi/*` | konsol superadmin: kelola user (PRD 010) |
+| `/admin/raychi`, `/admin/raychi/*` | konsol superadmin: kelola user, riwayat pengerjaan (PRD 010, 011) |
+| `/leaderboard`, `/leaderboard/*` | leaderboard (PRD 012) |
 | `/jlpt`, `/jlpt/*` | mode JLPT (MVC); `/api/jlpt/*` untuk simpan jawaban |
 | `/latihan`, `/latihan/*` | latihan: hub, Kotoba dan Bunpou (MVC); `/api/latihan/answer` untuk progres kuis |
 | `/admin` | pengaturan AI |
@@ -81,6 +82,9 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Konsol superadmin: login password, sesi di memori, pembatasan login | `crates/astra-web/src/superadmin.rs`, `src/routes/superadmin.rs`, `templates/superadmin_*.html` | aktif |
 | Hash password Argon2id; `astra-import admin-hash` | `crates/astra-core/src/password.rs`, `crates/astra-import/src/main.rs` | aktif |
 | Role dan blokir user, daftar user untuk konsol | `crates/astra-db/src/users.rs`, migrasi `0008_user_role.sql` | aktif |
+| Log aktivitas dan hitungan jawaban harian | `crates/astra-db/src/activity.rs`, migrasi `0009_activity.sql`; pencatat `crates/astra-web/src/track.rs` | aktif |
+| Leaderboard (ujian per level, minggu ini, kartu hafal) | `crates/astra-db/src/leaderboard.rs`, `crates/astra-web/src/routes/leaderboard.rs`, `templates/leaderboard.html` | aktif |
+| Waktu WIB (hari, awal minggu, jam) | `crates/astra-core/src/time.rs` | aktif |
 | Tabel user (termasuk `lang`) dan sesi | `crates/astra-db/src/users.rs`, `sessions.rs` | aktif |
 | Penolakan POST lintas situs | `crates/astra-web/src/routes/mod.rs` (`same_origin`) | aktif |
 

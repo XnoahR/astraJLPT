@@ -10,9 +10,10 @@ use crate::state::AppState;
 use crate::views::{render, Chrome, MenuCard, MenuPage};
 
 /// (link, word on the card, i18n key); no link: coming later.
-const MENU: [(Option<&str>, &str, &str); 4] = [
+const MENU: [(Option<&str>, &str, &str); 5] = [
     (Some("/latihan"), "練習", "practice"),
     (Some("/jlpt"), "試験", "exam"),
+    (Some("/leaderboard"), "順位", "leaderboard"),
     (None, "単語", "flashcard"),
     (None, "復習", "review"),
 ];

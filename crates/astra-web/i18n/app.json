@@ -1562,5 +1562,257 @@
   "auth.blocked": {
     "id": "Akun ini diblokir dan tidak bisa login. Hubungi pengurus Philia Space kalau menurutmu ini keliru.",
     "en": "This account is blocked and cannot sign in. Contact the Philia Space staff if you think this is a mistake."
+  },
+  "super.act.study": {
+    "id": "Pelajari",
+    "en": "Study"
+  },
+  "super.act.quiz": {
+    "id": "Kuis",
+    "en": "Quiz"
+  },
+  "super.act.paper": {
+    "id": "Paper",
+    "en": "Paper"
+  },
+  "super.act.exam_start": {
+    "id": "Mulai ujian",
+    "en": "Exam started"
+  },
+  "super.act.exam_finish": {
+    "id": "Selesai ujian",
+    "en": "Exam finished"
+  },
+  "super.act.exam_review": {
+    "id": "Buka pembahasan",
+    "en": "Opened review"
+  },
+  "super.act.other": {
+    "id": "Lainnya",
+    "en": "Other"
+  },
+  "super.act.times": {
+    "id": "dibuka {n}×",
+    "en": "opened {n}×"
+  },
+  "super.act.quiz_detail": {
+    "id": "{right} benar · {wrong} salah",
+    "en": "{right} right · {wrong} wrong"
+  },
+  "super.act.paper_detail": {
+    "id": "{answered}/{total} dijawab · {correct} benar",
+    "en": "{answered}/{total} answered · {correct} right"
+  },
+  "super.act.exam_detail": {
+    "id": "nilai {correct}/{total}",
+    "en": "score {correct}/{total}"
+  },
+  "super.activity": {
+    "id": "Aktivitas",
+    "en": "Activity"
+  },
+  "super.activity_hint": {
+    "id": "Waktu dalam WIB. Kegiatan yang sama dalam 30 menit digabung jadi satu baris. Dicatat sejak fitur ini dirilis.",
+    "en": "Times in WIB (UTC+7). The same activity within 30 minutes is merged into one line. Recorded since this feature was released."
+  },
+  "super.ans.right": {
+    "id": "Benar",
+    "en": "Right"
+  },
+  "super.ans.wrong": {
+    "id": "Salah",
+    "en": "Wrong"
+  },
+  "super.ans.stale": {
+    "id": "Soal sudah berubah",
+    "en": "Question changed"
+  },
+  "super.ans.unscored": {
+    "id": "Tanpa kunci",
+    "en": "Unscored"
+  },
+  "super.ans.open": {
+    "id": "Belum dijawab",
+    "en": "Not answered"
+  },
+  "super.ans.first_yes": {
+    "id": "Benar",
+    "en": "Right"
+  },
+  "super.ans.first_no": {
+    "id": "Salah",
+    "en": "Wrong"
+  },
+  "super.col.no": {
+    "id": "No",
+    "en": "No"
+  },
+  "super.col.domain": {
+    "id": "Bagian",
+    "en": "Section"
+  },
+  "super.col.chosen": {
+    "id": "Jawaban",
+    "en": "Answer"
+  },
+  "super.col.key": {
+    "id": "Kunci",
+    "en": "Key"
+  },
+  "super.col.result": {
+    "id": "Hasil",
+    "en": "Result"
+  },
+  "super.col.first": {
+    "id": "Percobaan pertama",
+    "en": "First try"
+  },
+  "super.col.card": {
+    "id": "Kartu",
+    "en": "Card"
+  },
+  "super.col.right_n": {
+    "id": "Benar",
+    "en": "Right"
+  },
+  "super.col.wrong_n": {
+    "id": "Salah",
+    "en": "Wrong"
+  },
+  "super.col.last": {
+    "id": "Terakhir",
+    "en": "Last"
+  },
+  "super.paper_summary": {
+    "id": "{answered}/{total} dijawab · {correct} benar · percobaan pertama {first}/{first_total} benar",
+    "en": "{answered}/{total} answered · {correct} right · first try {first}/{first_total} right"
+  },
+  "super.open_paper": {
+    "id": "Buka paper",
+    "en": "Open the paper"
+  },
+  "super.cards": {
+    "id": "Kartu latihan",
+    "en": "Practice cards"
+  },
+  "super.cards_link": {
+    "id": "Lihat per kartu",
+    "en": "Per card"
+  },
+  "super.cards_summary": {
+    "id": "{n} kartu pernah dijawab · {known} terakhir benar · {weak} terakhir salah",
+    "en": "{n} cards answered · {known} last right · {weak} last wrong"
+  },
+  "super.filter.all_decks": {
+    "id": "Semua latihan",
+    "en": "All practice"
+  },
+  "home.leaderboard": {
+    "id": "Peringkat",
+    "en": "Leaderboard"
+  },
+  "home.leaderboard_desc": {
+    "id": "Nilai ujian JLPT, keaktifan minggu ini, dan kartu hafal.",
+    "en": "JLPT exam scores, this week's activity, and known cards."
+  },
+  "lb.title": {
+    "id": "Peringkat",
+    "en": "Leaderboard"
+  },
+  "lb.intro": {
+    "id": "Peringkat komunitas Philia Space. Kamu bisa memilih untuk tidak tampil.",
+    "en": "The Philia Space community ranking. You can choose not to appear."
+  },
+  "lb.login_needed": {
+    "id": "Masuk dengan Discord untuk melihat peringkat.",
+    "en": "Sign in with Discord to see the leaderboard."
+  },
+  "lb.boards": {
+    "id": "Jenis peringkat",
+    "en": "Boards"
+  },
+  "lb.levels": {
+    "id": "Level",
+    "en": "Level"
+  },
+  "lb.board.jlpt": {
+    "id": "Ujian JLPT",
+    "en": "JLPT exam"
+  },
+  "lb.board.week": {
+    "id": "Minggu ini",
+    "en": "This week"
+  },
+  "lb.board.cards": {
+    "id": "Kartu hafal",
+    "en": "Known cards"
+  },
+  "lb.jlpt_note": {
+    "id": "Nilai terbaik tiap orang di ujian Mode JLPT jenis JLPT (ujian lengkap), level {level}. Nilai sama diurutkan dari yang lebih cepat.",
+    "en": "Each person's best score in a full JLPT-type exam at {level}. Equal scores are ordered by time used."
+  },
+  "lb.week_note": {
+    "id": "Jumlah soal paper, ujian, dan kartu latihan yang dijawab sejak Senin {date} (WIB).",
+    "en": "Paper questions, exam questions and practice cards answered since Monday {date} (WIB)."
+  },
+  "lb.cards_note": {
+    "id": "Kartu Kotoba dan Bunpou yang terakhir kali dijawab benar di kuis.",
+    "en": "Kotoba and Bunpou cards whose last quiz answer was right."
+  },
+  "lb.jlpt_sub": {
+    "id": "{correct}/{total} benar · {time} · {date}",
+    "en": "{correct}/{total} right · {time} · {date}"
+  },
+  "lb.week_sub": {
+    "id": "paper {paper} · ujian {exam} · latihan {latihan}",
+    "en": "paper {paper} · exam {exam} · practice {latihan}"
+  },
+  "lb.cards_sub": {
+    "id": "Kotoba {kotoba} · Bunpou {bunpou}",
+    "en": "Kotoba {kotoba} · Bunpou {bunpou}"
+  },
+  "lb.empty.jlpt": {
+    "id": "Belum ada yang menyelesaikan ujian JLPT level {level}.",
+    "en": "Nobody has finished a JLPT-type exam at {level} yet."
+  },
+  "lb.empty.week": {
+    "id": "Belum ada yang menjawab soal minggu ini.",
+    "en": "Nobody has answered anything this week yet."
+  },
+  "lb.empty.cards": {
+    "id": "Belum ada kartu yang hafal.",
+    "en": "No known cards yet."
+  },
+  "lb.go.exam": {
+    "id": "Mulai ujian",
+    "en": "Start an exam"
+  },
+  "lb.go.practice": {
+    "id": "Mulai latihan",
+    "en": "Start practising"
+  },
+  "lb.you": {
+    "id": "kamu",
+    "en": "you"
+  },
+  "lb.self.shown": {
+    "id": "Kamu tampil di peringkat dengan nama Discord-mu.",
+    "en": "You appear on the leaderboard with your Discord name."
+  },
+  "lb.self.not_yet": {
+    "id": "Kamu akan tampil di sini dengan nama Discord-mu setelah ada nilainya.",
+    "en": "You will appear here with your Discord name once you have a result."
+  },
+  "lb.self.hidden": {
+    "id": "Kamu disembunyikan dari peringkat. Hasilmu tetap tersimpan.",
+    "en": "You are hidden from the leaderboard. Your results are still saved."
+  },
+  "lb.hide_me": {
+    "id": "Sembunyikan saya",
+    "en": "Hide me"
+  },
+  "lb.show_me": {
+    "id": "Tampilkan saya",
+    "en": "Show me"
   }
 }

@@ -26,6 +26,7 @@ use tower::ServiceExt;
 
 use astra_core::exam::{self as core_exam, Template};
 use astra_core::{fmt_duration, reader::LEVEL_ORDER};
+use astra_db::activity::Event;
 use astra_db::bank::{self, BankOption, BankPassage, BankQuestion};
 use astra_db::exam::{self, ExamSession, SectionScore};
 use astra_db::progress::now_ms;
@@ -238,8 +239,18 @@ async fn finish(state: &AppState, s: &ExamSession) -> AppResult<()> {
         .into_iter()
         .map(|t| SectionScore { section: t.section, correct: t.correct, total: t.total })
         .collect();
-    exam::finish(&state.db, s.id, &sections).await?;
+    if exam::finish(&state.db, s.id, &sections).await? {
+        let (correct, total) = sections.iter().fold((0, 0), |(c, t), x| (c + x.correct, t + x.total));
+        let reference = s.id.to_string();
+        let label = exam_title(s);
+        let detail = serde_json::json!({ "correct": correct, "total": total });
+        crate::track::event(state, s.user_id, Event { kind: "exam_finish", reference: &reference, label: Some(&label), detail: Some(detail), ..Event::default() }).await;
+    }
     Ok(())
+}
+
+fn exam_title(s: &ExamSession) -> String {
+    format!("{} · {}", s.level, Template::parse(&s.template).map(template_label).unwrap_or_default())
 }
 
 // ---------------------------------------------------------------- pages
@@ -347,6 +358,9 @@ pub async fn start(State(state): State<AppState>, RequireUser(user): RequireUser
     }
     let view = view_or_default(f.view.as_deref());
     let s = exam::create(&state.db, user.user.id, &f.level, template.as_str(), &ids, duration_s, view).await?;
+    let reference = s.id.to_string();
+    let label = exam_title(&s);
+    crate::track::event(&state, user.user.id, Event { kind: "exam_start", reference: &reference, label: Some(&label), ..Event::default() }).await;
     Ok(Redirect::to(&format!("/jlpt/s/{}", s.id)).into_response())
 }
 
@@ -421,8 +435,12 @@ pub async fn answer(
     if !s.question_ids().contains(&req.question_id) || req.choice.is_some_and(|c| !(1..=4).contains(&c)) {
         return Err(AppError::BadRequest(tr("jlpt.err.answer")));
     }
+    let first_answer = req.choice.is_some() && !s.answers().contains_key(&req.question_id);
     if !exam::save_answer(&state.db, &s, &req.question_id, req.choice).await? {
         return Ok((StatusCode::CONFLICT, Json(json!({ "closed": true }))).into_response());
+    }
+    if first_answer {
+        crate::track::answers(&state, user.user.id, "exam", 1).await;
     }
     Ok(Json(json!({ "saved": true })).into_response())
 }
@@ -466,14 +484,24 @@ pub async fn result(State(state): State<AppState>, user: MaybeUser, Path(id): Pa
     if s.status != "completed" {
         return Err(AppError::NotFound);
     }
+    let reference = s.id.to_string();
+    let label = exam_title(&s);
+    crate::track::event(&state, account.user.id, Event { kind: "exam_review", reference: &reference, label: Some(&label), ..Event::default() }).await;
+    let row = result_row(&s);
+    result_page(&state, &user, &s, row.title.clone(), &format!("/jlpt/r/{id}")).await
+}
+
+/// Score and review of a finished exam, with every answer and key. Also used
+/// by the superadmin console (`title` names the user there).
+pub async fn result_page(state: &AppState, user: &MaybeUser, s: &ExamSession, title: String, here: &str) -> AppResult<Html<String>> {
     let ids = s.question_ids();
-    let (questions, options, passages) = load_exam(&state, &ids).await?;
+    let (questions, options, passages) = load_exam(state, &ids).await?;
     let sections = build_paper(&questions, &options, &passages, &s.answers(), true);
     let scores: Vec<SectionScore> = s.sections.as_deref().and_then(|j| serde_json::from_str(j).ok()).unwrap_or_default();
-    let row = result_row(&s);
+    let row = result_row(s);
     render(&ResultPage {
-        chrome: Chrome::paper(&state, &user, &format!("/jlpt/r/{id}")),
-        title: row.title.clone(),
+        chrome: Chrome::paper(state, user, here),
+        title,
         score: row.score,
         pct: row.pct,
         time: row.time,

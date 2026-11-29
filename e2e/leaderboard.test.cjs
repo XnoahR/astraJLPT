@@ -1,0 +1,85 @@
+// PRD 011 + 012: what a user does shows up in the superadmin history, and on
+// the leaderboard (best JLPT-type exam per level, answers this week, hiding).
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { BASE, PAPER, launch, device, login, answer, flush } = require('./lib.cjs');
+
+test('leaderboard and superadmin history', async (t) => {
+  const errors = [];
+  const browser = await launch();
+  try {
+    const page = await device(browser, 'lb', errors);
+    const name = 'e2e-lb-' + Date.now();
+    await login(page, name, '/jlpt');
+    const levels = await page.locator('select[name=level] option').allInnerTexts();
+    if (levels.every((l) => /\(0 /.test(l))) {
+      t.skip('question bank not imported');
+      return;
+    }
+
+    // Two paper answers (q001 right is not assumed: only counted).
+    await page.goto(BASE + PAPER);
+    await page.waitForTimeout(1000);
+    await answer(page, 0, 1); await answer(page, 1, 2); await page.waitForTimeout(300); await flush(page);
+
+    // A full JLPT-type exam at N4 with three answers.
+    await page.goto(BASE + '/jlpt');
+    await page.selectOption('select[name=level]', 'N4');
+    await page.check('input[name=template][value=jlpt]');
+    await page.click('#jlpt-start button.astra-btn.primary');
+    await page.waitForURL(/\/jlpt\/s\/\d+/);
+    const qs = page.locator('article.question');
+    const total = await qs.count();
+    for (let i = 0; i < 3; i++) await qs.nth(i).locator('input[value="1"]').check({ force: true });
+    await page.waitForTimeout(1200);
+    await page.click('#exam-submit');
+    await page.click('#exam-confirm-ok');
+    await page.waitForURL(/\/jlpt\/r\/\d+/);
+
+    // Leaderboard: the menu links to it; the exam is ranked at N4.
+    await page.goto(BASE + '/leaderboard?board=jlpt&level=N4');
+    const mine = page.locator('.lb-row.is-me');
+    assert.equal(await mine.count(), 1, 'ranked on the N4 exam board');
+    assert.match(await mine.locator('.lb-value').innerText(), /^\d+%$/);
+    assert.match(await mine.locator('small').innerText(), new RegExp(`/${total} `));
+    await page.click('.lb-tabs a[href*="board=week"]');
+    assert.equal(await page.locator('.lb-row.is-me .lb-value').innerText(), '5', '2 paper + 3 exam answers this week');
+    assert.match(await page.locator('.lb-row.is-me small').innerText(), /paper 2 · ujian 3/);
+
+    // Hide, then show again.
+    await page.click('.lb-self button[value="1"]');
+    assert.equal(await page.locator('.lb-row.is-me').count(), 0, 'hidden from the board');
+    assert.match(page.url(), /board=week/, 'back on the same board');
+    await page.click('.lb-self button[value="0"]');
+    assert.equal(await page.locator('.lb-row.is-me').count(), 1);
+
+    // Superadmin history.
+    const password = process.env.ASTRA_E2E_SUPER_PASSWORD;
+    if (!password) return;
+    const sup = await device(browser, 'super-history', errors);
+    await sup.goto(BASE + '/admin/raychi');
+    await sup.fill('input[name=password]', password);
+    await sup.click('button.astra-btn.primary');
+    await sup.fill('input[name=q]', name);
+    await sup.click('.super-search button');
+    await sup.click(`.super-user:has-text("${name}")`);
+    const kinds = await sup.locator('.super-act-kind').allInnerTexts();
+    for (const k of ['Paper', 'Mulai ujian', 'Selesai ujian', 'Buka pembahasan']) assert.ok(kinds.includes(k), `activity has "${k}"`);
+
+    await sup.click('.super-act-paper a');
+    await sup.waitForURL(/\/paper\//);
+    assert.ok((await sup.locator('.super-answers tbody tr').count()) > 10, 'every question of the paper');
+    assert.equal(await sup.locator('.super-verdict.ok, .super-verdict.bad').count(), 2, 'the two answers are graded');
+
+    await sup.goBack();
+    await sup.click('.super-act-exam_finish a');
+    await sup.waitForURL(/\/exam\/\d+$/);
+    await sup.waitForLoadState('load');
+    assert.equal(await sup.locator('article.astra-reviewed').count(), total, 'the exam review, with keys');
+    assert.equal(await sup.locator('.answer-radio:checked').count(), 3);
+  } finally {
+    await browser.close();
+  }
+  assert.deepEqual(errors, []);
+});

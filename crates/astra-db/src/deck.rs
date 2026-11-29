@@ -138,6 +138,50 @@ pub async fn record(db: &Db, user: i64, note: &str, ok: bool, now_ms: i64) -> sq
     Ok(())
 }
 
+/// Where a card belongs (for the activity log).
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct Place {
+    pub deck: String,
+    pub level: String,
+    pub lesson_key: String,
+    pub lesson_label: String,
+}
+
+pub async fn place(db: &Db, note: &str) -> sqlx::Result<Option<Place>> {
+    sqlx::query_as::<_, Place>("SELECT deck, level, lesson_key, lesson_label FROM deck_notes WHERE id = ?")
+        .bind(note)
+        .fetch_optional(db)
+        .await
+}
+
+/// A card a user has answered, with their tally.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct UserCard {
+    pub deck: String,
+    pub level: String,
+    pub lesson_label: String,
+    pub head: String,
+    pub correct: i64,
+    pub wrong: i64,
+    pub last_ok: Option<i64>,
+    /// unix ms
+    pub updated_at: i64,
+}
+
+/// Every card the user answered, most recent first (superadmin console).
+pub async fn user_cards(db: &Db, user: i64, deck: Option<&str>) -> sqlx::Result<Vec<UserCard>> {
+    sqlx::query_as::<_, UserCard>(
+        "SELECT n.deck, n.level, n.lesson_label, n.head, p.correct, p.wrong, p.last_ok, p.updated_at
+         FROM deck_progress p JOIN deck_notes n ON n.id = p.note_id
+         WHERE p.user_id = ?1 AND (?2 IS NULL OR n.deck = ?2)
+         ORDER BY p.updated_at DESC",
+    )
+    .bind(user)
+    .bind(deck)
+    .fetch_all(db)
+    .await
+}
+
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct DeckSummary {
     pub deck: String,

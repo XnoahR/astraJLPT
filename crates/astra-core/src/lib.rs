@@ -14,6 +14,7 @@ pub mod grading;
 pub mod password;
 pub mod reader;
 pub mod text;
+pub mod time;
 
 /// Current Unix time in seconds.
 pub fn now() -> i64 {

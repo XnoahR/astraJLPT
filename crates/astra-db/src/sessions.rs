@@ -29,7 +29,7 @@ pub async fn create(db: &Db, user_id: i64) -> sqlx::Result<String> {
 
 pub async fn user_for_token(db: &Db, token: &str) -> sqlx::Result<Option<User>> {
     sqlx::query_as::<_, User>(
-        "SELECT u.id, u.discord_id, u.username, u.avatar_url, u.created_at, u.last_login_at, u.lang, u.role, u.blocked_at
+        "SELECT u.id, u.discord_id, u.username, u.avatar_url, u.created_at, u.last_login_at, u.lang, u.role, u.blocked_at, u.leaderboard_hidden
          FROM sessions s JOIN users u ON u.id = s.user_id
          WHERE s.token_hash = ? AND s.expires_at > ? AND u.blocked_at IS NULL",
     )

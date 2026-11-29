@@ -17,6 +17,8 @@ Satu file per fitur atau area produk. PRD menjelaskan **apa** yang dibangun dan 
 | 008 | [Media di S3](008-media-cloud.md) | 5 | siap, menunggu bucket |
 | 009 | [Tema Philia](009-tema-philia.md) | 5 | selesai |
 | 010 | [Konsol superadmin (kelola user)](010-superadmin.md) | 5 | selesai |
+| 011 | [Riwayat pengerjaan dan log aktivitas](011-riwayat-aktivitas.md) | 5 | selesai |
+| 012 | [Leaderboard](012-leaderboard.md) | 5 | selesai |
 
 Status: **draf** (masih ada pertanyaan terbuka) · **disepakati** (siap dikerjakan) · **dikerjakan** · **selesai** · **ditunda**.
 

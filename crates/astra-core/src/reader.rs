@@ -127,7 +127,52 @@ impl ReaderIndex {
     }
 }
 
+/// One question of a paper as a user answered it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AnswerView {
+    pub id: String,
+    pub domain: String,
+    pub key: Option<u8>,
+    pub selected: Option<u8>,
+    /// `None`: not answered, unscored, or answered before the question changed.
+    pub correct: Option<bool>,
+    pub first_correct: Option<bool>,
+    /// The answer belongs to an older version of the question.
+    pub stale: bool,
+}
+
 impl ReaderUnit {
+    /// Every question with the user's answer, in paper order.
+    pub fn answers(&self, record: &Value) -> Vec<AnswerView> {
+        let answers = record.get("answers").and_then(Value::as_object);
+        let bindings = record.get("bindings").and_then(Value::as_object);
+        self.questions
+            .iter()
+            .map(|q| {
+                let answer = answers.and_then(|a| a.get(&q.id));
+                let stale = answer.is_some()
+                    && bindings.and_then(|b| b.get(&q.id)).and_then(Value::as_str).is_some_and(|b| b != q.binding);
+                let selected = answer
+                    .and_then(|a| a.get("selected"))
+                    .and_then(Value::as_u64)
+                    .filter(|v| (1..=4).contains(v))
+                    .map(|v| v as u8);
+                AnswerView {
+                    id: q.id.clone(),
+                    domain: q.domain.clone(),
+                    key: q.key,
+                    selected,
+                    correct: match (selected, q.key, stale) {
+                        (Some(s), Some(k), false) => Some(s == k),
+                        _ => None,
+                    },
+                    first_correct: answer.and_then(|a| a.get("firstCorrect")).and_then(Value::as_bool),
+                    stale,
+                }
+            })
+            .collect()
+    }
+
     /// Score a reader progress record. Answers whose stored binding no longer
     /// matches the question (the question changed since) are ignored, as the
     /// reader itself does.
@@ -240,6 +285,23 @@ mod tests {
         });
         assert_eq!(unit().summarize(&record).all, Tally { total: 3, answered: 0, correct: 0 });
         assert_eq!(unit().summarize(&json!(null)).all.answered, 0);
+    }
+
+    #[test]
+    fn answers_per_question() {
+        let record = json!({
+            "answers": { "q1": { "selected": 1, "firstCorrect": true }, "q2": { "selected": 4, "firstCorrect": false }, "q3": { "selected": 3 }, "q4": { "selected": 2 } },
+            "bindings": { "q3": "changed" }
+        });
+        let rows = unit().answers(&record);
+        let got: Vec<_> = rows.iter().map(|r| (r.id.as_str(), r.selected, r.correct, r.first_correct, r.stale)).collect();
+        assert_eq!(got, [
+            ("q1", Some(1), Some(true), Some(true), false),
+            ("q2", Some(4), Some(false), Some(false), false),
+            ("q3", Some(3), None, None, true),
+            ("q4", Some(2), None, None, false),
+        ]);
+        assert!(unit().answers(&json!(null)).iter().all(|r| r.selected.is_none()));
     }
 
     #[test]

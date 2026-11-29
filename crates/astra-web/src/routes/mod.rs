@@ -15,6 +15,7 @@ mod api;
 mod auth;
 mod home;
 mod latihan;
+mod leaderboard;
 pub mod jlpt;
 mod me;
 mod superadmin;
@@ -56,11 +57,16 @@ pub fn router(state: AppState) -> Router {
         .route("/latihan/{deck}/{level}/{lesson}/kuis", get(latihan::quiz))
         .route("/api/latihan/answer", post(latihan::answer))
         .route("/_astra/practice.js", get(|| asset("text/javascript", site::PRACTICE_JS.to_owned())))
+        .route("/leaderboard", get(leaderboard::page))
+        .route("/leaderboard/visibility", post(leaderboard::visibility))
         .route("/admin", get(admin::page))
         .route(crate::superadmin::BASE, get(superadmin::index))
         .route("/admin/raychi/login", post(superadmin::login))
         .route("/admin/raychi/logout", post(superadmin::logout))
         .route("/admin/raychi/u/{id}", get(superadmin::user_page).post(superadmin::user_action))
+        .route("/admin/raychi/u/{id}/paper/{unit}", get(superadmin::paper_page))
+        .route("/admin/raychi/u/{id}/exam/{exam}", get(superadmin::exam_page))
+        .route("/admin/raychi/u/{id}/kartu", get(superadmin::cards_page))
         .route("/admin/llm", post(admin::save_global))
         .route("/admin/llm/test", post(admin::test_chain))
         .route("/admin/llm/new", get(admin::new_profile))

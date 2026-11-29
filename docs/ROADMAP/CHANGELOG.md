@@ -13,6 +13,9 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-29
 
+- **[PRD 011] Ditambah:** riwayat pengerjaan di konsol superadmin: jawaban per soal paper (benar/salah, percobaan pertama), review ujian user, kartu latihan per kartu, dan log aktivitas (pelajari, kuis, paper, ujian, pembahasan) sejak hari ini.
+- **[PRD 012] Ditambah:** leaderboard `/leaderboard` (menu 順位): nilai terbaik ujian JLPT per level, jawaban minggu ini (sejak Senin WIB), kartu hafal. User bisa menyembunyikan diri.
+- **[PRD 000] Keputusan:** leaderboard tidak lagi ditunda; level/XP dan role Discord tetap ditunda.
 - **[PRD 010] Ditambah:** konsol superadmin di `/admin/raychi` (login password, hash Argon2id di `.env`): daftar dan detail user, role admin/user, blokir. User dengan role admin membuka `/admin`; user yang diblokir keluar dari semua perangkat dan tidak bisa login.
 
 ## 2026-11-28

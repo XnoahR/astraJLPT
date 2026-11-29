@@ -18,6 +18,7 @@ mod session;
 mod site;
 mod state;
 mod superadmin;
+mod track;
 mod views;
 
 use state::AppState;

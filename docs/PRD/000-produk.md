@@ -39,14 +39,15 @@ Situs astraJLPT yang sekarang sudah bagus untuk latihan dan review. AstraRust **
 | AI | Penjelasan soal, tutor, analisis kelemahan |
 | Soal buatan AI | Di-pause |
 | Discord | Login sekarang; role otomatis disiapkan nanti |
-| Level / XP, leaderboard | Ditunda. Kalau dikerjakan, berbasis level, penyelesaian, dan nilai, bukan kompetisi kecepatan |
+| Level / XP | Ditunda |
+| Leaderboard | Dikerjakan 2026-11-29 (PRD 012): nilai ujian Mode JLPT per level (waktu hanya sebagai penentu urutan nilai sama), keaktifan minggu ini, kartu hafal |
 | Backend | Rust (Axum) + SQLite |
 | Frontend baru | Template server (Askama) + JavaScript vanilla, memakai CSS reader lama |
 | Deploy | Lokal dulu; nanti VPS: satu binary + Caddy (HTTPS) + systemd |
 
 ## Pertanyaan terbuka
 
-1. **Fairness nilai:** kunci jawaban publik dan reader menilai di browser. Untuk progres pribadi ini tidak masalah; baru jadi isu kalau leaderboard diaktifkan.
+1. **Fairness nilai:** kunci jawaban publik dan reader menilai di browser. Karena itu papan nilai di leaderboard hanya memakai ujian Mode JLPT (dinilai di server, kunci tidak dikirim sebelum dikumpulkan). Papan mingguan menghitung jumlah jawaban, bukan benar-salah, jadi bisa digelembungkan dengan asal menjawab; diterima karena tujuannya mendorong keaktifan.
 2. **Domain dan VPS:** spesifikasi VPS dan domain/subdomain yang akan dipakai.
 
 ## Riwayat

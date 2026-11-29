@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ chrome.tr.t("super.cards") }} · {{ user_name }} · {{ chrome.tr.t("super.title") }}{% endblock %}
+{% block content %}
+<p><a href="{{ user_href }}">← {{ user_name }}</a></p>
+<h1>{{ chrome.tr.t("super.cards") }}</h1>
+<form method="get" action="{{ here }}" class="super-search">
+  <label>{{ chrome.tr.t("super.show") }}
+    <select name="deck">{% for d in decks %}<option value="{{ d.value }}"{% if d.selected %} selected{% endif %}>{{ d.label }}</option>{% endfor %}</select>
+  </label>
+  <button class="astra-btn primary">{{ chrome.tr.t("super.apply") }}</button>
+</form>
+<p class="astra-muted">{{ summary }}</p>
+{% if rows.is_empty() %}<p class="astra-muted">{{ chrome.tr.t("super.none") }}</p>{% else %}
+<div class="super-table-wrap">
+<table class="astra-table">
+  <thead><tr>
+    <th>{{ chrome.tr.t("super.col.card") }}</th>
+    <th>{{ chrome.tr.t("super.col.deck") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.right_n") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.wrong_n") }}</th>
+    <th>{{ chrome.tr.t("super.col.last") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.updated") }}</th>
+  </tr></thead>
+  <tbody>
+    {% for c in rows %}
+    <tr><td lang="ja"><strong>{{ c.head }}</strong></td><td>{{ c.deck }} · {{ c.lesson }}</td><td class="num">{{ c.correct }}</td><td class="num">{{ c.wrong }}</td>
+      <td><span class="super-verdict {{ c.last }}">{{ c.last_label }}</span></td><td class="num">{{ c.updated }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

@@ -14,11 +14,13 @@ pub struct User {
     pub role: String,
     /// Unix seconds when the account was blocked; `None` = active.
     pub blocked_at: Option<i64>,
+    /// The user chose to stay off the leaderboard.
+    pub leaderboard_hidden: bool,
 }
 
 pub const ROLES: [&str; 2] = ["user", "admin"];
 
-pub const COLUMNS: &str = "id, discord_id, username, avatar_url, created_at, last_login_at, lang, role, blocked_at";
+pub const COLUMNS: &str = "id, discord_id, username, avatar_url, created_at, last_login_at, lang, role, blocked_at, leaderboard_hidden";
 
 /// Create the user on first login, or refresh their name and avatar.
 pub async fn upsert(db: &Db, discord_id: &str, username: &str, avatar_url: Option<&str>) -> sqlx::Result<User> {
@@ -60,6 +62,11 @@ pub async fn set_role(db: &Db, id: i64, role: &str) -> sqlx::Result<bool> {
     }
     let done = sqlx::query("UPDATE users SET role = ? WHERE id = ?").bind(role).bind(id).execute(db).await?;
     Ok(done.rows_affected() == 1)
+}
+
+pub async fn set_leaderboard_hidden(db: &Db, id: i64, hidden: bool) -> sqlx::Result<()> {
+    sqlx::query("UPDATE users SET leaderboard_hidden = ? WHERE id = ?").bind(hidden).bind(id).execute(db).await?;
+    Ok(())
 }
 
 /// Block or unblock. Blocking also ends every session of the account.

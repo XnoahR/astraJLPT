@@ -5,10 +5,12 @@ use std::str::FromStr;
 use anyhow::Context;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions};
 
+pub mod activity;
 pub mod attempts;
 pub mod bank;
 pub mod deck;
 pub mod exam;
+pub mod leaderboard;
 pub mod llm_log;
 pub mod progress;
 pub mod sessions;

@@ -1,0 +1,35 @@
+# 012 — Leaderboard
+
+Status: selesai · Fase: 5
+
+## Latar belakang
+Menjelang JLPT Desember 2026, komunitas Philia Space butuh dorongan untuk berlatih bersama. Sebelumnya leaderboard ditunda (PRD 000); sekarang diputuskan dibuat, dengan pilihan bagi user untuk tidak tampil.
+
+## Cakupan
+- Halaman `/leaderboard` ("Peringkat", kartu 順位 di menu awal) untuk user yang login, dengan tiga papan:
+  - **Ujian JLPT**: nilai terbaik tiap orang di ujian Mode JLPT jenis JLPT (ujian lengkap), per level N5–N1. Nilai sama diurutkan dari waktu pengerjaan yang lebih cepat, lalu yang lebih dulu selesai. Ujian Quick tidak dihitung.
+  - **Minggu ini**: jumlah soal paper, soal ujian, dan kartu latihan yang dijawab sejak Senin 00:00 WIB. Soal paper dan ujian dihitung saat pertama kali dijawab.
+  - **Kartu hafal**: kartu Kotoba dan Bunpou yang terakhir kali dijawab benar.
+- Hasil yang sama berbagi peringkat (1, 1, 3). Tampil 50 teratas; kalau peringkatmu di bawahnya, barismu ditampilkan di bawah daftar.
+- Nama dan avatar Discord. User bisa memilih **Sembunyikan saya** / **Tampilkan saya**; hasilnya tetap tersimpan. User yang diblokir tidak tampil.
+
+## Di luar cakupan
+- Level/XP, hadiah, dan role Discord (masih ditunda).
+- Papan per paper reader.
+
+## Kebutuhan
+- Tabel `answer_counts` (per user, hari WIB, sumber) dan kolom `users.leaderboard_hidden` (migrasi `0009_activity.sql`). Papan mingguan hanya berisi data sejak fitur ini dirilis.
+- Tab dan level berupa tautan dengan query (`?board=jlpt&level=N4`), supaya bisa dibagikan.
+
+## Kriteria selesai
+- Tes unit: urutan dan penyembunyian di ketiga papan, peringkat bersama.
+- Tes browser `e2e/leaderboard.test.cjs`: ujian JLPT muncul di papan N4, papan mingguan menghitung jawaban paper dan ujian, sembunyikan dan tampilkan lagi.
+
+## Pertanyaan terbuka
+1. Perlu papan per minggu sebelumnya (arsip)?
+2. Papan mingguan menghitung jumlah jawaban, jadi bisa digelembungkan dengan asal menjawab. Perlu batas atau bobot benar?
+
+## Riwayat
+| Tanggal | Perubahan |
+|---|---|
+| 2026-11-29 | Dibuat dan selesai |

@@ -50,11 +50,27 @@
 </section>
 
 <section class="admin-section">
+  <h2>{{ chrome.tr.t("super.activity") }}</h2>
+  <p class="astra-muted">{{ chrome.tr.t("super.activity_hint") }}</p>
+  {% if activity.is_empty() %}<p class="astra-muted">{{ chrome.tr.t("super.none") }}</p>{% else %}
+  <ol class="super-activity">
+    {% for a in activity %}
+    <li class="super-act-{{ a.kind }}">
+      <span class="super-act-when">{{ a.when }}</span>
+      <span class="super-act-kind">{{ a.kind_label }}</span>
+      <span class="super-act-what">{% if let Some(h) = a.href %}<a href="{{ h }}">{{ a.label }}</a>{% else %}{{ a.label }}{% endif %}{% if !a.detail.is_empty() %} <span class="astra-muted">· {{ a.detail }}</span>{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</section>
+
+<section class="admin-section">
   <h2>{{ chrome.tr.t("super.papers") }}</h2>
   {% if papers.is_empty() %}<p class="astra-muted">{{ chrome.tr.t("super.none") }}</p>{% else %}
   <div class="super-table-wrap"><table class="astra-table">
     <thead><tr><th>{{ chrome.tr.t("super.col.paper") }}</th><th class="num">{{ chrome.tr.t("super.col.answered") }}</th><th class="num">{{ chrome.tr.t("super.col.accuracy") }}</th><th class="num">{{ chrome.tr.t("super.col.updated") }}</th></tr></thead>
-    <tbody>{% for p in papers %}<tr><td>{{ p.title }}</td><td class="num">{{ p.answered }}</td><td class="num">{{ p.accuracy }}</td><td class="num">{{ p.updated }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for p in papers %}<tr><td><a href="{{ p.href }}">{{ p.title }}</a></td><td class="num">{{ p.answered }}</td><td class="num">{{ p.accuracy }}</td><td class="num">{{ p.updated }}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% endif %}
 </section>
@@ -64,13 +80,16 @@
   {% if exams.is_empty() %}<p class="astra-muted">{{ chrome.tr.t("super.none") }}</p>{% else %}
   <div class="super-table-wrap"><table class="astra-table">
     <thead><tr><th>{{ chrome.tr.t("jlpt.col_exam") }}</th><th class="num">{{ chrome.tr.t("jlpt.col_score") }}</th><th class="num">%</th><th class="num">{{ chrome.tr.t("progress.col_time") }}</th><th class="num">{{ chrome.tr.t("jlpt.col_date") }}</th></tr></thead>
-    <tbody>{% for r in exams %}<tr><td>{{ r.title }}</td><td class="num">{{ r.score }}</td><td class="num">{{ r.pct }}</td><td class="num">{{ r.time }}</td><td class="num">{{ r.date }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for r in exams %}<tr><td><a href="{{ r.href }}">{{ r.title }}</a></td><td class="num">{{ r.score }}</td><td class="num">{{ r.pct }}</td><td class="num">{{ r.time }}</td><td class="num">{{ r.date }}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% endif %}
 </section>
 
 <section class="admin-section">
-  <h2>{{ chrome.tr.t("super.decks") }}</h2>
+  <div class="super-head">
+    <h2>{{ chrome.tr.t("super.decks") }}</h2>
+    <a class="astra-btn" href="{{ cards_href }}">{{ chrome.tr.t("super.cards_link") }}</a>
+  </div>
   {% if decks.is_empty() %}<p class="astra-muted">{{ chrome.tr.t("super.none") }}</p>{% else %}
   <div class="super-table-wrap"><table class="astra-table">
     <thead><tr><th>{{ chrome.tr.t("super.col.deck") }}</th><th class="num">{{ chrome.tr.t("super.col.known") }}</th><th class="num">{{ chrome.tr.t("super.col.weak") }}</th><th class="num">{{ chrome.tr.t("super.col.notes") }}</th></tr></thead>

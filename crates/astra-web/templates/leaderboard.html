@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ chrome.tr.t("lb.title") }}{% endblock %}
+{% block content %}
+<div class="lb">
+  <h1>{{ chrome.tr.t("lb.title") }}</h1>
+  <p class="astra-muted">{{ chrome.tr.t("lb.intro") }}</p>
+
+  <nav class="lb-tabs" aria-label="{{ chrome.tr.t("lb.boards") }}">
+    {% for t in tabs %}<a href="{{ t.href }}"{% if t.current %} aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}
+  </nav>
+  {% if !levels.is_empty() %}
+  <nav class="lb-levels" aria-label="{{ chrome.tr.t("lb.levels") }}">
+    {% for l in levels %}<a href="{{ l.href }}"{% if l.current %} aria-current="page"{% endif %}>{{ l.label }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+  <p class="lb-note">{{ note }}</p>
+
+  {% if rows.is_empty() %}
+  <div class="lb-empty">
+    <p>{{ empty }}</p>
+    <a class="astra-btn primary" href="{{ empty_href }}">{{ empty_action }}</a>
+  </div>
+  {% else %}
+  <ol class="lb-list">
+    {% for r in rows %}{% include "_lb_row.html" %}{% endfor %}
+  </ol>
+  {% if let Some(r) = own %}
+  <p class="lb-gap" aria-hidden="true">⋯</p>
+  <ol class="lb-list">{% include "_lb_row.html" %}</ol>
+  {% endif %}
+  {% endif %}
+
+  <form method="post" action="/leaderboard/visibility" class="lb-self">
+    <input type="hidden" name="back" value="{{ back }}">
+    <span>{{ self_note }}</span>
+    {% if hidden %}
+    <button class="astra-btn" name="hidden" value="0">{{ chrome.tr.t("lb.show_me") }}</button>
+    {% else %}
+    <button class="astra-btn" name="hidden" value="1">{{ chrome.tr.t("lb.hide_me") }}</button>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

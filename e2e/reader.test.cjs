@@ -10,10 +10,10 @@ test('reader in Indonesian, switchable, question text untouched', async () => {
   const browser = await launch();
   try {
     const page = await device(browser, 'reader', errors);
-    // Home menu: practice (the reader's catalog) and exam; the rest comes later.
+    // Home menu: practice (the reader's catalog), exam and leaderboard; the rest comes later.
     await page.goto(BASE + '/');
     assert.equal(await page.locator('h1').first().innerText(), 'Mau belajar apa hari ini?');
-    assert.deepEqual(await page.locator('a.astra-menu-card').evaluateAll((a) => a.map((x) => x.getAttribute('href'))), ['/latihan', '/jlpt']);
+    assert.deepEqual(await page.locator('a.astra-menu-card').evaluateAll((a) => a.map((x) => x.getAttribute('href'))), ['/latihan', '/jlpt', '/leaderboard']);
     assert.equal(await page.locator('.astra-menu-card.is-soon').count(), 2);
     await page.locator('a.astra-menu-card[href="/latihan"]').click();
     await page.waitForLoadState('load');

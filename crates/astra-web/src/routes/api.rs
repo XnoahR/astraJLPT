@@ -7,6 +7,7 @@ use axum::Json;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+use astra_db::activity::Event;
 use astra_db::{progress, users};
 
 use crate::error::{AppError, AppResult};
@@ -106,13 +107,31 @@ pub async fn save_progress(
         first_correct: summary.first_correct.into(),
         elapsed_ms: req.timer.as_ref().and_then(|t| t.get("elapsed")).and_then(Value::as_f64).map(|e| e as i64),
     };
+    let before = progress::get(&state.db, user.user.id, &reader_unit.unit).await?;
     // Opening a paper makes the reader write an empty record; don't create rows for that.
-    if counts.answered == 0 && progress::get(&state.db, user.user.id, &reader_unit.unit).await?.is_none() {
+    if counts.answered == 0 && before.is_none() {
         return Ok(Json(json!({ "updatedAt": 0 })).into_response());
     }
     let change = progress::Change { base: req.base, answers_changed: req.answers_changed, changed_at: req.changed_at };
     match progress::save(&state.db, user.user.id, &reader_unit.unit, &snapshot, counts, change).await? {
-        progress::SaveOutcome::Saved { updated_at } => Ok(Json(json!({ "updatedAt": updated_at })).into_response()),
+        progress::SaveOutcome::Saved { updated_at } => {
+            // Questions answered now that were not answered before (weekly leaderboard).
+            let old = before.as_ref().and_then(|p| p.paper_json.as_deref()).and_then(|s| serde_json::from_str::<Value>(s).ok()).unwrap_or(Value::Null);
+            let had: std::collections::HashSet<String> =
+                reader_unit.answers(&old).into_iter().filter(|a| a.selected.is_some()).map(|a| a.id).collect();
+            let new = reader_unit
+                .answers(req.paper.as_ref().unwrap_or(&Value::Null))
+                .into_iter()
+                .filter(|a| a.selected.is_some() && a.key.is_some() && !had.contains(&a.id))
+                .count() as i64;
+            if new > 0 || before.as_ref().is_some_and(|p| p.answered != counts.answered) {
+                let label = crate::labels::unit_title(reader_unit);
+                let detail = json!({ "answered": counts.answered, "total": counts.total, "correct": counts.correct });
+                crate::track::event(&state, user.user.id, Event { kind: "paper", reference: &reader_unit.unit, label: Some(&label), detail: Some(detail), ..Event::default() }).await;
+                crate::track::answers(&state, user.user.id, "paper", new).await;
+            }
+            Ok(Json(json!({ "updatedAt": updated_at })).into_response())
+        }
         progress::SaveOutcome::ServerNewer(p) => {
             let parse = |s: &Option<String>| s.as_deref().and_then(|s| serde_json::from_str::<Value>(s).ok()).unwrap_or(Value::Null);
             let body = json!({ "server": { "paper": parse(&p.paper_json), "timer": parse(&p.timer_json), "updatedAt": p.updated_at } });

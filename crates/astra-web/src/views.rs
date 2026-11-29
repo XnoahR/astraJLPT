@@ -292,6 +292,42 @@ pub struct DevLoginPage {
     pub admin_hint: String,
 }
 
+// ---------------------------------------------------------------- leaderboard
+
+pub struct LeaderTab {
+    pub href: String,
+    pub label: String,
+    pub current: bool,
+}
+
+pub struct LeaderRow {
+    pub rank: usize,
+    pub name: String,
+    pub initial: String,
+    pub avatar: Option<String>,
+    pub value: String,
+    pub sub: String,
+    pub me: bool,
+}
+
+#[derive(Template)]
+#[template(path = "leaderboard.html")]
+pub struct LeaderboardPage {
+    pub chrome: Chrome,
+    pub tabs: Vec<LeaderTab>,
+    pub levels: Vec<LeaderTab>,
+    pub note: String,
+    pub rows: Vec<LeaderRow>,
+    /// The viewer's own row when they are below the top rows.
+    pub own: Option<LeaderRow>,
+    pub empty: String,
+    pub empty_href: &'static str,
+    pub empty_action: String,
+    pub hidden: bool,
+    pub self_note: String,
+    pub back: String,
+}
+
 // ---------------------------------------------------------------- superadmin
 
 #[derive(Template)]
@@ -337,6 +373,7 @@ pub struct SuperUsersPage {
 }
 
 pub struct SuperPaperRow {
+    pub href: String,
     pub title: String,
     pub answered: String,
     pub accuracy: String,
@@ -360,7 +397,65 @@ pub struct SuperUserPage {
     pub papers: Vec<SuperPaperRow>,
     pub exams: Vec<ExamResultRow>,
     pub decks: Vec<SuperDeckRow>,
+    pub activity: Vec<SuperActivityRow>,
+    pub cards_href: String,
     pub notice: Option<String>,
+}
+
+pub struct SuperActivityRow {
+    pub when: String,
+    pub kind: &'static str,
+    pub kind_label: String,
+    pub label: String,
+    pub detail: String,
+    pub href: Option<String>,
+}
+
+pub struct SuperAnswerRow {
+    pub number: usize,
+    pub domain: String,
+    pub selected: String,
+    pub key: String,
+    /// `ok`, `bad`, or empty (not answered / unscored / stale).
+    pub verdict: &'static str,
+    pub verdict_label: String,
+    pub first: String,
+}
+
+#[derive(Template)]
+#[template(path = "superadmin_paper.html")]
+pub struct SuperPaperPage {
+    pub chrome: Chrome,
+    pub user_name: String,
+    pub user_href: String,
+    pub title: String,
+    pub summary: String,
+    pub paper_href: String,
+    pub rows: Vec<SuperAnswerRow>,
+}
+
+pub struct SuperCardRow {
+    pub deck: String,
+    pub lesson: String,
+    pub head: String,
+    pub correct: i64,
+    pub wrong: i64,
+    /// `ok`, `bad` or empty.
+    pub last: &'static str,
+    pub last_label: String,
+    pub updated: String,
+}
+
+#[derive(Template)]
+#[template(path = "superadmin_cards.html")]
+pub struct SuperCardsPage {
+    pub chrome: Chrome,
+    pub user_name: String,
+    pub user_href: String,
+    pub here: String,
+    pub decks: Vec<SelectOpt>,
+    pub summary: String,
+    pub rows: Vec<SuperCardRow>,
 }
 
 #[derive(Template)]

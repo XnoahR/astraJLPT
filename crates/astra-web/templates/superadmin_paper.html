@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · {{ user_name }} · {{ chrome.tr.t("super.title") }}{% endblock %}
+{% block content %}
+<p><a href="{{ user_href }}">← {{ user_name }}</a></p>
+<h1>{{ title }}</h1>
+<p class="astra-muted">{{ summary }} · <a href="{{ paper_href }}" target="_blank" rel="noopener">{{ chrome.tr.t("super.open_paper") }} ↗</a></p>
+<div class="super-table-wrap">
+<table class="astra-table super-answers">
+  <thead><tr>
+    <th class="num">{{ chrome.tr.t("super.col.no") }}</th>
+    <th>{{ chrome.tr.t("super.col.domain") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.chosen") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.key") }}</th>
+    <th>{{ chrome.tr.t("super.col.result") }}</th>
+    <th>{{ chrome.tr.t("super.col.first") }}</th>
+  </tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr><td class="num">{{ r.number }}</td><td>{{ r.domain }}</td><td class="num">{{ r.selected }}</td><td class="num">{{ r.key }}</td>
+      <td><span class="super-verdict {{ r.verdict }}">{{ r.verdict_label }}</span></td><td>{{ r.first }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -11,6 +11,7 @@ use serde_json::json;
 use tower::ServiceExt;
 
 use astra_core::deck::{self, Card, QuizCard};
+use astra_db::activity::Event;
 use astra_db::deck as db;
 
 use crate::error::{AppError, AppResult};
@@ -213,6 +214,11 @@ pub async fn study(State(state): State<AppState>, user: MaybeUser, Path((deck, l
         Err(login) => return Ok(login),
     };
     let cards = notes.iter().enumerate().map(|(i, n)| study_card(&deck, i + 1, n)).collect::<AppResult<Vec<_>>>()?;
+    if let Some(u) = &user.0 {
+        let label = format!("{} {level} · {}", deck_title(&deck), notes[0].lesson_label);
+        let reference = format!("{deck}/{level}/{key}");
+        crate::track::event(&state, u.user.id, Event { kind: "study", reference: &reference, label: Some(&label), ..Event::default() }).await;
+    }
     let page = StudyPage {
         chrome: Chrome::paper(&state, &user, &here),
         meta: format!("{} {level} · {}", deck_kanji(&deck), notes[0].lesson_label),
@@ -298,10 +304,13 @@ pub struct Answer {
 
 /// `POST /api/latihan/answer`: the first answer to a card in a quiz.
 pub async fn answer(State(state): State<AppState>, RequireUser(account): RequireUser, Json(a): Json<Answer>) -> AppResult<StatusCode> {
-    if !db::exists(&state.db, &a.note).await? {
-        return Err(AppError::NotFound);
-    }
+    let place = db::place(&state.db, &a.note).await?.ok_or(AppError::NotFound)?;
     db::record(&state.db, account.user.id, &a.note, a.ok, astra_db::progress::now_ms()).await?;
+    let label = format!("{} {} · {}", deck_title(&place.deck), place.level, place.lesson_label);
+    let reference = format!("{}/{}/{}", place.deck, place.level, place.lesson_key);
+    let (right, wrong) = if a.ok { (1, 0) } else { (0, 1) };
+    crate::track::event(&state, account.user.id, Event { kind: "quiz", reference: &reference, label: Some(&label), right, wrong, ..Event::default() }).await;
+    crate::track::answers(&state, account.user.id, "latihan", 1).await;
     Ok(StatusCode::NO_CONTENT)
 }
 

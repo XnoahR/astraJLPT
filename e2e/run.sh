@@ -9,14 +9,17 @@ port="${ASTRA_E2E_PORT:-8790}"
 data="$(mktemp -d)"
 trap 'kill "$server" 2>/dev/null || true; rm -rf "$data"' EXIT
 
+# Imports into the throwaway folder never touch the media bucket
+# (ASTRA_S3_BUCKET empty overrides .env).
+
 # The practice test needs the Philia Space decks (cards only, no media).
 if [ -d "${ASTRA_PHILIA_DIR:-$HOME/Immersion/Anki}" ]; then
-  (cd "$root" && ASTRA_DATA_DIR="$data" ./target/debug/astra-import philia --no-media >/dev/null)
+  (cd "$root" && ASTRA_DATA_DIR="$data" ASTRA_S3_BUCKET= ./target/debug/astra-import philia --no-media >/dev/null)
 fi
 
 # The JLPT mode test needs the question bank; import it when the source is here.
 if [ -f "$root/../Philia-Space/tools/migrate-ayumu/output/mondaiPhi_questions.sql" ]; then
-  (cd "$root" && ASTRA_DATA_DIR="$data" ./target/debug/astra-import lyraphi >/dev/null)
+  (cd "$root" && ASTRA_DATA_DIR="$data" ASTRA_S3_BUCKET= ./target/debug/astra-import lyraphi >/dev/null)
 fi
 
 # Superadmin console: a throwaway password for this run only.
@@ -30,4 +33,4 @@ super_hash="$(cd "$root" && printf '%s\n' "$ASTRA_E2E_SUPER_PASSWORD" | ./target
 server=$!
 for _ in $(seq 1 60); do curl -fs -o /dev/null "http://127.0.0.1:$port/" && break; sleep 0.5; done
 
-ASTRA_E2E_URL="http://127.0.0.1:$port" node --test ./*.test.cjs
+ASTRA_E2E_URL="http://127.0.0.1:$port" node --test ${ASTRA_E2E_TESTS:-./*.test.cjs}
