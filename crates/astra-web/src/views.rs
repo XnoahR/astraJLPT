@@ -292,6 +292,77 @@ pub struct DevLoginPage {
     pub admin_hint: String,
 }
 
+// ---------------------------------------------------------------- superadmin
+
+#[derive(Template)]
+#[template(path = "superadmin_login.html")]
+pub struct SuperLoginPage {
+    pub chrome: Chrome,
+    pub base: &'static str,
+    pub error: Option<String>,
+}
+
+pub struct SuperUserView {
+    pub href: String,
+    pub name: String,
+    pub initial: String,
+    pub discord_id: String,
+    pub avatar: Option<String>,
+    pub role_label: String,
+    /// Admin by role or by `ASTRA_ADMIN_DISCORD_IDS`.
+    pub admin: bool,
+    pub env_admin: bool,
+    pub blocked: bool,
+    pub blocked_since: String,
+    pub joined: String,
+    pub last_login: String,
+    pub papers: i64,
+    pub exams: i64,
+    pub cards: i64,
+    pub sessions: i64,
+}
+
+#[derive(Template)]
+#[template(path = "superadmin_users.html")]
+pub struct SuperUsersPage {
+    pub chrome: Chrome,
+    pub base: &'static str,
+    pub rows: Vec<SuperUserView>,
+    pub summary: String,
+    pub search: String,
+    pub filters: Vec<SelectOpt>,
+    pub page_label: String,
+    pub prev: Option<String>,
+    pub next: Option<String>,
+}
+
+pub struct SuperPaperRow {
+    pub title: String,
+    pub answered: String,
+    pub accuracy: String,
+    pub updated: String,
+}
+
+pub struct SuperDeckRow {
+    pub title: String,
+    pub known: i64,
+    pub weak: i64,
+    pub notes: i64,
+}
+
+#[derive(Template)]
+#[template(path = "superadmin_user.html")]
+pub struct SuperUserPage {
+    pub chrome: Chrome,
+    pub base: &'static str,
+    pub u: SuperUserView,
+    pub roles: Vec<SelectOpt>,
+    pub papers: Vec<SuperPaperRow>,
+    pub exams: Vec<ExamResultRow>,
+    pub decks: Vec<SuperDeckRow>,
+    pub notice: Option<String>,
+}
+
 #[derive(Template)]
 #[template(path = "message.html")]
 pub struct MessagePage {

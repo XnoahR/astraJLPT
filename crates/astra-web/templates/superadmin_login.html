@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ chrome.tr.t("super.title") }}{% endblock %}
+{% block content %}
+<div class="super-login">
+  <h1>{{ chrome.tr.t("super.title") }}</h1>
+  <p class="astra-muted">{{ chrome.tr.t("super.login_intro") }}</p>
+  {% if let Some(e) = error %}<p class="astra-notice error" role="alert">{{ e }}</p>{% endif %}
+  <form method="post" action="{{ base }}/login" class="astra-form">
+    <label>{{ chrome.tr.t("super.password") }}
+      <input type="password" name="password" autocomplete="current-password" required autofocus>
+    </label>
+    <button class="astra-btn primary">{{ chrome.tr.t("super.login") }}</button>
+  </form>
+</div>
+{% endblock %}

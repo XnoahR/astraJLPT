@@ -1,0 +1,2 @@
+<span class="super-badge{% if u.admin %} is-admin{% endif %}">{{ u.role_label }}{% if u.env_admin %} · .env{% endif %}</span>
+{% if u.blocked %}<span class="super-badge is-blocked">{{ chrome.tr.t("super.blocked") }}</span>{% endif %}

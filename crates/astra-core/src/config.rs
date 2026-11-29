@@ -56,6 +56,9 @@ pub struct Config {
     pub discord_bot_token: Option<String>,
     pub discord_guild_id: Option<u64>,
     pub admin_discord_ids: Vec<String>,
+    /// Argon2id PHC hash of the superadmin password (`ASTRA_SUPERADMIN_PASSWORD_HASH`).
+    /// `None` (unset or not a valid Argon2id hash) disables the superadmin console.
+    pub superadmin_password_hash: Option<String>,
     pub dev_login: bool,
     /// Public URL of the media bucket (`ASTRA_MEDIA_URL`, or the AWS bucket URL
     /// when only `ASTRA_S3_*` is set). When set, pages load deck and bank media
@@ -133,6 +136,14 @@ impl Config {
             admin_discord_ids: var("ASTRA_ADMIN_DISCORD_IDS")
                 .map(|v| v.split(',').map(|s| s.trim().to_owned()).filter(|s| !s.is_empty()).collect())
                 .unwrap_or_default(),
+            superadmin_password_hash: match var("ASTRA_SUPERADMIN_PASSWORD_HASH") {
+                Some(h) if crate::password::is_valid_hash(&h) => Some(h),
+                Some(_) => {
+                    tracing::warn!("ASTRA_SUPERADMIN_PASSWORD_HASH is not an Argon2id hash (make one with `astra-import admin-hash`); the superadmin console stays off");
+                    None
+                }
+                None => None,
+            },
             dev_login: matches!(var("ASTRA_DEV_LOGIN").as_deref(), Some("1" | "true" | "yes")),
             media_url: var("ASTRA_MEDIA_URL")
                 .or_else(|| s3.as_ref().and_then(S3::public_url))

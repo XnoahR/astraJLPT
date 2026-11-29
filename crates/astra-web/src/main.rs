@@ -17,6 +17,7 @@ pub mod routes;
 mod session;
 mod site;
 mod state;
+mod superadmin;
 mod views;
 
 use state::AppState;
@@ -79,6 +80,7 @@ async fn main() -> anyhow::Result<()> {
         db,
         http,
         secret: Arc::new(secret),
+        superadmin: Arc::new(superadmin::Guard::default()),
     };
     let bind = state.config.bind.clone();
     let public_url = state.config.public_url.clone();

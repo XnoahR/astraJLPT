@@ -11,6 +11,10 @@ Format:
 
 Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusan**.
 
+## 2026-11-29
+
+- **[PRD 010] Ditambah:** konsol superadmin di `/admin/raychi` (login password, hash Argon2id di `.env`): daftar dan detail user, role admin/user, blokir. User dengan role admin membuka `/admin`; user yang diblokir keluar dari semua perangkat dan tidak bisa login.
+
 ## 2026-11-28
 
 - **[PRD 009] Ditambah:** tema **philia_light** dan **philia_dark** di daftar tema reader, berlaku di semua halaman, tanpa mengubah repo reader.

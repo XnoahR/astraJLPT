@@ -17,6 +17,7 @@ mod home;
 mod latihan;
 pub mod jlpt;
 mod me;
+mod superadmin;
 
 /// AstraRust routes. Everything else falls through to the astraJLPT reader
 /// (`site::handler`), so AstraRust paths must not collide with reader files:
@@ -56,6 +57,10 @@ pub fn router(state: AppState) -> Router {
         .route("/api/latihan/answer", post(latihan::answer))
         .route("/_astra/practice.js", get(|| asset("text/javascript", site::PRACTICE_JS.to_owned())))
         .route("/admin", get(admin::page))
+        .route(crate::superadmin::BASE, get(superadmin::index))
+        .route("/admin/raychi/login", post(superadmin::login))
+        .route("/admin/raychi/logout", post(superadmin::logout))
+        .route("/admin/raychi/u/{id}", get(superadmin::user_page).post(superadmin::user_action))
         .route("/admin/llm", post(admin::save_global))
         .route("/admin/llm/test", post(admin::test_chain))
         .route("/admin/llm/new", get(admin::new_profile))

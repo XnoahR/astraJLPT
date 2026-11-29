@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ u.name }} · {{ chrome.tr.t("super.title") }}{% endblock %}
+{% block content %}
+<p><a href="{{ base }}">← {{ chrome.tr.t("super.back") }}</a></p>
+{% if let Some(n) = notice %}<p class="astra-notice" role="status">{{ n }}</p>{% endif %}
+
+<div class="super-profile">
+  {% include "_super_avatar.html" %}
+  <div>
+    <h1>{{ u.name }}</h1>
+    <p class="astra-muted"><code>{{ u.discord_id }}</code></p>
+    <p>{% include "_super_badges.html" %}</p>
+  </div>
+</div>
+
+<dl class="super-stats">
+  <div><dt>{{ chrome.tr.t("super.col.papers") }}</dt><dd>{{ u.papers }}</dd></div>
+  <div><dt>{{ chrome.tr.t("super.col.exams") }}</dt><dd>{{ u.exams }}</dd></div>
+  <div><dt>{{ chrome.tr.t("super.col.cards") }}</dt><dd>{{ u.cards }}</dd></div>
+  <div><dt>{{ chrome.tr.t("super.sessions") }}</dt><dd>{{ u.sessions }}</dd></div>
+  <div><dt>{{ chrome.tr.t("super.col.joined") }}</dt><dd>{{ u.joined }}</dd></div>
+  <div><dt>{{ chrome.tr.t("super.col.last_login") }}</dt><dd>{{ u.last_login }}</dd></div>
+</dl>
+
+<section class="admin-section super-actions">
+  <div class="super-action">
+    <h2>{{ chrome.tr.t("super.role") }}</h2>
+    <form method="post" action="{{ u.href }}" class="super-inline">
+      <input type="hidden" name="action" value="role">
+      <label class="visually-hidden" for="role">{{ chrome.tr.t("super.role") }}</label>
+      <select name="role" id="role">
+        {% for r in roles %}<option value="{{ r.value }}"{% if r.selected %} selected{% endif %}>{{ r.label }}</option>{% endfor %}
+      </select>
+      <button class="astra-btn primary">{{ chrome.tr.t("super.save") }}</button>
+    </form>
+    <p class="astra-muted">{% if u.env_admin %}{{ chrome.tr.t("super.role_env") }}{% else %}{{ chrome.tr.t("super.role_hint") }}{% endif %}</p>
+  </div>
+  <div class="super-action">
+    <h2>{{ chrome.tr.t("super.status") }}</h2>
+    <form method="post" action="{{ u.href }}">
+      {% if u.blocked %}
+      <p>{{ chrome.tr.t("super.blocked_since") }} {{ u.blocked_since }}</p>
+      <button class="astra-btn" name="action" value="unblock">{{ chrome.tr.t("super.unblock") }}</button>
+      {% else %}
+      <p class="astra-muted">{{ chrome.tr.t("super.block_hint") }}</p>
+      <button class="astra-btn danger" name="action" value="block">{{ chrome.tr.t("super.block") }}</button>
+      {% endif %}
+    </form>
+  </div>
+</section>
+
+<section class="admin-section">
+  <h2>{{ chrome.tr.t("super.papers") }}</h2>
+  {% if papers.is_empty() %}<p class="astra-muted">{{ chrome.tr.t("super.none") }}</p>{% else %}
+  <div class="super-table-wrap"><table class="astra-table">
+    <thead><tr><th>{{ chrome.tr.t("super.col.paper") }}</th><th class="num">{{ chrome.tr.t("super.col.answered") }}</th><th class="num">{{ chrome.tr.t("super.col.accuracy") }}</th><th class="num">{{ chrome.tr.t("super.col.updated") }}</th></tr></thead>
+    <tbody>{% for p in papers %}<tr><td>{{ p.title }}</td><td class="num">{{ p.answered }}</td><td class="num">{{ p.accuracy }}</td><td class="num">{{ p.updated }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="admin-section">
+  <h2>{{ chrome.tr.t("super.exams") }}</h2>
+  {% if exams.is_empty() %}<p class="astra-muted">{{ chrome.tr.t("super.none") }}</p>{% else %}
+  <div class="super-table-wrap"><table class="astra-table">
+    <thead><tr><th>{{ chrome.tr.t("jlpt.col_exam") }}</th><th class="num">{{ chrome.tr.t("jlpt.col_score") }}</th><th class="num">%</th><th class="num">{{ chrome.tr.t("progress.col_time") }}</th><th class="num">{{ chrome.tr.t("jlpt.col_date") }}</th></tr></thead>
+    <tbody>{% for r in exams %}<tr><td>{{ r.title }}</td><td class="num">{{ r.score }}</td><td class="num">{{ r.pct }}</td><td class="num">{{ r.time }}</td><td class="num">{{ r.date }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="admin-section">
+  <h2>{{ chrome.tr.t("super.decks") }}</h2>
+  {% if decks.is_empty() %}<p class="astra-muted">{{ chrome.tr.t("super.none") }}</p>{% else %}
+  <div class="super-table-wrap"><table class="astra-table">
+    <thead><tr><th>{{ chrome.tr.t("super.col.deck") }}</th><th class="num">{{ chrome.tr.t("super.col.known") }}</th><th class="num">{{ chrome.tr.t("super.col.weak") }}</th><th class="num">{{ chrome.tr.t("super.col.notes") }}</th></tr></thead>
+    <tbody>{% for d in decks %}<tr><td>{{ d.title }}</td><td class="num">{{ d.known }}</td><td class="num">{{ d.weak }}</td><td class="num">{{ d.notes }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

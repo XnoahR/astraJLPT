@@ -25,3 +25,4 @@ Server: Ubuntu 22.04, user `philia`. astraJLPT berjalan sebagai service systemd 
 - Log: `journalctl -u astrajlpt -f`
 - Backup manual: `cd ~/astrajlpt && ./target/release/astra-import db-backup`; daftar: `db-backups`; pulihkan: `db-restore <key> --out /tmp/x.db`, hentikan service, ganti `data/astra.db`, jalankan lagi.
 - Jadwal backup: `systemctl list-timers astrajlpt-backup.timer`
+- Konsol superadmin (`/admin/raychi`): jalankan `./target/release/astra-import admin-hash`, tempel baris yang dicetak ke `.env` (dengan tanda kutip tunggalnya), lalu `sudo systemctl restart astrajlpt`. Ganti password dengan cara yang sama.

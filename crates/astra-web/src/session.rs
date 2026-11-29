@@ -61,7 +61,7 @@ impl FromRequestParts<AppState> for MaybeUser {
             }
         };
         Ok(MaybeUser(user.map(|user| CurrentUser {
-            is_admin: state.config.is_admin(&user.discord_id),
+            is_admin: user.role == "admin" || state.config.is_admin(&user.discord_id),
             user,
         })))
     }
@@ -79,7 +79,8 @@ impl FromRequestParts<AppState> for RequireUser {
     }
 }
 
-/// Rejects with 401/403 unless the user's Discord id is in `ASTRA_ADMIN_DISCORD_IDS`.
+/// Rejects with 401/403 unless the user is an admin: role `admin` (set in the
+/// superadmin console) or a Discord id in `ASTRA_ADMIN_DISCORD_IDS`.
 pub struct RequireAdmin(pub CurrentUser);
 
 impl FromRequestParts<AppState> for RequireAdmin {

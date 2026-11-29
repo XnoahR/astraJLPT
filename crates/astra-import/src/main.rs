@@ -20,6 +20,10 @@
 //!
 //! `astra-import db-backup | db-backups | db-restore`: database snapshots in
 //! the bucket under `backups/` (see `backup.rs`).
+//!
+//! `astra-import admin-hash`: asks for the superadmin password (twice, not
+//! shown) and prints the `ASTRA_SUPERADMIN_PASSWORD_HASH` line for `.env`.
+//! With piped input it reads one line instead (for scripts and tests).
 
 use std::path::PathBuf;
 
@@ -41,9 +45,32 @@ fn usage() -> ! {
     eprintln!("       astra-import philia [--dir DIR] [--no-media] [FILE.apkg …]");
     eprintln!("       astra-import media-sync [deck|bank]");
     eprintln!("       astra-import db-backup [--keep-days N] | db-backups | db-restore KEY [--out PATH]");
+    eprintln!("       astra-import admin-hash");
     eprintln!("  --export  folder with mondaiPhi_*.sql (default {DEFAULT_EXPORT})");
     eprintln!("  --assets  LyraPhi public/assets folder (default {DEFAULT_ASSETS})");
     std::process::exit(2);
+}
+
+/// Shortest accepted superadmin password.
+const MIN_PASSWORD: usize = 12;
+
+fn admin_hash() -> anyhow::Result<()> {
+    use std::io::{BufRead, IsTerminal};
+    let password = if std::io::stdin().is_terminal() {
+        let first = rpassword::prompt_password("Superadmin password: ")?;
+        let again = rpassword::prompt_password("Again: ")?;
+        anyhow::ensure!(first == again, "the passwords do not match");
+        first
+    } else {
+        let mut line = String::new();
+        std::io::stdin().lock().read_line(&mut line)?;
+        line.trim_end_matches(['\r', '\n']).to_owned()
+    };
+    anyhow::ensure!(password.chars().count() >= MIN_PASSWORD, "use at least {MIN_PASSWORD} characters");
+    let hash = astra_core::password::hash(&password)?;
+    // Single quotes: the hash contains `$`, which .env would otherwise expand.
+    println!("ASTRA_SUPERADMIN_PASSWORD_HASH='{hash}'");
+    Ok(())
 }
 
 #[tokio::main]
@@ -51,6 +78,7 @@ async fn main() -> anyhow::Result<()> {
     dotenvy::dotenv().ok();
     let mut args = std::env::args().skip(1);
     match args.next().as_deref() {
+        Some("admin-hash") => return admin_hash(),
         Some("lyraphi") => {}
         Some("philia") => return import_philia(args.collect()).await,
         Some("db-backup") => {

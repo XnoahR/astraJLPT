@@ -68,7 +68,7 @@ fn deck_kanji(deck: &str) -> &'static str {
     if deck == "kotoba" { "語彙" } else { "文法" }
 }
 
-fn deck_title(deck: &str) -> String {
+pub(super) fn deck_title(deck: &str) -> String {
     tr(&format!("latihan.{deck}"))
 }
 

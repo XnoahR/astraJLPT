@@ -718,3 +718,50 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 @media (prefers-reduced-motion: reduce) {
   .practice-page *, .practice-bar * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---- Superadmin console (/admin/raychi) ---- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.super-login { max-width: 380px; margin: 48px auto; }
+.super-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.super-head form { margin: 0; }
+.super-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 16px 0 8px; }
+.super-search label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.super-search-q { flex: 1 1 240px; }
+.super-search input, .super-search select, .super-inline select {
+  font: inherit; font-size: 14px; color: var(--text); background: var(--raised);
+  border: 1px solid var(--edge-soft); border-radius: 6px; min-height: 40px; padding: 6px 10px;
+}
+.super-search input:focus-visible, .super-search select:focus-visible, .super-inline select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.super-table-wrap { overflow-x: auto; }
+.super-table td { vertical-align: middle; }
+.super-table tr.is-blocked td { opacity: .65; }
+.super-user { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; min-height: 40px; }
+.super-user:hover strong { color: var(--accent); }
+.super-user span { display: grid; }
+.super-user small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.super-avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+  background: var(--accent); color: var(--bg); font-weight: 600; font-size: 14px;
+}
+.super-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.super-badge {
+  display: inline-block; padding: 2px 8px; margin: 0 4px 2px 0; border-radius: 999px;
+  border: 1px solid var(--edge-soft); color: var(--muted); font-size: 12px; white-space: nowrap;
+}
+.super-badge.is-admin { border-color: var(--accent); color: var(--accent); }
+.super-badge.is-blocked { border-color: var(--wrong); color: var(--wrong); }
+.super-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0; }
+.super-profile { display: flex; align-items: center; gap: 16px; margin: 8px 0 20px; }
+.super-profile .super-avatar { width: 64px; height: 64px; font-size: 26px; }
+.super-profile h1 { margin: 0; }
+.super-profile p { margin: 4px 0 0; }
+.super-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 0; }
+.super-stats div { padding: 12px; border: 1px solid var(--edge-soft); border-radius: 8px; background: var(--raised); }
+.super-stats dt { font-size: 12px; color: var(--muted); }
+.super-stats dd { margin: 4px 0 0; font-size: 20px; font-variant-numeric: tabular-nums; }
+.super-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.super-action { padding: 16px; border: 1px solid var(--edge-soft); border-radius: 8px; }
+.super-action h2 { margin-top: 0; }
+.super-action form { margin: 0; }
+.super-inline { display: flex; gap: 8px; align-items: center; }

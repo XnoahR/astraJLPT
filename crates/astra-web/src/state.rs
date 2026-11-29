@@ -26,4 +26,6 @@ pub struct AppState {
     pub deck_media: ServeDir,
     /// JLPT mode media (`<data dir>/bank/`).
     pub bank_media: ServeDir,
+    /// Superadmin console sessions and login throttling (in memory).
+    pub superadmin: Arc<crate::superadmin::Guard>,
 }

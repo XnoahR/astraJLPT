@@ -19,8 +19,13 @@ if [ -f "$root/../Philia-Space/tools/migrate-ayumu/output/mondaiPhi_questions.sq
   (cd "$root" && ASTRA_DATA_DIR="$data" ./target/debug/astra-import lyraphi >/dev/null)
 fi
 
+# Superadmin console: a throwaway password for this run only.
+export ASTRA_E2E_SUPER_PASSWORD="e2e-$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+super_hash="$(cd "$root" && printf '%s\n' "$ASTRA_E2E_SUPER_PASSWORD" | ./target/debug/astra-import admin-hash | sed "s/^ASTRA_SUPERADMIN_PASSWORD_HASH='//; s/'$//")"
+
 (cd "$root" && ASTRA_BIND="127.0.0.1:$port" ASTRA_PUBLIC_URL="http://127.0.0.1:$port" \
   ASTRA_DATA_DIR="$data" ASTRA_DEV_LOGIN=1 ASTRA_ADMIN_DISCORD_IDS=dev:admin RUST_LOG=warn \
+  ASTRA_SUPERADMIN_PASSWORD_HASH="$super_hash" \
   ./target/debug/astra-web) &
 server=$!
 for _ in $(seq 1 60); do curl -fs -o /dev/null "http://127.0.0.1:$port/" && break; sleep 0.5; done

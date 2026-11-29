@@ -11,6 +11,7 @@ pub mod content;
 pub mod deck;
 pub mod exam;
 pub mod grading;
+pub mod password;
 pub mod reader;
 pub mod text;
 

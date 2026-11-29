@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ chrome.tr.t("super.title") }}{% endblock %}
+{% block content %}
+<div class="super-head">
+  <h1>{{ chrome.tr.t("super.title") }}</h1>
+  <form method="post" action="{{ base }}/logout"><button class="astra-btn">{{ chrome.tr.t("super.logout") }}</button></form>
+</div>
+
+<form method="get" action="{{ base }}" class="super-search" role="search">
+  <label class="super-search-q">{{ chrome.tr.t("super.search") }}
+    <input type="search" name="q" value="{{ search }}" placeholder="{{ chrome.tr.t("super.search_hint") }}">
+  </label>
+  <label>{{ chrome.tr.t("super.show") }}
+    <select name="filter">
+      {% for f in filters %}<option value="{{ f.value }}"{% if f.selected %} selected{% endif %}>{{ f.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="astra-btn primary">{{ chrome.tr.t("super.apply") }}</button>
+</form>
+
+<p class="astra-muted">{{ summary }}</p>
+{% if rows.is_empty() %}
+<p class="astra-notice">{{ chrome.tr.t("super.empty") }}</p>
+{% else %}
+<div class="super-table-wrap">
+<table class="astra-table super-table">
+  <thead><tr>
+    <th>{{ chrome.tr.t("super.col.user") }}</th>
+    <th>{{ chrome.tr.t("super.col.role") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.papers") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.exams") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.cards") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.joined") }}</th>
+    <th class="num">{{ chrome.tr.t("super.col.last_login") }}</th>
+  </tr></thead>
+  <tbody>
+    {% for u in rows %}
+    <tr{% if u.blocked %} class="is-blocked"{% endif %}>
+      <td><a class="super-user" href="{{ u.href }}">{% include "_super_avatar.html" %}<span><strong>{{ u.name }}</strong><small>{{ u.discord_id }}</small></span></a></td>
+      <td>{% include "_super_badges.html" %}</td>
+      <td class="num">{{ u.papers }}</td>
+      <td class="num">{{ u.exams }}</td>
+      <td class="num">{{ u.cards }}</td>
+      <td class="num">{{ u.joined }}</td>
+      <td class="num">{{ u.last_login }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+<nav class="super-pager" aria-label="{{ chrome.tr.t("super.pages") }}">
+  {% if let Some(p) = prev %}<a class="astra-btn" href="{{ p }}">← {{ chrome.tr.t("super.prev") }}</a>{% else %}<span></span>{% endif %}
+  <span class="astra-muted">{{ page_label }}</span>
+  {% if let Some(n) = next %}<a class="astra-btn" href="{{ n }}">{{ chrome.tr.t("super.next") }} →</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endblock %}

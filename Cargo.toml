@@ -13,6 +13,7 @@ astra-db = { path = "crates/astra-db" }
 astra-llm = { path = "crates/astra-llm" }
 
 anyhow = "1"
+argon2 = "0.5"
 askama = "0.12"
 axum = { version = "0.8", features = ["macros"] }
 base64 = "0.22"
@@ -23,6 +24,7 @@ poise = "0.6"
 rand = "0.8"
 flate2 = "1"
 regex = "1"
+rpassword = "7"
 rusty-s3 = "0.12"
 url = "2"
 zip = { version = "2", default-features = false, features = ["deflate"] }

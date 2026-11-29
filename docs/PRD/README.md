@@ -16,6 +16,7 @@ Satu file per fitur atau area produk. PRD menjelaskan **apa** yang dibangun dan 
 | 007 | [Latihan Kotoba dan Bunpou](007-latihan-kotoba-bunpou.md) | 5 | selesai (Kanji menyusul) |
 | 008 | [Media di S3](008-media-cloud.md) | 5 | siap, menunggu bucket |
 | 009 | [Tema Philia](009-tema-philia.md) | 5 | selesai |
+| 010 | [Konsol superadmin (kelola user)](010-superadmin.md) | 5 | selesai |
 
 Status: **draf** (masih ada pertanyaan terbuka) · **disepakati** (siap dikerjakan) · **dikerjakan** · **selesai** · **ditunda**.
 

@@ -1322,5 +1322,245 @@
   "jlpt.err.view": {
     "id": "Tampilan tidak dikenal.",
     "en": "Unknown layout."
+  },
+  "super.title": {
+    "id": "Superadmin",
+    "en": "Superadmin"
+  },
+  "super.login_intro": {
+    "id": "Masuk dengan password superadmin.",
+    "en": "Sign in with the superadmin password."
+  },
+  "super.password": {
+    "id": "Password",
+    "en": "Password"
+  },
+  "super.login": {
+    "id": "Masuk",
+    "en": "Sign in"
+  },
+  "super.logout": {
+    "id": "Keluar",
+    "en": "Sign out"
+  },
+  "super.wrong_password": {
+    "id": "Password salah.",
+    "en": "Wrong password."
+  },
+  "super.locked": {
+    "id": "Terlalu banyak percobaan gagal. Coba lagi dalam {minutes} menit.",
+    "en": "Too many failed attempts. Try again in {minutes} minutes."
+  },
+  "super.search": {
+    "id": "Cari",
+    "en": "Search"
+  },
+  "super.search_hint": {
+    "id": "nama atau Discord ID",
+    "en": "name or Discord ID"
+  },
+  "super.show": {
+    "id": "Tampilkan",
+    "en": "Show"
+  },
+  "super.apply": {
+    "id": "Terapkan",
+    "en": "Apply"
+  },
+  "super.filter.all": {
+    "id": "Semua user",
+    "en": "All users"
+  },
+  "super.filter.admin": {
+    "id": "Admin",
+    "en": "Admins"
+  },
+  "super.filter.blocked": {
+    "id": "Diblokir",
+    "en": "Blocked"
+  },
+  "super.count": {
+    "id": "{n} user",
+    "en": "{n} users"
+  },
+  "super.page": {
+    "id": "Halaman {page} dari {pages}",
+    "en": "Page {page} of {pages}"
+  },
+  "super.pages": {
+    "id": "Halaman",
+    "en": "Pages"
+  },
+  "super.prev": {
+    "id": "Sebelumnya",
+    "en": "Previous"
+  },
+  "super.next": {
+    "id": "Berikutnya",
+    "en": "Next"
+  },
+  "super.empty": {
+    "id": "Tidak ada user yang cocok.",
+    "en": "No matching users."
+  },
+  "super.col.user": {
+    "id": "User",
+    "en": "User"
+  },
+  "super.col.role": {
+    "id": "Role",
+    "en": "Role"
+  },
+  "super.col.papers": {
+    "id": "Paper",
+    "en": "Papers"
+  },
+  "super.col.exams": {
+    "id": "Ujian",
+    "en": "Exams"
+  },
+  "super.col.cards": {
+    "id": "Kartu latihan",
+    "en": "Practice cards"
+  },
+  "super.col.joined": {
+    "id": "Daftar",
+    "en": "Joined"
+  },
+  "super.col.last_login": {
+    "id": "Login terakhir",
+    "en": "Last login"
+  },
+  "super.col.paper": {
+    "id": "Paper",
+    "en": "Paper"
+  },
+  "super.col.answered": {
+    "id": "Dijawab",
+    "en": "Answered"
+  },
+  "super.col.accuracy": {
+    "id": "Benar",
+    "en": "Correct"
+  },
+  "super.col.updated": {
+    "id": "Diperbarui",
+    "en": "Updated"
+  },
+  "super.col.deck": {
+    "id": "Latihan",
+    "en": "Practice"
+  },
+  "super.col.known": {
+    "id": "Hafal",
+    "en": "Known"
+  },
+  "super.col.weak": {
+    "id": "Lemah",
+    "en": "Weak"
+  },
+  "super.col.notes": {
+    "id": "Total kartu",
+    "en": "Cards"
+  },
+  "super.role.user": {
+    "id": "User",
+    "en": "User"
+  },
+  "super.role.admin": {
+    "id": "Admin",
+    "en": "Admin"
+  },
+  "super.blocked": {
+    "id": "Diblokir",
+    "en": "Blocked"
+  },
+  "super.back": {
+    "id": "Semua user",
+    "en": "All users"
+  },
+  "super.sessions": {
+    "id": "Sesi login aktif",
+    "en": "Active sessions"
+  },
+  "super.role": {
+    "id": "Role",
+    "en": "Role"
+  },
+  "super.save": {
+    "id": "Simpan",
+    "en": "Save"
+  },
+  "super.role_hint": {
+    "id": "Admin bisa membuka halaman Admin (pengaturan AI).",
+    "en": "Admins can open the Admin page (AI settings)."
+  },
+  "super.role_env": {
+    "id": "User ini admin lewat ASTRA_ADMIN_DISCORD_IDS di .env; mengubah role di sini tidak mencabutnya.",
+    "en": "This user is an admin through ASTRA_ADMIN_DISCORD_IDS in .env; changing the role here does not remove that."
+  },
+  "super.status": {
+    "id": "Status",
+    "en": "Status"
+  },
+  "super.blocked_since": {
+    "id": "Diblokir sejak",
+    "en": "Blocked since"
+  },
+  "super.unblock": {
+    "id": "Buka blokir",
+    "en": "Unblock"
+  },
+  "super.block": {
+    "id": "Blokir",
+    "en": "Block"
+  },
+  "super.block_hint": {
+    "id": "User yang diblokir langsung keluar dari semua perangkat dan tidak bisa login. Datanya tetap disimpan.",
+    "en": "A blocked user is signed out everywhere and cannot sign in. Their data is kept."
+  },
+  "super.papers": {
+    "id": "Progres paper",
+    "en": "Paper progress"
+  },
+  "super.exams": {
+    "id": "Riwayat ujian JLPT",
+    "en": "JLPT exam history"
+  },
+  "super.decks": {
+    "id": "Latihan Kotoba & Bunpou",
+    "en": "Kotoba & Bunpou practice"
+  },
+  "super.none": {
+    "id": "Belum ada.",
+    "en": "None yet."
+  },
+  "super.done.role": {
+    "id": "Role disimpan.",
+    "en": "Role saved."
+  },
+  "super.done.block": {
+    "id": "User diblokir dan dikeluarkan dari semua perangkat.",
+    "en": "User blocked and signed out everywhere."
+  },
+  "super.done.unblock": {
+    "id": "Blokir dibuka.",
+    "en": "User unblocked."
+  },
+  "super.err.role": {
+    "id": "Role tidak dikenal.",
+    "en": "Unknown role."
+  },
+  "super.err.action": {
+    "id": "Aksi tidak dikenal.",
+    "en": "Unknown action."
+  },
+  "auth.blocked_title": {
+    "id": "Akun diblokir",
+    "en": "Account blocked"
+  },
+  "auth.blocked": {
+    "id": "Akun ini diblokir dan tidak bisa login. Hubungi pengurus Philia Space kalau menurutmu ini keliru.",
+    "en": "This account is blocked and cannot sign in. Contact the Philia Space staff if you think this is a mistake."
   }
 }

@@ -3,7 +3,7 @@
 //! (`next`, restricted to same-site paths).
 
 use axum::extract::{Query, State};
-use axum::http::{header, HeaderMap, HeaderValue};
+use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{AppendHeaders, Html, IntoResponse, Redirect, Response};
 use axum::Form;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -54,6 +54,12 @@ async fn login_response(
     next: &str,
     extra: Vec<HeaderValue>,
 ) -> AppResult<Response> {
+    if account.blocked_at.is_some() {
+        tracing::info!("blocked account tried to log in: {} ({})", account.username, account.discord_id);
+        let page = MessagePage { chrome: Chrome::new(state, &MaybeUser(None), "/"), title: tr("auth.blocked_title"), message: tr("auth.blocked") };
+        let cookies: Vec<_> = extra.into_iter().map(|v| (header::SET_COOKIE, v)).collect();
+        return Ok((StatusCode::FORBIDDEN, AppendHeaders(cookies), render(&page)?).into_response());
+    }
     let secure = state.config.secure_cookies();
     let token = sessions::create(&state.db, account.id).await?;
     let mut cookies = vec![set_cookie(SESSION_COOKIE, &token, sessions::SESSION_TTL_SECONDS, secure)];
