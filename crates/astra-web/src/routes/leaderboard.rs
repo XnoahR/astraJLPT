@@ -22,8 +22,8 @@ use crate::views::*;
 
 /// Rows shown before the viewer's own place.
 const TOP: usize = 50;
-const LEVELS: [&str; 5] = ["N5", "N4", "N3", "N2", "N1"];
-const BOARDS: [&str; 3] = ["jlpt", "week", "cards"];
+pub const LEVELS: [&str; 5] = ["N5", "N4", "N3", "N2", "N1"];
+pub const BOARDS: [&str; 3] = ["jlpt", "week", "cards"];
 
 #[derive(Deserialize, Default)]
 pub struct BoardQuery {
@@ -31,7 +31,7 @@ pub struct BoardQuery {
     level: Option<String>,
 }
 
-fn href(board: &str, level: Option<&str>) -> String {
+pub fn href(board: &str, level: Option<&str>) -> String {
     match level {
         Some(l) => format!("/leaderboard?board={board}&level={l}"),
         None => format!("/leaderboard?board={board}"),
@@ -48,12 +48,72 @@ fn ranks(entries: &[Entry], same: impl Fn(&Entry, &Entry) -> bool) -> Vec<usize>
     out
 }
 
+/// One board, ranked, with its explanation.
+pub struct Board {
+    pub board: &'static str,
+    pub level: String,
+    pub entries: Vec<Entry>,
+    pub ranks: Vec<usize>,
+    pub note: String,
+}
+
+/// `board` is one of [`BOARDS`] (anything else means `jlpt`); `level` is one of [`LEVELS`].
+pub async fn load(state: &AppState, board: &str, level: &str) -> AppResult<Board> {
+    let board = BOARDS.iter().copied().find(|b| *b == board).unwrap_or("jlpt");
+    let (entries, note) = match board {
+        "week" => {
+            let monday = astra_core::time::wib_week_start(astra_core::now());
+            (leaderboard::week(&state.db, &monday).await?, tr_with("lb.week_note", &[("date", &monday)]))
+        }
+        "cards" => (leaderboard::known_cards(&state.db).await?, tr("lb.cards_note")),
+        _ => (leaderboard::exams(&state.db, level).await?, tr_with("lb.jlpt_note", &[("level", level)])),
+    };
+    let ranks = match board {
+        "jlpt" => ranks(&entries, |a, b| a.value * b.extra1 == b.value * a.extra1),
+        _ => ranks(&entries, |a, b| a.value == b.value),
+    };
+    Ok(Board { board, level: level.to_owned(), entries, ranks, note })
+}
+
+/// The JLPT level with the most ranked people (for a board asked without a level).
+pub async fn busiest_level(state: &AppState) -> AppResult<String> {
+    let mut best = ("N4", 0);
+    for l in LEVELS {
+        let n = leaderboard::exams(&state.db, l).await?.len();
+        if n > best.1 {
+            best = (l, n);
+        }
+    }
+    Ok(best.0.to_owned())
+}
+
+/// The big number and the line under the name, for one entry of `board`.
+pub fn texts(board: &str, e: &Entry) -> (String, String) {
+    match board {
+        "week" => (
+            e.value.to_string(),
+            tr_with("lb.week_sub", &[("paper", &e.extra1.to_string()), ("exam", &e.extra2.to_string()), ("latihan", &e.extra3.to_string())]),
+        ),
+        "cards" => (e.value.to_string(), tr_with("lb.cards_sub", &[("kotoba", &e.extra1.to_string()), ("bunpou", &e.extra2.to_string())])),
+        _ => (
+            format!("{}%", (e.value * 100 + e.extra1 / 2) / e.extra1.max(1)),
+            tr_with(
+                "lb.jlpt_sub",
+                &[("correct", &e.value.to_string()), ("total", &e.extra1.to_string()), ("time", &fmt_duration(e.extra2 / 1000)), ("date", &crate::labels::date(e.extra3))],
+            ),
+        ),
+    }
+}
+
+pub fn initial(name: &str) -> String {
+    name.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_else(|| "?".into())
+}
+
 pub async fn page(State(state): State<AppState>, user: MaybeUser, Query(q): Query<BoardQuery>) -> AppResult<Response> {
     let Some(me) = user.0.clone() else {
         let page = MessagePage { chrome: Chrome::new(&state, &user, "/leaderboard"), title: tr("lb.title"), message: tr("lb.login_needed") };
         return Ok(render(&page)?.into_response());
     };
-    let board = q.board.as_deref().filter(|b| BOARDS.contains(b)).unwrap_or("jlpt");
     let level = match q.level.as_deref().filter(|l| LEVELS.contains(l)) {
         Some(l) => l.to_owned(),
         None => astra_db::exam::recent_finished(&state.db, me.user.id, 1)
@@ -63,72 +123,40 @@ pub async fn page(State(state): State<AppState>, user: MaybeUser, Query(q): Quer
             .filter(|l| LEVELS.contains(&l.as_str()))
             .unwrap_or_else(|| "N4".into()),
     };
-
-    let (entries, note, empty, empty_href, empty_action) = match board {
-        "week" => {
-            let monday = astra_core::time::wib_week_start(astra_core::now());
-            let e = leaderboard::week(&state.db, &monday).await?;
-            (e, tr_with("lb.week_note", &[("date", &monday)]), tr("lb.empty.week"), "/latihan", tr("lb.go.practice"))
-        }
-        "cards" => (leaderboard::known_cards(&state.db).await?, tr("lb.cards_note"), tr("lb.empty.cards"), "/latihan", tr("lb.go.practice")),
-        _ => (
-            leaderboard::exams(&state.db, &level).await?,
-            tr_with("lb.jlpt_note", &[("level", &level)]),
-            tr_with("lb.empty.jlpt", &[("level", &level)]),
-            "/jlpt",
-            tr("lb.go.exam"),
-        ),
-    };
-    let ranked = match board {
-        "jlpt" => ranks(&entries, |a, b| a.value * b.extra1 == b.value * a.extra1),
-        _ => ranks(&entries, |a, b| a.value == b.value),
+    let b = load(&state, q.board.as_deref().unwrap_or("jlpt"), &level).await?;
+    let board = b.board;
+    let (empty, empty_href, empty_action) = match board {
+        "week" => (tr("lb.empty.week"), "/latihan", tr("lb.go.practice")),
+        "cards" => (tr("lb.empty.cards"), "/latihan", tr("lb.go.practice")),
+        _ => (tr_with("lb.empty.jlpt", &[("level", &level)]), "/jlpt", tr("lb.go.exam")),
     };
     let row = |e: &Entry, rank: usize| {
-        let (value, sub) = match board {
-            "week" => (
-                e.value.to_string(),
-                tr_with("lb.week_sub", &[("paper", &e.extra1.to_string()), ("exam", &e.extra2.to_string()), ("latihan", &e.extra3.to_string())]),
-            ),
-            "cards" => (e.value.to_string(), tr_with("lb.cards_sub", &[("kotoba", &e.extra1.to_string()), ("bunpou", &e.extra2.to_string())])),
-            _ => (
-                format!("{}%", (e.value * 100 + e.extra1 / 2) / e.extra1.max(1)),
-                tr_with(
-                    "lb.jlpt_sub",
-                    &[("correct", &e.value.to_string()), ("total", &e.extra1.to_string()), ("time", &fmt_duration(e.extra2 / 1000)), ("date", &crate::labels::date(e.extra3))],
-                ),
-            ),
-        };
-        LeaderRow {
-            rank,
-            name: e.username.clone(),
-            initial: e.username.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_else(|| "?".into()),
-            avatar: e.avatar_url.clone(),
-            value,
-            sub,
-            me: e.user_id == me.user.id,
-        }
+        let (value, sub) = texts(board, e);
+        LeaderRow { rank, name: e.username.clone(), initial: initial(&e.username), avatar: e.avatar_url.clone(), value, sub, me: e.user_id == me.user.id }
     };
-    let rows: Vec<LeaderRow> = entries.iter().zip(&ranked).take(TOP).map(|(e, r)| row(e, *r)).collect();
-    let own = entries
+    let rows: Vec<LeaderRow> = b.entries.iter().zip(&b.ranks).take(TOP).map(|(e, r)| row(e, *r)).collect();
+    let own = b
+        .entries
         .iter()
-        .zip(&ranked)
+        .zip(&b.ranks)
         .enumerate()
         .find(|(i, (e, _))| *i >= TOP && e.user_id == me.user.id)
         .map(|(_, (e, r))| row(e, *r));
-    let on_board = entries.iter().any(|e| e.user_id == me.user.id);
+    let on_board = b.entries.iter().any(|e| e.user_id == me.user.id);
+    let here = href(board, (board == "jlpt").then_some(level.as_str()));
 
     let page = LeaderboardPage {
-        chrome: Chrome::new(&state, &user, &href(board, (board == "jlpt").then_some(level.as_str()))),
+        chrome: Chrome::new(&state, &user, &here),
         tabs: BOARDS
             .iter()
-            .map(|b| LeaderTab { href: href(b, (*b == "jlpt").then_some(level.as_str())), label: tr(&format!("lb.board.{b}")), current: *b == board })
+            .map(|t| LeaderTab { href: href(t, (*t == "jlpt").then_some(level.as_str())), label: tr(&format!("lb.board.{t}")), current: *t == board })
             .collect(),
         levels: if board == "jlpt" {
             LEVELS.iter().map(|l| LeaderTab { href: href("jlpt", Some(l)), label: (*l).to_owned(), current: *l == level }).collect()
         } else {
             Vec::new()
         },
-        note,
+        note: b.note,
         rows,
         own,
         empty,
@@ -142,7 +170,7 @@ pub async fn page(State(state): State<AppState>, user: MaybeUser, Query(q): Quer
         } else {
             tr("lb.self.not_yet")
         },
-        back: href(board, (board == "jlpt").then_some(level.as_str())),
+        back: here,
     };
     Ok(render(&page)?.into_response())
 }

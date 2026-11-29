@@ -59,6 +59,9 @@ pub struct Config {
     /// Argon2id PHC hash of the superadmin password (`ASTRA_SUPERADMIN_PASSWORD_HASH`).
     /// `None` (unset or not a valid Argon2id hash) disables the superadmin console.
     pub superadmin_password_hash: Option<String>,
+    /// Shared secret for the community bot's endpoints (`ASTRA_BOT_TOKEN`,
+    /// at least 32 characters); `None` turns them off.
+    pub bot_token: Option<String>,
     pub dev_login: bool,
     /// Public URL of the media bucket (`ASTRA_MEDIA_URL`, or the AWS bucket URL
     /// when only `ASTRA_S3_*` is set). When set, pages load deck and bank media
@@ -140,6 +143,14 @@ impl Config {
                 Some(h) if crate::password::is_valid_hash(&h) => Some(h),
                 Some(_) => {
                     tracing::warn!("ASTRA_SUPERADMIN_PASSWORD_HASH is not an Argon2id hash (make one with `astra-import admin-hash`); the superadmin console stays off");
+                    None
+                }
+                None => None,
+            },
+            bot_token: match var("ASTRA_BOT_TOKEN") {
+                Some(t) if t.len() >= 32 => Some(t),
+                Some(_) => {
+                    tracing::warn!("ASTRA_BOT_TOKEN is shorter than 32 characters; the bot endpoints stay off");
                     None
                 }
                 None => None,

@@ -85,6 +85,8 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Log aktivitas dan hitungan jawaban harian | `crates/astra-db/src/activity.rs`, migrasi `0009_activity.sql`; pencatat `crates/astra-web/src/track.rs` | aktif |
 | Leaderboard (ujian per level, minggu ini, kartu hafal) | `crates/astra-db/src/leaderboard.rs`, `crates/astra-web/src/routes/leaderboard.rs`, `templates/leaderboard.html` | aktif |
 | Waktu WIB (hari, awal minggu, jam) | `crates/astra-core/src/time.rs` | aktif |
+| Gambar leaderboard (PNG, Noto Sans JP Bold) dan endpoint bot | `crates/astra-web/src/card.rs`, `src/routes/bot.rs`, `assets/fonts/` | aktif |
+| Command `/leaderboard-astra` untuk bot Ayumi (dipasang di repo bot) | `contrib/ayumi/` | siap dipasang |
 | Tabel user (termasuk `lang`) dan sesi | `crates/astra-db/src/users.rs`, `sessions.rs` | aktif |
 | Penolakan POST lintas situs | `crates/astra-web/src/routes/mod.rs` (`same_origin`) | aktif |
 

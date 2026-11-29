@@ -12,6 +12,7 @@ astra-core = { path = "crates/astra-core" }
 astra-db = { path = "crates/astra-db" }
 astra-llm = { path = "crates/astra-llm" }
 
+ab_glyph = "0.2"
 anyhow = "1"
 argon2 = "0.5"
 askama = "0.12"
@@ -20,6 +21,8 @@ base64 = "0.22"
 chacha20poly1305 = "0.10"
 dotenvy = "0.15"
 gif = "0.13"
+image = { version = "0.25", default-features = false, features = ["png"] }
+imageproc = { version = "0.25", default-features = false }
 poise = "0.6"
 rand = "0.8"
 flate2 = "1"

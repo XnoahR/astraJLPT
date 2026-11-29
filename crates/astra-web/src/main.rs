@@ -9,6 +9,7 @@ use astra_llm::crypto::SecretBox;
 use tower_http::services::ServeDir;
 use tracing_subscriber::EnvFilter;
 
+mod card;
 mod error;
 mod i18n;
 mod labels;

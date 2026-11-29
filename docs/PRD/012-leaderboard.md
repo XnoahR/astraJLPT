@@ -13,6 +13,8 @@ Menjelang JLPT Desember 2026, komunitas Philia Space butuh dorongan untuk berlat
 - Hasil yang sama berbagi peringkat (1, 1, 3). Tampil 50 teratas; kalau peringkatmu di bawahnya, barismu ditampilkan di bawah daftar.
 - Nama dan avatar Discord. User bisa memilih **Sembunyikan saya** / **Tampilkan saya**; hasilnya tetap tersimpan. User yang diblokir tidak tampil.
 
+- **Bot Discord Ayumi**: `/leaderboard-astra` mengirim gambar top 10 sebuah papan (pilihan `papan` dan `level`; tanpa level dipakai level yang paling ramai). Gambar dibuat astraJLPT di `GET /api/bot/leaderboard.png` (juga `GET /api/bot/leaderboard` dalam JSON), dengan warna philia_dark dan font Noto Sans JP Bold (OFL). Endpoint hanya menjawab dengan `Authorization: Bearer <ASTRA_BOT_TOKEN>`; tanpa token yang diatur (minimal 32 karakter) endpoint tidak ada (404). Kode command untuk bot ada di `contrib/ayumi/`; bot dikelola terpisah.
+
 ## Di luar cakupan
 - Level/XP, hadiah, dan role Discord (masih ditunda).
 - Papan per paper reader.
@@ -33,3 +35,4 @@ Menjelang JLPT Desember 2026, komunitas Philia Space butuh dorongan untuk berlat
 | Tanggal | Perubahan |
 |---|---|
 | 2026-11-29 | Dibuat dan selesai |
+| 2026-11-29 | Ditambah gambar top 10 untuk bot Discord (`/api/bot/leaderboard.png`) dan command `/leaderboard-astra` di `contrib/ayumi/` |

@@ -13,6 +13,7 @@ Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusa
 
 ## 2026-11-29
 
+- **[PRD 012] Ditambah:** gambar top 10 leaderboard untuk bot Discord (`/api/bot/leaderboard.png`, token `ASTRA_BOT_TOKEN`) dan command `/leaderboard-astra` untuk bot Ayumi di `contrib/ayumi/`.
 - **[PRD 011] Ditambah:** riwayat pengerjaan di konsol superadmin: jawaban per soal paper (benar/salah, percobaan pertama), review ujian user, kartu latihan per kartu, dan log aktivitas (pelajari, kuis, paper, ujian, pembahasan) sejak hari ini.
 - **[PRD 012] Ditambah:** leaderboard `/leaderboard` (menu 順位): nilai terbaik ujian JLPT per level, jawaban minggu ini (sejak Senin WIB), kartu hafal. User bisa menyembunyikan diri.
 - **[PRD 000] Keputusan:** leaderboard tidak lagi ditunda; level/XP dan role Discord tetap ditunda.

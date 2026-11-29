@@ -13,9 +13,10 @@ use crate::state::AppState;
 mod admin;
 mod api;
 mod auth;
+mod bot;
 mod home;
 mod latihan;
-mod leaderboard;
+pub mod leaderboard;
 pub mod jlpt;
 mod me;
 mod superadmin;
@@ -58,6 +59,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/latihan/answer", post(latihan::answer))
         .route("/_astra/practice.js", get(|| asset("text/javascript", site::PRACTICE_JS.to_owned())))
         .route("/leaderboard", get(leaderboard::page))
+        .route("/api/bot/leaderboard.png", get(bot::leaderboard_png))
+        .route("/api/bot/leaderboard", get(bot::leaderboard_json))
         .route("/leaderboard/visibility", post(leaderboard::visibility))
         .route("/admin", get(admin::page))
         .route(crate::superadmin::BASE, get(superadmin::index))

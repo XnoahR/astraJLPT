@@ -54,6 +54,23 @@ test('leaderboard and superadmin history', async (t) => {
     await page.click('.lb-self button[value="0"]');
     assert.equal(await page.locator('.lb-row.is-me').count(), 1);
 
+    // The community bot's image and JSON (token only).
+    const token = process.env.ASTRA_E2E_BOT_TOKEN;
+    if (token) {
+      const api = page.context().request;
+      assert.equal((await api.get(BASE + '/api/bot/leaderboard.png?board=jlpt&level=N4')).status(), 401, 'no token, no image');
+      assert.equal((await api.get(BASE + '/api/bot/leaderboard.png', { headers: { Authorization: 'Bearer wrong' } })).status(), 401);
+      const auth = { headers: { Authorization: 'Bearer ' + token } };
+      const png = await api.get(BASE + '/api/bot/leaderboard.png?board=jlpt&level=N4', auth);
+      assert.equal(png.status(), 200);
+      assert.equal(png.headers()['content-type'], 'image/png');
+      assert.ok((await png.body()).subarray(1, 4).toString() === 'PNG');
+      const data = await (await api.get(BASE + '/api/bot/leaderboard?board=week', auth)).json();
+      assert.equal(data.board, 'week');
+      assert.ok(data.rows.some((r) => r.name === name && r.value === '5'), 'this week, as on the page');
+      assert.match(data.url, /\/leaderboard\?board=week$/);
+    }
+
     // Superadmin history.
     const password = process.env.ASTRA_E2E_SUPER_PASSWORD;
     if (!password) return;

@@ -1814,5 +1814,9 @@
   "lb.show_me": {
     "id": "Tampilkan saya",
     "en": "Show me"
+  },
+  "lb.card_empty": {
+    "id": "Belum ada yang menyelesaikan ujian JLPT di level ini.",
+    "en": "Nobody has finished a JLPT-type exam at this level yet."
   }
 }
