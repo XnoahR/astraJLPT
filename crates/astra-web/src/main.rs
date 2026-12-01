@@ -13,6 +13,7 @@ mod card;
 mod error;
 mod i18n;
 mod labels;
+mod public_api;
 mod reader_chrome;
 pub mod routes;
 mod session;
@@ -83,6 +84,7 @@ async fn main() -> anyhow::Result<()> {
         http,
         secret: Arc::new(secret),
         superadmin: Arc::new(superadmin::Guard::default()),
+        public_api: Arc::new(public_api::PublicApi::default()),
     };
     let bind = state.config.bind.clone();
     let public_url = state.config.public_url.clone();

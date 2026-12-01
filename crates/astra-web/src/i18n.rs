@@ -103,6 +103,11 @@ pub async fn middleware(req: Request, next: Next) -> Response {
     LANG.scope(lang, next.run(req)).await
 }
 
+/// Run `f` in `lang` instead of the request's own language.
+pub async fn with_lang<F: std::future::Future>(lang: Lang, f: F) -> F::Output {
+    LANG.scope(lang, f).await
+}
+
 /// All `prefix.*` entries for `lang`, for handing to browser scripts.
 pub fn group(lang: Lang, prefix: &str) -> BTreeMap<&'static str, &'static str> {
     APP.iter()

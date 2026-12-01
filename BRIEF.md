@@ -15,6 +15,7 @@ AstraRust/
 ├── Cargo.toml                workspace Rust
 ├── .env.example              konfigurasi (salin ke .env)
 ├── docs/
+│   ├── API.md                API publik untuk aplikasi lain (leaderboard)
 │   ├── PRD/                  kebutuhan produk per fitur
 │   └── ROADMAP/              fase, status, dan catatan perubahan
 ├── e2e/                      tes browser (Playwright): reader, sinkronisasi progres
@@ -86,7 +87,8 @@ Path baru AstraRust harus berada di bawah awalan-awalan ini supaya tidak bentrok
 | Leaderboard (ujian per level, minggu ini, kartu hafal) | `crates/astra-db/src/leaderboard.rs`, `crates/astra-web/src/routes/leaderboard.rs`, `templates/leaderboard.html` | aktif |
 | Waktu WIB (hari, awal minggu, jam) | `crates/astra-core/src/time.rs` | aktif |
 | Gambar leaderboard (PNG, Noto Sans JP Bold) dan endpoint bot | `crates/astra-web/src/card.rs`, `src/routes/bot.rs`, `assets/fonts/` | aktif |
-| Command `/leaderboard-astra` untuk bot Ayumi (dipasang di repo bot) | `contrib/ayumi/` | siap dipasang |
+| Command `/leaderboard-astra` untuk bot Ayumi (dipasang di repo bot) | `contrib/ayumi/` | terpasang di `ArdyRun/Rust-Ayumu` |
+| API publik leaderboard (JSON, tanpa key, cache dan batas per IP) | `crates/astra-web/src/routes/public.rs`, `src/public_api.rs`, `docs/API.md` | aktif |
 | Tabel user (termasuk `lang`) dan sesi | `crates/astra-db/src/users.rs`, `sessions.rs` | aktif |
 | Penolakan POST lintas situs | `crates/astra-web/src/routes/mod.rs` (`same_origin`) | aktif |
 

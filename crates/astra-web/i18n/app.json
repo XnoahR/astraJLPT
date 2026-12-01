@@ -1796,8 +1796,8 @@
     "en": "you"
   },
   "lb.self.shown": {
-    "id": "Kamu tampil di peringkat dengan nama Discord-mu.",
-    "en": "You appear on the leaderboard with your Discord name."
+    "id": "Kamu tampil di peringkat dengan nama Discord-mu. Peringkat ini juga bisa dibaca aplikasi komunitas lewat API publik (nama dan avatar saja).",
+    "en": "You appear on the leaderboard with your Discord name. Community apps can also read the leaderboard through the public API (name and avatar only)."
   },
   "lb.self.not_yet": {
     "id": "Kamu akan tampil di sini dengan nama Discord-mu setelah ada nilainya.",

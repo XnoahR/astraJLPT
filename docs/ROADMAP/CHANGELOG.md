@@ -11,6 +11,10 @@ Format:
 
 Jenis: **Ditambah** · **Diubah** · **Dihapus** · **Diperbaiki** · **Keputusan**.
 
+## 2026-12-01
+
+- **[PRD 012] Ditambah:** API publik leaderboard `GET /api/public/leaderboard` untuk aplikasi komunitas (tracker JLPT): tanpa key, CORS terbuka, cache 60 detik, 60 permintaan/menit per IP, hanya nama dan avatar. Referensi di `docs/API.md`.
+
 ## 2026-11-29
 
 - **[PRD 012] Ditambah:** gambar top 10 leaderboard untuk bot Discord (`/api/bot/leaderboard.png`, token `ASTRA_BOT_TOKEN`) dan command `/leaderboard-astra` untuk bot Ayumi di `contrib/ayumi/`.

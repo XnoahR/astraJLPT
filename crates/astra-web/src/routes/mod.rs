@@ -19,6 +19,7 @@ mod latihan;
 pub mod leaderboard;
 pub mod jlpt;
 mod me;
+mod public;
 mod superadmin;
 
 /// AstraRust routes. Everything else falls through to the astraJLPT reader
@@ -61,6 +62,7 @@ pub fn router(state: AppState) -> Router {
         .route("/leaderboard", get(leaderboard::page))
         .route("/api/bot/leaderboard.png", get(bot::leaderboard_png))
         .route("/api/bot/leaderboard", get(bot::leaderboard_json))
+        .route("/api/public/leaderboard", get(public::leaderboard).options(public::preflight))
         .route("/leaderboard/visibility", post(leaderboard::visibility))
         .route("/admin", get(admin::page))
         .route(crate::superadmin::BASE, get(superadmin::index))

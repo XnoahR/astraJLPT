@@ -71,6 +71,29 @@ test('leaderboard and superadmin history', async (t) => {
       assert.match(data.url, /\/leaderboard\?board=week$/);
     }
 
+    // The public API: no key, open CORS, numbers plus display texts, no ids.
+    {
+      const api = page.context().request;
+      const res = await api.get(BASE + '/api/public/leaderboard?board=jlpt&level=n4&limit=100');
+      assert.equal(res.status(), 200);
+      assert.equal(res.headers()['access-control-allow-origin'], '*');
+      const data = await res.json();
+      assert.equal(data.level, 'N4');
+      const row = data.rows.find((r) => r.name === name);
+      assert.ok(row, 'ranked in the public API');
+      assert.equal(row.score.total, total);
+      assert.equal(typeof row.score.percent, 'number');
+      assert.match(row.display.value, /^\d+%$/);
+      assert.ok(!JSON.stringify(data).includes('user_id') && !('discord_id' in row));
+      const week = await (await api.get(BASE + '/api/public/leaderboard?board=week&lang=en')).json();
+      assert.equal(week.level, null);
+      assert.equal(week.lang, 'en');
+      assert.deepEqual(week.rows.find((r) => r.name === name).score, { answers: 5, paper: 2, exam: 3, practice: 0 });
+      const bad = await api.get(BASE + '/api/public/leaderboard?board=nope');
+      assert.equal(bad.status(), 400);
+      assert.match((await bad.json()).error, /board must be/);
+    }
+
     // Superadmin history.
     const password = process.env.ASTRA_E2E_SUPER_PASSWORD;
     if (!password) return;

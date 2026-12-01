@@ -28,4 +28,6 @@ pub struct AppState {
     pub bank_media: ServeDir,
     /// Superadmin console sessions and login throttling (in memory).
     pub superadmin: Arc<crate::superadmin::Guard>,
+    /// Public API cache and per-client limit (in memory).
+    pub public_api: Arc<crate::public_api::PublicApi>,
 }
