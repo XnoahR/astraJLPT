@@ -2,6 +2,8 @@
 
 API baca-saja untuk aplikasi lain di komunitas, misalnya tracker JLPT. Isinya sama dengan halaman [`/leaderboard`](https://astra.philiaspace.my.id/leaderboard). Keputusan dan latar belakangnya ada di [PRD 012](PRD/012-leaderboard.md).
 
+Untuk LLM atau coding agent (Claude, ChatGPT, Cursor, dan sejenisnya), tempelkan [`API-LLM.md`](API-LLM.md): versi bahasa Inggris yang lengkap dengan tipe TypeScript, aturan pemakaian, dan contoh client.
+
 - **Base URL:** `https://astra.philiaspace.my.id`
 - **Tanpa key.** CORS terbuka (`Access-Control-Allow-Origin: *`), jadi bisa dipanggil langsung dari browser.
 - **Cache 60 detik.** Jawaban yang sama dipakai ulang selama 60 detik (`Cache-Control: public, max-age=60`). Memanggil lebih sering tidak membuat data lebih baru.

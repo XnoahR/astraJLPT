@@ -16,6 +16,7 @@ AstraRust/
 ├── .env.example              konfigurasi (salin ke .env)
 ├── docs/
 │   ├── API.md                API publik untuk aplikasi lain (leaderboard)
+│   ├── API-LLM.md            referensi API yang sama untuk LLM / coding agent (Inggris)
 │   ├── PRD/                  kebutuhan produk per fitur
 │   └── ROADMAP/              fase, status, dan catatan perubahan
 ├── e2e/                      tes browser (Playwright): reader, sinkronisasi progres
